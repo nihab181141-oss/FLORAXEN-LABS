@@ -1,0 +1,86 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper Functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Collections
+    match /consultations/{docId} {
+      allow read: if isAdmin();
+      allow create: if true; // Public can create
+      allow update, delete: if isAdmin();
+    }
+
+    match /contact_messages/{docId} {
+      allow read: if isAdmin();
+      allow create: if true; // Public can create
+      allow update, delete: if isAdmin();
+    }
+
+    match /free_audits/{docId} {
+      allow read: if isAdmin();
+      allow create: if true; // Public can create
+      allow update, delete: if isAdmin();
+    }
+
+    match /newsletter_subscribers/{docId} {
+      allow read: if isAdmin();
+      allow create: if true; // Public can create
+      allow update, delete: if isAdmin();
+    }
+
+    match /blog_posts/{docId} {
+      allow read: if true; // Public can read
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /portfolio_projects/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /testimonials/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /faq/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /team_members/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /careers/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /pricing/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    match /admin_logs/{docId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+  }
+}

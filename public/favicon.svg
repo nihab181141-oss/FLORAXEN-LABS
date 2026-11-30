@@ -1,0 +1,36 @@
+<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="floraxen-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stopColor="#3B5BFF" />
+      <stop offset="100%" stopColor="#22D3EE" />
+    </linearGradient>
+  </defs>
+  
+  <circle cx="82" cy="18" r="9" fill="url(#floraxen-grad)" />
+
+  <path 
+    d="M 25 15 H 65 A 15 15 0 0 1 80 30 V 65 A 15 15 0 0 1 65 80 H 35 L 15 95 V 80 A 15 15 0 0 1 10 65 V 30 A 15 15 0 0 1 25 15 Z"
+    stroke="url(#floraxen-grad)" 
+    strokeWidth="8"
+    strokeLinejoin="round"
+  />
+
+  <path 
+    d="M 30 65 L 55 40" 
+    stroke="url(#floraxen-grad)" 
+    strokeWidth="8"
+    strokeLinecap="round"
+  />
+  <path 
+    d="M 45 70 L 70 45" 
+    stroke="url(#floraxen-grad)" 
+    strokeWidth="8"
+    strokeLinecap="round"
+  />
+  <path 
+    d="M 60 75 L 75 60" 
+    stroke="url(#floraxen-grad)" 
+    strokeWidth="8"
+    strokeLinecap="round"
+  />
+</svg>
