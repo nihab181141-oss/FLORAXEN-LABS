@@ -14,17 +14,24 @@ export default function NotFound() {
       />
 
       <div className="min-h-[80vh] flex items-center justify-center bg-surface pt-32 pb-24">
-        <div className="max-w-xl mx-auto px-4 text-center">
+        <div className="max-w-2xl mx-auto px-4 text-center">
           
           <motion.div 
-            initial={{ opacity: 0, scale: 0.9 }} 
+            initial={{ opacity: 0, scale: 0.95 }} 
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5 }}
             className="mb-8"
           >
-            <h1 className="text-9xl font-black text-primary/20 mb-4 select-none">404</h1>
-            <h2 className="text-3xl font-bold text-heading mb-4">Oops! Page Not Found</h2>
-            <p className="text-lg text-body mb-8">
+            <div className="w-full max-w-sm mx-auto mb-6">
+              <img
+                src="/assets/aistudio/Oops__404_Error_with_a_broken_robot-cuate_602907a7.svg"
+                alt="Broken robot illustration for 404 page not found"
+                referrerPolicy="no-referrer"
+                className="w-full h-auto mx-auto drop-shadow-sm"
+              />
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-bold text-heading mb-4 [text-wrap:balance]">Oops! Page Not Found</h1>
+            <p className="text-lg text-body mb-8 max-w-lg mx-auto">
               The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.
             </p>
 

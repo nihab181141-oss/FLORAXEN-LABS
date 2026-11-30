@@ -14,13 +14,37 @@ export default function WhyOurServices() {
   return (
     <section className="py-24 bg-surface-secondary border-y border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-heading mb-4">
-            More Than Automation — We Build Intelligent Business Systems
-          </h2>
-          <p className="text-lg text-body">
-            We don't just connect tools; we architect scalable AI ecosystems that fundamentally change how your business operates.
-          </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-7 text-center lg:text-left"
+          >
+            <h2 className="text-3xl md:text-4xl font-bold text-heading mb-4 [text-wrap:balance]">
+              More Than Automation — We Build Intelligent Business Systems
+            </h2>
+            <p className="text-lg text-body max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              We don't just connect tools; we architect scalable AI ecosystems that turn operational data into clear decisions and fundamentally change how your business operates.
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="lg:col-span-5 flex justify-center"
+          >
+            <img
+              src="/assets/aistudio/Data_extraction-amico_f5b1d9f2.svg"
+              alt="Isometric analytics dashboard and automated server data pipelines"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="w-full max-w-sm h-auto"
+            />
+          </motion.div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">

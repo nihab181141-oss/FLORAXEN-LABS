@@ -38,13 +38,40 @@ export default function WhyAutomation() {
   return (
     <section id="why" className="py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-heading mb-6">
-            Why Businesses Are Switching to AI
-          </h2>
-          <p className="text-lg text-body">
-            Automation isn't just about cutting costs—it's about unlocking unprecedented scale and providing a flawless customer experience.
-          </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-6 text-center lg:text-left"
+          >
+            <p className="text-sm font-semibold tracking-widest text-primary uppercase mb-3">
+              Smarter Operations
+            </p>
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-heading mb-6 [text-wrap:balance]">
+              Why Businesses Are Switching to AI
+            </h2>
+            <p className="text-lg text-body leading-relaxed max-w-xl mx-auto lg:mx-0">
+              Automation isn't just about cutting costs—it turns scattered documents, messages, and manual workflows into structured systems that run around the clock.
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="lg:col-span-6 flex justify-center"
+          >
+            <img
+              src="/assets/aistudio/Data_extraction-bro_76953182.svg"
+              alt="AI robot extracting structured analytics from business documents"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="w-full max-w-lg h-auto"
+            />
+          </motion.div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
