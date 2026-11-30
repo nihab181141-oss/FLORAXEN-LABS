@@ -26,7 +26,9 @@ export default function NotFound() {
               <img
                 src="/assets/aistudio/Oops__404_Error_with_a_broken_robot-cuate_602907a7.svg"
                 alt="Broken robot illustration for 404 page not found"
-                referrerPolicy="no-referrer"
+                width={400}
+                height={320}
+                decoding="async"
                 className="w-full h-auto mx-auto drop-shadow-sm"
               />
             </div>

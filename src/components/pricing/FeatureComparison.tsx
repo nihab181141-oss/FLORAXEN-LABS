@@ -22,7 +22,7 @@ function Cell({ value }: { value: string | boolean }) {
   if (typeof value === 'boolean') {
     return value
       ? <Check className="w-5 h-5 text-primary mx-auto" aria-label="Included" />
-      : <Minus className="w-5 h-5 text-gray-300 mx-auto" aria-label="Not included" />;
+      : <Minus className="w-5 h-5 text-body mx-auto" aria-label="Not included" />;
   }
   return <span>{value}</span>;
 }
@@ -61,10 +61,11 @@ export default function FeatureComparison() {
                 <table className="w-full text-left border-collapse min-w-[640px]">
                   <thead className="sticky top-0">
                     <tr className="bg-surface-secondary border-b border-border">
-                      <th className="p-5 font-semibold text-heading">Feature</th>
+                      <th scope="col" className="p-5 font-semibold text-heading">Feature</th>
                       {omnichannelTiers.map((tier) => (
                         <th
                           key={tier.id}
+                          scope="col"
                           className={`p-5 font-bold text-center ${tier.recommended ? 'text-primary bg-primary/5' : 'text-heading'}`}
                         >
                           {tier.name}
@@ -91,7 +92,7 @@ export default function FeatureComparison() {
                 </table>
               </div>
             </div>
-            <p className="text-xs text-body/70 text-center mt-4 max-w-2xl mx-auto">
+            <p className="text-xs text-body text-center mt-4 max-w-2xl mx-auto">
               Channel availability and automation depth depend on platform/API capabilities and business requirements.
             </p>
           </motion.div>

@@ -48,8 +48,10 @@ export default function Features() {
             <img
               src="/assets/aistudio/Server-rafiki_410210a5.svg"
               alt="Engineer managing cloud server infrastructure with laptop"
+              width={500}
+              height={400}
               loading="lazy"
-              referrerPolicy="no-referrer"
+              decoding="async"
               className="w-full max-w-md h-auto"
             />
           </motion.div>

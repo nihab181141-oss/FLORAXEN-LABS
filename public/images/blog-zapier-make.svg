@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" fill="none">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="1200" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDF8F3"/>
+      <stop offset="100%" stop-color="#F5F3FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="600" fill="url(#bg4)"/>
+  <!-- Left Card: Linear Pipeline -->
+  <rect x="100" y="110" width="460" height="380" rx="28" fill="#FFFFFF" stroke="#EA580C" stroke-opacity="0.22" stroke-width="2"/>
+  <rect x="145" y="150" width="130" height="14" rx="7" fill="#EA580C"/>
+  <rect x="145" y="210" width="370" height="58" rx="16" fill="#FFF7ED" stroke="#EA580C" stroke-opacity="0.25" stroke-width="1.5"/>
+  <line x1="330" y1="268" x2="330" y2="296" stroke="#EA580C" stroke-width="3"/>
+  <rect x="145" y="296" width="370" height="58" rx="16" fill="#FFF7ED" stroke="#EA580C" stroke-opacity="0.25" stroke-width="1.5"/>
+  <line x1="330" y1="354" x2="330" y2="382" stroke="#EA580C" stroke-width="3"/>
+  <rect x="145" y="382" width="370" height="58" rx="16" fill="#FFF7ED" stroke="#EA580C" stroke-opacity="0.25" stroke-width="1.5"/>
+  <!-- Right Card: Branching Tree -->
+  <rect x="640" y="110" width="460" height="380" rx="28" fill="#FFFFFF" stroke="#8B5CF6" stroke-opacity="0.25" stroke-width="2"/>
+  <rect x="685" y="150" width="130" height="14" rx="7" fill="#8B5CF6"/>
+  <circle cx="755" cy="300" r="34" fill="#8B5CF6"/>
+  <path d="M789 300 C845 300, 845 225, 900 225" stroke="#8B5CF6" stroke-width="3"/>
+  <path d="M789 300 L900 300" stroke="#3B5BFF" stroke-width="3"/>
+  <path d="M789 300 C845 300, 845 375, 900 375" stroke="#22D3EE" stroke-width="3"/>
+  <rect x="900" y="198" width="150" height="52" rx="14" fill="#F5F3FF" stroke="#8B5CF6" stroke-opacity="0.3" stroke-width="1.5"/>
+  <rect x="900" y="274" width="150" height="52" rx="14" fill="#EEF2FF" stroke="#3B5BFF" stroke-opacity="0.3" stroke-width="1.5"/>
+  <rect x="900" y="350" width="150" height="52" rx="14" fill="#ECFEFF" stroke="#22D3EE" stroke-opacity="0.45" stroke-width="1.5"/>
+</svg>

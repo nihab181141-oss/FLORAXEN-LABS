@@ -42,18 +42,20 @@ export default function Testimonials() {
               transition={{ duration: 0.5, delay: idx * 0.1 }}
               className="glass p-8 rounded-3xl border border-border shadow-sm hover:shadow-md transition-shadow"
             >
-              <div className="flex items-center gap-1 mb-6 text-yellow-400">
+              <div className="flex items-center gap-1 mb-6 text-amber-500" aria-label="5 out of 5 stars">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-5 h-5 fill-current" />
+                  <Star key={i} aria-hidden="true" className="w-5 h-5 fill-current" />
                 ))}
               </div>
               <p className="text-body leading-relaxed mb-8 italic">
                 "{test.review}"
               </p>
               <div className="flex items-center gap-4 mt-auto">
-                <div className="w-12 h-12 rounded-full bg-surface-secondary" />
+                <div aria-hidden="true" className="w-12 h-12 rounded-full bg-primary/10 text-primary font-bold text-sm flex items-center justify-center shrink-0">
+                  {test.name.split(' ').map(n => n[0]).join('')}
+                </div>
                 <div>
-                  <h4 className="font-bold text-heading text-sm">{test.name}</h4>
+                  <h3 className="font-bold text-heading text-sm">{test.name}</h3>
                   <p className="text-xs text-body font-medium">{test.company} • {test.industry}</p>
                 </div>
               </div>

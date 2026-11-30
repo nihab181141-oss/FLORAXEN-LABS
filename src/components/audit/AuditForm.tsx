@@ -4,6 +4,17 @@ import { Loader2, CheckCircle2 } from 'lucide-react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export default function AuditForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -26,12 +37,49 @@ export default function AuditForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
     setError('');
-    
+
+    if (formData.name.trim().length < 2) {
+      setError('Please enter your full name.');
+      return;
+    }
+    if (!formData.company.trim()) {
+      setError('Please enter your company name.');
+      return;
+    }
+    if (!EMAIL_REGEX.test(formData.email.trim())) {
+      setError('Please enter a valid work email address.');
+      return;
+    }
+    if (formData.phone.replace(/\D/g, '').length < 7) {
+      setError('Please enter a valid phone number.');
+      return;
+    }
+    if (!formData.industry) {
+      setError('Please select an industry.');
+      return;
+    }
+    if (formData.website.trim() && !isValidHttpUrl(formData.website.trim())) {
+      setError('Business website URL must start with http:// or https://.');
+      return;
+    }
+    if (!formData.challenges.trim() || !formData.goals.trim()) {
+      setError('Please share your current challenges and automation goals.');
+      return;
+    }
+    if (!db) {
+      setError('Online audit submission storage is currently unavailable. Please email floraxen27@gmail.com.');
+      return;
+    }
+
+    setIsSubmitting(true);
     try {
       await addDoc(collection(db, 'free_audits'), {
         ...formData,
+        name: formData.name.trim(),
+        company: formData.company.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
         createdAt: serverTimestamp()
       });
       setIsSuccess(true);
@@ -45,8 +93,7 @@ export default function AuditForm() {
         challenges: '',
         goals: ''
       });
-    } catch (err: any) {
-      console.error(err);
+    } catch {
       setError('Failed to submit request. Please try again later.');
     } finally {
       setIsSubmitting(false);
@@ -63,13 +110,14 @@ export default function AuditForm() {
             className="bg-surface p-12 rounded-3xl border border-border shadow-sm text-center"
           >
             <div className="w-20 h-20 bg-blue-100 text-primary rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle2 className="w-10 h-10" />
+              <CheckCircle2 className="w-10 h-10" aria-hidden="true" />
             </div>
             <h2 className="text-3xl font-bold text-heading mb-4">Request Received!</h2>
             <p className="text-lg text-body mb-8">
               Thank you for requesting a Free AI Automation Audit. Our team will review your details and contact you within 24 hours to schedule the review.
             </p>
             <button 
+              type="button"
               onClick={() => setIsSuccess(false)}
               className="bg-surface-secondary text-heading px-8 py-3 rounded-full font-semibold hover:bg-gray-200 transition-colors"
             >
@@ -89,9 +137,10 @@ export default function AuditForm() {
           animate={{ opacity: 1, y: 0 }}
           className="bg-surface p-8 md:p-12 rounded-3xl border border-border shadow-sm"
         >
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <h2 className="sr-only">Free AI Audit Request Form</h2>
+          <form onSubmit={handleSubmit} className="space-y-6" noValidate>
             {error && (
-              <div className="bg-red-50 text-red-600 p-4 rounded-xl text-sm border border-red-100">
+              <div role="alert" className="bg-red-50 text-danger p-4 rounded-xl text-sm border border-red-200 font-medium">
                 {error}
               </div>
             )}

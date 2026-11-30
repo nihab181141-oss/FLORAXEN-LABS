@@ -1,12 +1,14 @@
 import { motion } from 'motion/react';
+import Breadcrumbs from '@/components/Breadcrumbs';
 
 export default function AuditHero() {
   return (
-    <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden bg-surface-secondary text-heading border-b border-border">
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/20 rounded-full blur-[140px] -z-10" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-accent/20 rounded-full blur-[140px] -z-10" />
+    <section className="relative pt-28 pb-20 lg:pt-40 lg:pb-28 overflow-hidden bg-surface-secondary text-heading border-b border-border">
+      <div aria-hidden="true" className="hidden md:block absolute top-0 right-0 w-[500px] h-[500px] bg-primary/20 rounded-full blur-[140px] -z-10" />
+      <div aria-hidden="true" className="hidden md:block absolute bottom-0 left-0 w-[400px] h-[400px] bg-accent/20 rounded-full blur-[140px] -z-10" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <Breadcrumbs items={[{ label: 'Free AI Audit' }]} className="mb-8" />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
@@ -32,7 +34,10 @@ export default function AuditHero() {
             <img
               src="/assets/aistudio/Data_extraction-bro_76953182.svg"
               alt="AI workflow audit analyzing documents and extracting operational metrics"
-              referrerPolicy="no-referrer"
+              width={500}
+              height={400}
+              loading="eager"
+              decoding="async"
               className="w-full max-w-lg h-auto"
             />
           </motion.div>

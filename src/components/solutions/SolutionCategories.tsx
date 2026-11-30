@@ -106,8 +106,10 @@ export default function SolutionCategories() {
                       <img
                         src={solution.illustration}
                         alt={solution.illustrationAlt}
+                        width={448}
+                        height={336}
                         loading="lazy"
-                        referrerPolicy="no-referrer"
+                        decoding="async"
                         className="w-full max-w-md h-auto"
                       />
                     </div>

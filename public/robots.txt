@@ -1,7 +1,6 @@
 User-agent: *
 Allow: /
-
-# The admin area is crawlable only so search engines can read its noindex response header.
-# Vercel sends X-Robots-Tag: noindex, nofollow for /admin and /admin/*.
+Disallow: /admin/
+Disallow: /404
 
 Sitemap: https://floraxen-labs.vercel.app/sitemap.xml

@@ -40,8 +40,10 @@ export default function WhyOurServices() {
             <img
               src="/assets/aistudio/Data_extraction-amico_f5b1d9f2.svg"
               alt="Isometric analytics dashboard and automated server data pipelines"
+              width={500}
+              height={400}
               loading="lazy"
-              referrerPolicy="no-referrer"
+              decoding="async"
               className="w-full max-w-sm h-auto"
             />
           </motion.div>

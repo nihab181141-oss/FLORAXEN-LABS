@@ -71,10 +71,11 @@ export default function ROICalculator() {
           >
             <div>
               <div className="flex justify-between mb-2">
-                <label className="font-semibold text-heading">Number of Employees</label>
+                <label htmlFor="roi-employees" className="font-semibold text-heading">Number of Employees</label>
                 <span className="font-bold text-primary">{employees}</span>
               </div>
               <input
+                id="roi-employees"
                 type="range"
                 min="1" max="100"
                 value={employees}
@@ -85,10 +86,11 @@ export default function ROICalculator() {
 
             <div>
               <div className="flex justify-between mb-2">
-                <label className="font-semibold text-heading">Repetitive task hours (per week, per employee)</label>
+                <label htmlFor="roi-hours" className="font-semibold text-heading">Repetitive task hours (per week, per employee)</label>
                 <span className="font-bold text-primary">{hoursPerWeek}h</span>
               </div>
               <input
+                id="roi-hours"
                 type="range"
                 min="1" max="40"
                 value={hoursPerWeek}
@@ -99,7 +101,7 @@ export default function ROICalculator() {
 
             <div>
               <div className="flex justify-between mb-2">
-                <label className="font-semibold text-heading">Average Hourly Cost ({symbol})</label>
+                <label htmlFor="roi-hourly-rate" className="font-semibold text-heading">Average Hourly Cost ({symbol})</label>
                 <motion.span
                   key={`hourly-${currency}`}
                   initial={{ opacity: 0, y: -4 }}
@@ -111,6 +113,7 @@ export default function ROICalculator() {
                 </motion.span>
               </div>
               <input
+                id="roi-hourly-rate"
                 type="range"
                 min={sliderMin} max={sliderMax} step={sliderStep}
                 value={hourlyRateDisplay}
@@ -128,8 +131,8 @@ export default function ROICalculator() {
             className="grid grid-cols-1 sm:grid-cols-2 gap-4"
           >
             <div className="bg-primary text-white p-8 rounded-3xl shadow-lg col-span-1 sm:col-span-2 relative overflow-hidden">
-              <Calculator className="absolute -right-4 -bottom-4 w-32 h-32 opacity-10" />
-              <p className="text-white/80 font-medium mb-2">Estimated Yearly Savings</p>
+              <Calculator aria-hidden="true" className="absolute -right-4 -bottom-4 w-32 h-32 opacity-10" />
+              <p className="text-white/95 font-medium mb-2">Estimated Yearly Savings</p>
               <motion.div
                 key={`yearly-${currency}`}
                 initial={{ opacity: 0, y: -4 }}

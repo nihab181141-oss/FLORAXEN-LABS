@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
   ArrowRight, Bot, MessageSquare, Users, Workflow, Mail, Calendar, Target,
@@ -182,7 +183,7 @@ export default function ServiceGrid() {
   return (
     <section className="py-24 bg-surface">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+        <h2 className="sr-only">Core AI &amp; Automation Services</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {services.map((service, idx) => {
             const Icon = service.icon;
@@ -210,19 +211,19 @@ export default function ServiceGrid() {
                 <h3 className="text-xl font-bold text-heading mb-3">{service.title}</h3>
                 <p className="text-sm text-body leading-relaxed mb-5">{service.who}</p>
 
-                <ul className="space-y-2 mb-8">
+                <ul className="space-y-2 mb-8 flex-1">
                   {service.benefits.map((benefit, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-body">
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary/60 mt-1.5 flex-shrink-0" />
+                      <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-primary/60 mt-1.5 flex-shrink-0" />
                       {benefit}
                     </li>
                   ))}
                 </ul>
                 
-                <a href="#contact" className="inline-flex items-center gap-1 text-sm font-semibold text-heading group-hover:text-primary transition-colors">
-                  Learn More
-                  <ArrowRight className="w-4 h-4 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-                </a>
+                <Link to="/book" className="inline-flex items-center gap-1 text-sm font-semibold text-heading group-hover:text-primary transition-colors">
+                  Book Consultation
+                  <ArrowRight className="w-4 h-4 opacity-80 group-hover:translate-x-1 transition-all" aria-hidden="true" />
+                </Link>
               </motion.div>
             )
           })}

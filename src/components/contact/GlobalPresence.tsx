@@ -15,9 +15,9 @@ export default function GlobalPresence() {
             <p className="text-sm font-semibold tracking-widest text-primary uppercase">
               Worldwide Delivery
             </p>
-            <h3 className="text-3xl font-bold text-heading [text-wrap:balance]">
+            <h2 className="text-3xl font-bold text-heading [text-wrap:balance]">
               Global Remote-First Studio
-            </h3>
+            </h2>
             <p className="text-lg text-body leading-relaxed max-w-md mx-auto md:mx-0">
               We collaborate with businesses across time zones as a global remote-first studio, delivering websites and AI automation wherever your customers are.
             </p>
@@ -33,8 +33,10 @@ export default function GlobalPresence() {
             <img
               src="/assets/aistudio/Online_world-cuate_fcf422fa.svg"
               alt="Global remote team and connected customers around the world"
+              width={500}
+              height={400}
               loading="lazy"
-              referrerPolicy="no-referrer"
+              decoding="async"
               className="w-full max-w-sm h-auto"
             />
           </motion.div>

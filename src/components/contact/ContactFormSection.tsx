@@ -80,13 +80,15 @@ export default function ContactFormSection() {
 
     // Best-effort lead capture — this should never block opening the
     // visitor's email client, which is the actual delivery mechanism here.
-    try {
-      await addDoc(collection(db, 'contact_messages'), {
-        ...formData,
-        createdAt: serverTimestamp()
-      });
-    } catch (err) {
-      console.error('Failed to save contact message to Firestore:', err);
+    if (db) {
+      try {
+        await addDoc(collection(db, 'contact_messages'), {
+          ...formData,
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.error('Failed to save contact message to Firestore:', err);
+      }
     }
 
     window.location.href = buildMailto();
@@ -194,7 +196,7 @@ export default function ContactFormSection() {
             </>
           )}
         </button>
-        <p className="text-xs text-body/60 text-center -mt-2">
+        <p className="text-xs text-body text-center -mt-2">
           This opens your email app with the message pre-filled — you'll just need to hit send there.
         </p>
       </form>

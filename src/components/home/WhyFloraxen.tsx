@@ -23,10 +23,10 @@ export default function WhyFloraxen() {
         </div>
 
         <div className="glass rounded-3xl border border-border shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
-          <div className="grid grid-cols-2 bg-surface-secondary border-b   p-6 text-center">
+          <div className="grid grid-cols-2 bg-surface-secondary border-b border-border p-6 text-center">
             <h3 className="text-lg font-bold text-body">Traditional Business</h3>
             <h3 className="text-lg font-bold text-primary flex items-center justify-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+              <span aria-hidden="true" className="w-2 h-2 rounded-full bg-primary" />
               AI Powered Business
             </h3>
           </div>

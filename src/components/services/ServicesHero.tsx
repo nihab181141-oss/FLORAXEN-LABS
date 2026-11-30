@@ -1,15 +1,17 @@
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import Breadcrumbs from '@/components/Breadcrumbs';
 
 export default function ServicesHero() {
   return (
-    <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden bg-surface-secondary text-heading border-b border-border">
+    <section className="relative pt-28 pb-20 lg:pt-40 lg:pb-28 overflow-hidden bg-surface-secondary text-heading border-b border-border">
       {/* Background Gradients */}
-      <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-primary/20 rounded-full blur-[128px] -z-10 animate-pulse" />
-      <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-accent/20 rounded-full blur-[128px] -z-10" />
+      <div aria-hidden="true" className="hidden md:block absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-primary/20 rounded-full blur-[128px] -z-10" />
+      <div aria-hidden="true" className="hidden md:block absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-accent/20 rounded-full blur-[128px] -z-10" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <Breadcrumbs items={[{ label: 'Services' }]} className="mb-8" />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
@@ -27,11 +29,11 @@ export default function ServicesHero() {
             
             <div className="flex flex-col sm:flex-row justify-center lg:justify-start items-center gap-4">
               <Link
-                to="/#contact"
+                to="/book"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white px-8 py-4 rounded-full text-lg font-semibold transition-all shadow-[0_4px_14px_0_rgba(59,91,255,0.39)] hover:shadow-[0_6px_20px_rgba(59,91,255,0.23)] hover:-translate-y-0.5 whitespace-nowrap"
               >
                 Book a Free Consultation
-                <ArrowRight className="w-5 h-5" />
+                <ArrowRight className="w-5 h-5" aria-hidden="true" />
               </Link>
               <Link
                 to="/solutions"
@@ -51,7 +53,10 @@ export default function ServicesHero() {
             <img
               src="/assets/aistudio/Server-rafiki_410210a5.svg"
               alt="Cloud server automation engineer configuring scalable AI systems"
-              referrerPolicy="no-referrer"
+              width={500}
+              height={400}
+              loading="eager"
+              decoding="async"
               className="w-full max-w-md h-auto"
             />
           </motion.div>

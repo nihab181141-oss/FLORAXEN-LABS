@@ -9,29 +9,42 @@
   --color-accent-aqua: #22D3EE;
   --color-violet: #8B5CF6;
   /* Warm pop color — amber/terracotta, the "energetic" detail accent */
-  --color-mint: #EA580C;
+  --color-mint: #C2410C;
   /* Light, warm base */
   --color-bg: #FDF8F3;
   --color-surface: #FFFFFF;
   --color-surface-secondary: #F5EBE0;
   --color-heading: #1E1B2E;
-  --color-body: #57534E;
+  --color-body: #4B4743;
   --color-border: rgba(59,91,255,0.14);
   --color-border-hover: #3B5BFF;
-  --color-success: #2ECC71;
-  --color-warning: #F59E0B;
-  --color-danger: #EF4444;
+  --color-success: #047857;
+  --color-warning: #B45309;
+  --color-danger: #DC2626;
 
   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-heading: "Clash Display", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
   body {
     @apply bg-bg text-body font-sans antialiased;
+    overflow-x: clip;
   }
   h1, h2, h3, h4, h5, h6, .font-heading {
     font-family: var(--font-heading);
+  }
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #3B5BFF;
+    outline-offset: 2px;
   }
   ::selection {
     background: rgba(59,91,255,0.18);
@@ -40,12 +53,12 @@
 }
 
 @layer utilities {
-  /* Light glass card: soft shadow elevation instead of dark blur */
+  /* Crisp elevated card: lightweight on mobile GPU, subtle blur on larger screens */
   .glass {
-    @apply bg-white/90 backdrop-blur-xl border border-[rgba(59,91,255,0.12)] shadow-[0_4px_30px_rgba(30,27,46,0.06)] transition-all duration-500 hover:border-[#3B5BFF] hover:shadow-[0_12px_40px_rgba(59,91,255,0.14)] hover:-translate-y-1;
+    @apply bg-white/95 md:backdrop-blur-md border border-[rgba(59,91,255,0.12)] shadow-[0_4px_24px_rgba(30,27,46,0.06)] transition-all duration-300 hover:border-[#3B5BFF] hover:shadow-[0_12px_36px_rgba(59,91,255,0.14)] hover:-translate-y-1;
   }
   .glass-dark {
-    @apply bg-[#F5EBE0]/90 backdrop-blur-xl border border-[rgba(59,91,255,0.12)] shadow-[0_4px_30px_rgba(30,27,46,0.06)] transition-all duration-500 hover:border-[#3B5BFF] hover:shadow-[0_12px_40px_rgba(59,91,255,0.14)] hover:-translate-y-1;
+    @apply bg-[#F5EBE0]/95 md:backdrop-blur-md border border-[rgba(59,91,255,0.12)] shadow-[0_4px_24px_rgba(30,27,46,0.06)] transition-all duration-300 hover:border-[#3B5BFF] hover:shadow-[0_12px_36px_rgba(59,91,255,0.14)] hover:-translate-y-1;
   }
 
   /* Ambient wavy gradient mesh — the site's signature background treatment */
@@ -61,6 +74,11 @@
     clip-path: path('M0,60 C240,120 480,0 720,40 C960,80 1200,10 1440,50 L1440,120 L0,120 Z');
   }
 
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 640px;
+  }
+
   .animate-float {
     animation: float 7s ease-in-out infinite;
   }
@@ -74,6 +92,71 @@
   .animate-marquee {
     animation: marquee 32s linear infinite;
   }
+}
+
+/* Editorial prose styles for legal pages and articles (no external typography plugin needed) */
+.prose {
+  color: var(--color-body);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+.prose h2 {
+  color: var(--color-heading);
+  font-family: var(--font-heading);
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+}
+.prose h3 {
+  color: var(--color-heading);
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+}
+.prose p {
+  margin-bottom: 1.25rem;
+}
+.prose ul,
+.prose ol {
+  margin-top: 1rem;
+  margin-bottom: 1.5rem;
+  padding-left: 1.5rem;
+}
+.prose ul {
+  list-style-type: disc;
+}
+.prose ol {
+  list-style-type: decimal;
+}
+.prose li {
+  margin-bottom: 0.5rem;
+}
+.prose strong {
+  color: var(--color-heading);
+  font-weight: 600;
+}
+.prose a {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose a:hover {
+  color: var(--color-primary-hover);
+}
+.prose blockquote {
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem;
+  background-color: rgba(59, 91, 255, 0.05);
+  border: 1px solid rgba(59, 91, 255, 0.14);
+  border-radius: 1rem;
+  color: var(--color-heading);
+  font-weight: 500;
 }
 
 @keyframes marquee {
@@ -92,6 +175,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .animate-float, .animate-float-slow, .animate-gradient-x, .animate-marquee {
     animation: none !important;
   }

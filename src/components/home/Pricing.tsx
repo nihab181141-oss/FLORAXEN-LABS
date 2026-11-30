@@ -64,7 +64,7 @@ export default function Pricing() {
           </h2>
           <p className="text-lg text-body mb-6">
             Setup Fee: <span className="font-bold text-heading">{omnichannelSetup.price[CURRENCY]}</span>{' '}
-            <span className="text-sm text-body/70">({omnichannelSetup.qualifier})</span>
+            <span className="text-sm text-body">({omnichannelSetup.qualifier})</span>
           </p>
         </div>
 
@@ -76,36 +76,36 @@ export default function Pricing() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: idx * 0.1 }}
-              className={`relative glass rounded-3xl p-8 border ${
-                plan.popular ? '!border-primary shadow-[0_8px_30px_rgba(59,91,255,0.12)]' : '  shadow-sm hover:shadow-md transition-shadow'
+              className={`relative glass rounded-3xl p-8 border flex flex-col ${
+                plan.popular ? '!border-primary shadow-[0_8px_30px_rgba(59,91,255,0.12)]' : 'border-border shadow-sm hover:shadow-md transition-shadow'
               }`}
             >
               {plan.popular && (
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wide">
+                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wide whitespace-nowrap">
                   Most Popular
                 </div>
               )}
               
               <h3 className="text-xl font-bold text-heading mb-2">{plan.name}</h3>
-              <p className="text-sm text-body mb-6 h-10">{plan.desc}</p>
+              <p className="text-sm text-body mb-6 min-h-[2.5rem]">{plan.desc}</p>
               <div className="mb-8">
                 <span className="text-4xl font-bold text-heading">{plan.price}</span>
                 <span className="text-body font-medium">{plan.period}</span>
               </div>
               
-              <ul className="space-y-4 mb-8">
+              <ul className="space-y-4 mb-8 flex-1">
                 {plan.features.map((feat, i) => (
                   <li key={i} className="flex items-center gap-3">
                     <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
-                      <Check className="w-3 h-3" />
+                      <Check className="w-3 h-3" aria-hidden="true" />
                     </div>
                     <span className="text-sm font-medium text-heading">{feat}</span>
                   </li>
                 ))}
               </ul>
               
-              <a
-                href="#contact"
+              <Link
+                to="/book"
                 className={`block w-full py-3 px-6 rounded-full text-center font-semibold transition-all ${
                   plan.popular 
                     ? 'bg-primary hover:bg-primary-hover text-white shadow-[0_4px_14px_0_rgba(59,91,255,0.39)] hover:shadow-[0_6px_20px_rgba(59,91,255,0.23)]' 
@@ -113,7 +113,7 @@ export default function Pricing() {
                 }`}
               >
                 Get Started
-              </a>
+              </Link>
             </motion.div>
           ))}
         </div>

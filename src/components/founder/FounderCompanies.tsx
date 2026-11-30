@@ -24,12 +24,16 @@ export default function FounderCompanies() {
                 <img
                   src={company.logoSrc}
                   alt={company.name}
+                  width={40}
+                  height={40}
+                  loading="lazy"
+                  decoding="async"
                   className="w-10 h-10 object-contain mb-5 opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
                 />
                 <h3 className="font-bold text-heading mb-1.5 flex items-center gap-1.5">
                   {company.name}
                   {company.external && (
-                    <ArrowUpRight className="w-4 h-4 text-body/40 group-hover:text-primary transition-colors" />
+                    <ArrowUpRight className="w-4 h-4 text-body group-hover:text-primary transition-colors" aria-hidden="true" />
                   )}
                 </h3>
                 <p className="text-sm text-body leading-relaxed">{company.shortDescription}</p>

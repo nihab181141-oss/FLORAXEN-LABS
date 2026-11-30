@@ -4,10 +4,11 @@ export default function Logo({ className = "w-8 h-8", hideText = false }: { clas
   return (
     <div className="flex items-center gap-2">
       <img
-        src="/brand/floraxen-mark.png"
+        src="/brand/floraxen-mark.webp"
         alt="Floraxen Labs"
-        width={505}
-        height={512}
+        width={128}
+        height={128}
+        decoding="async"
         className={cn(className, "object-contain shrink-0 aspect-square")}
       />
       {!hideText && (

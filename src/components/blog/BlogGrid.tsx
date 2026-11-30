@@ -32,6 +32,8 @@ export default function BlogGrid() {
           ))}
         </div>
 
+        <h2 className="sr-only">Latest Articles</h2>
+
         {/* Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredPosts.map((post, idx) => (
@@ -43,14 +45,17 @@ export default function BlogGrid() {
               transition={{ duration: 0.4, delay: idx * 0.1 }}
               className="bg-surface border border-border rounded-3xl overflow-hidden shadow-sm hover:shadow-lg hover:border-primary/20 transition-all duration-300 group flex flex-col"
             >
-              <Link to={`/blog/${post.slug}`} className="block relative aspect-[4/3] overflow-hidden">
+              <Link to={`/blog/${post.slug}`} className="block relative aspect-[4/3] overflow-hidden bg-surface-secondary">
                 <img 
                   src={post.image} 
                   alt={post.title} 
+                  width={800}
+                  height={600}
                   loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="absolute top-4 left-4 bg-surface/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-heading">
+                <div className="absolute top-4 left-4 bg-surface/95 px-3 py-1 rounded-full text-xs font-bold text-heading">
                   {post.category}
                 </div>
               </Link>
@@ -58,11 +63,11 @@ export default function BlogGrid() {
               <div className="p-6 flex flex-col flex-1">
                 <div className="flex items-center gap-4 text-xs font-medium text-body mb-4">
                   <div className="flex items-center gap-1">
-                    <Calendar className="w-4 h-4" />
+                    <Calendar className="w-4 h-4" aria-hidden="true" />
                     {post.date}
                   </div>
                   <div className="flex items-center gap-1">
-                    <Clock className="w-4 h-4" />
+                    <Clock className="w-4 h-4" aria-hidden="true" />
                     {post.readTime}
                   </div>
                 </div>
@@ -79,8 +84,12 @@ export default function BlogGrid() {
                 
                 <div className="mt-auto flex items-center justify-between">
                   <span className="text-sm font-medium text-heading">By {post.author}</span>
-                  <Link to={`/blog/${post.slug}`} className="w-10 h-10 rounded-full bg-surface-secondary flex items-center justify-center text-heading group-hover:bg-primary group-hover:text-white transition-colors">
-                    <ArrowRight className="w-5 h-5" />
+                  <Link
+                    to={`/blog/${post.slug}`}
+                    aria-label={`Read article: ${post.title}`}
+                    className="w-11 h-11 rounded-full bg-surface-secondary flex items-center justify-center text-heading group-hover:bg-primary group-hover:text-white transition-colors"
+                  >
+                    <ArrowRight className="w-5 h-5" aria-hidden="true" />
                   </Link>
                 </div>
               </div>

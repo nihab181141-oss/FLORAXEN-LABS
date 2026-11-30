@@ -45,7 +45,7 @@ export const projects: Project[] = [
     tech: 'OpenAI, Make, WhatsApp API',
     result: 'Reduced no-shows by 40%',
     duration: 'Completed in 3 weeks',
-    image: 'https://images.unsplash.com/photo-1538108149393-cecf8dac4423?auto=format&fit=crop&q=80&w=800&h=600',
+    image: '/images/case-healthcare.webp',
     challenge: "The clinic was struggling with high call volumes. Front-desk staff spent most of their time answering repetitive questions about hours, location, and accepted insurance, leaving less time for patient care. Manual appointment reminders were often missed, leading to a high no-show rate.",
     solutionIntro: 'We implemented a comprehensive WhatsApp AI automation system integrated directly with their existing CRM and booking software.',
     solutionPoints: [
@@ -74,7 +74,7 @@ export const projects: Project[] = [
     tech: 'Anthropic, Custom API',
     result: '24/7 automated bookings',
     duration: 'Completed in 2 weeks',
-    image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=800&h=600',
+    image: '/images/case-restaurant.webp',
     challenge: "The restaurant relied on phone calls for every reservation, which meant missed bookings during busy service hours and no way for guests to reserve a table outside of business hours.",
     solutionIntro: 'We built an always-on AI reservation assistant that handles bookings, party-size changes, and special requests without staff involvement.',
     solutionPoints: [
@@ -103,7 +103,7 @@ export const projects: Project[] = [
     tech: 'Gemini, Zapier',
     result: '3x increase in qualified leads',
     duration: 'Completed in 4 weeks',
-    image: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&q=80&w=800&h=600',
+    image: '/images/case-realestate.webp',
     challenge: "The agency was generating plenty of Facebook ad leads, but agents were spending hours manually qualifying unserious inquiries instead of closing deals.",
     solutionIntro: 'We deployed an AI agent that qualifies every inbound lead automatically before it ever reaches a human agent.',
     solutionPoints: [
@@ -132,7 +132,7 @@ export const projects: Project[] = [
     tech: 'OpenAI, n8n',
     result: 'Recovered 25% of abandoned carts',
     duration: 'Completed in 3 weeks',
-    image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&q=80&w=800&h=600',
+    image: '/images/case-ecommerce.webp',
     challenge: "The store had a high cart-abandonment rate and a small support team that couldn't keep up with pre-purchase questions during sales events.",
     solutionIntro: 'We combined an AI support agent with automated, personalized cart-recovery sequences.',
     solutionPoints: [
@@ -161,7 +161,7 @@ export const projects: Project[] = [
     tech: 'Anthropic, Pinecone',
     result: 'Handled 10,000+ student queries',
     duration: 'Completed in 6 weeks',
-    image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&q=80&w=800&h=600',
+    image: '/images/case-education.webp',
     challenge: "During admissions season, the university's small support team was overwhelmed with thousands of repetitive questions about deadlines, requirements, and financial aid.",
     solutionIntro: 'We built a knowledge-base-backed AI chatbot trained on the university\'s full admissions documentation.',
     solutionPoints: [
@@ -190,7 +190,7 @@ export const projects: Project[] = [
     tech: 'Make, Google Workspace',
     result: 'Saved 15 hours per client',
     duration: 'Completed in 2 weeks',
-    image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=800&h=600',
+    image: '/images/case-agency.webp',
     challenge: "Every new client meant hours of manual setup across contracts, shared drives, project boards, and kickoff scheduling — work that pulled the team away from client strategy.",
     solutionIntro: 'We automated the entire onboarding workflow from signed contract to kickoff call.',
     solutionPoints: [

@@ -39,6 +39,9 @@ export default function Seo({
 }: SeoProps) {
   const normalizedPath = path === '/' ? '/' : `/${path.replace(/^\/+|\/+$/g, '')}`;
   const url = `${SITE_URL}${normalizedPath}`;
+  const resolvedImage = image.startsWith('http')
+    ? image
+    : `${SITE_URL}${image.startsWith('/') ? image : `/${image}`}`;
   const keywordContent = Array.isArray(keywords) ? keywords.join(', ') : keywords;
   const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
   const hasBreadcrumbSchema = schemas.some((schema) => schema['@type'] === 'BreadcrumbList');
@@ -56,6 +59,7 @@ export default function Seo({
     contact: 'Contact',
     blog: 'Blog',
     careers: 'Careers',
+    sitemap: 'Sitemap',
     'case-study': 'Portfolio',
   };
   const generatedBreadcrumb = routeSegments.length > 0 && !hasBreadcrumbSchema ? {
@@ -83,7 +87,7 @@ export default function Seo({
     inLanguage: 'en',
     primaryImageOfPage: {
       '@type': 'ImageObject',
-      url: image,
+      url: resolvedImage,
     },
   };
 
@@ -105,8 +109,8 @@ export default function Seo({
       <meta property="og:description" content={description || DEFAULT_DESCRIPTION} />
       <meta property="og:type" content={type} />
       <meta property="og:url" content={url} />
-      <meta property="og:image" content={image} />
-      <meta property="og:image:secure_url" content={image} />
+      <meta property="og:image" content={resolvedImage} />
+      <meta property="og:image:secure_url" content={resolvedImage} />
       <meta property="og:image:width" content={String(imageWidth)} />
       <meta property="og:image:height" content={String(imageHeight)} />
       <meta property="og:image:alt" content={imageAlt} />
@@ -116,7 +120,7 @@ export default function Seo({
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description || DEFAULT_DESCRIPTION} />
-      <meta name="twitter:image" content={image} />
+      <meta name="twitter:image" content={resolvedImage} />
       <meta name="twitter:image:alt" content={imageAlt} />
 
       <script type="application/ld+json">{JSON.stringify(pageSchema)}</script>

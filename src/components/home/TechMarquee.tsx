@@ -73,7 +73,7 @@ const techLogos: TechLogo[] = [
   { name: 'Notion', Icon: SiNotion, color: '#000000' },
   { name: 'Airtable', Icon: SiAirtable, color: '#18BFFF' },
   { name: 'Stripe', Icon: SiStripe, color: '#635BFF' },
-  { name: 'Lumora Studio', imageSrc: '/brand/lumora-studio-mark.png', color: '#1E1B2E', smaller: true },
+  { name: 'Lumora Studio', imageSrc: '/brand/lumora-studio-mark.webp', color: '#1E1B2E', smaller: true },
 ];
 
 function LogoItem({ name, Icon, color, imageSrc, smaller }: TechLogo) {
@@ -86,20 +86,26 @@ function LogoItem({ name, Icon, color, imageSrc, smaller }: TechLogo) {
         <img
           src={imageSrc}
           alt={name}
-          className={`${smaller ? 'w-6 h-6 md:w-7 md:h-7' : 'w-8 h-8 md:w-9 md:h-9'} object-contain opacity-70 group-hover:opacity-100 transition-all duration-300 group-hover:scale-110`}
+          width={smaller ? 28 : 36}
+          height={smaller ? 28 : 36}
+          loading="lazy"
+          decoding="async"
+          className={`${smaller ? 'w-6 h-6 md:w-7 md:h-7' : 'w-8 h-8 md:w-9 md:h-9'} object-contain opacity-85 group-hover:opacity-100 transition-all duration-300 group-hover:scale-110`}
         />
       ) : Icon ? (
         <Icon
+          aria-hidden="true"
           style={{ color }}
-          className="w-8 h-8 md:w-9 md:h-9 opacity-70 group-hover:opacity-100 transition-all duration-300 group-hover:scale-110"
+          className="w-8 h-8 md:w-9 md:h-9 opacity-85 group-hover:opacity-100 transition-all duration-300 group-hover:scale-110"
         />
       ) : (
         <Sparkles
+          aria-hidden="true"
           style={{ color }}
-          className="w-8 h-8 md:w-9 md:h-9 opacity-70 group-hover:opacity-100 transition-all duration-300 group-hover:scale-110"
+          className="w-8 h-8 md:w-9 md:h-9 opacity-85 group-hover:opacity-100 transition-all duration-300 group-hover:scale-110"
         />
       )}
-      <span className="text-base md:text-lg font-semibold text-body/60 group-hover:text-heading whitespace-nowrap transition-colors duration-300">
+      <span className="text-base md:text-lg font-semibold text-body group-hover:text-heading whitespace-nowrap transition-colors duration-300">
         {name}
       </span>
     </div>

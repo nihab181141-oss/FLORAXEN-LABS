@@ -1,3 +1,11 @@
+export interface BlogSection {
+  heading?: string;
+  headingLevel?: 2 | 3;
+  paragraphs?: string[];
+  bullets?: { lead: string; text: string }[];
+  quote?: string;
+}
+
 export interface BlogPost {
   slug: string;
   title: string;
@@ -7,7 +15,7 @@ export interface BlogPost {
   date: string;
   author: string;
   image: string;
-  content: string;
+  sections: BlogSection[];
 }
 
 export const categories = ['All', 'AI', 'Automation', 'Business', 'Productivity', 'Case Studies', 'Tutorials'];
@@ -16,135 +24,180 @@ export const posts: BlogPost[] = [
   {
     slug: 'the-future-of-ai-agents',
     title: 'The Future of AI Agents in Small Business',
-    excerpt: 'How autonomous AI agents are leveling the playing field and allowing small businesses to compete with industry giants.',
+    excerpt: 'Discover how autonomous AI agents automate lead qualification, customer support, and daily workflows so small businesses can compete with industry giants.',
     category: 'AI',
     readTime: '5 min read',
     date: 'Oct 15, 2026',
     author: 'Founder',
-    image: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&q=80&w=1200&h=600',
-    content: `
-    <h2>The Dawn of Autonomous Operations</h2>
-    <p>For years, automation meant strict rule-based systems. If X happens, do Y. While powerful, these systems broke the moment they encountered unexpected inputs. They required human supervision for edge cases.</p>
-    <p>Today, with the rise of Large Language Models (LLMs), we are entering the era of <strong>Autonomous AI Agents</strong>. These aren't just scripts; they are systems capable of reasoning, planning, and executing complex, multi-step tasks.</p>
-    
-    <h3>What Makes an Agent Different?</h3>
-    <ul>
-      <li><strong>Reasoning:</strong> They can understand context and intent, not just keywords.</li>
-      <li><strong>Tool Use:</strong> They can browse the web, query databases, and use APIs dynamically.</li>
-      <li><strong>Adaptability:</strong> They can adjust their plan if they hit a roadblock.</li>
-    </ul>
-
-    <h2>Leveling the Playing Field</h2>
-    <p>Historically, only large enterprises could afford dedicated departments for data analysis, lead qualification, or 24/7 customer support. Now, a small business can deploy a team of AI agents to handle these tasks at a fraction of the cost.</p>
-    <p>Imagine an agent that monitors your inbox, identifies lead inquiries, researches the prospect's company, drafts a highly personalized response, and flags it for your final approval. That's not science fiction; that's what we build at Floraxen Labs today.</p>
-
-    <blockquote>
-      "AI won't replace businesses, but businesses using AI will replace those that don't."
-    </blockquote>
-
-    <h2>How to Prepare Your Business</h2>
-    <p>To take advantage of these tools, businesses need to digitize their operations. AI agents need clean data and defined digital processes to interact with. If your business runs on paper and verbal instructions, the first step is digitizing your workflows.</p>
-  `,
+    image: '/images/blog-ai-agents.svg',
+    sections: [
+      {
+        heading: 'The Dawn of Autonomous Operations',
+        headingLevel: 2,
+        paragraphs: [
+          'For years, automation meant strict rule-based systems. If X happens, do Y. While powerful, these systems broke the moment they encountered unexpected inputs and required human supervision for edge cases.',
+          'Today, with modern Large Language Models (LLMs), we are entering the era of Autonomous AI Agents. These are not simple scripts; they are systems capable of reasoning, planning, and executing multi-step tasks across your tools.',
+        ],
+      },
+      {
+        heading: 'What Makes an Agent Different?',
+        headingLevel: 3,
+        bullets: [
+          { lead: 'Reasoning:', text: 'They understand context and customer intent rather than matching rigid keywords.' },
+          { lead: 'Tool Use:', text: 'They can query databases, check calendars, update CRMs, and call APIs dynamically.' },
+          { lead: 'Adaptability:', text: 'They handle variations and edge cases gracefully without breaking the workflow.' },
+        ],
+      },
+      {
+        heading: 'Leveling the Playing Field',
+        headingLevel: 2,
+        paragraphs: [
+          'Historically, only large enterprises could afford dedicated teams for data analysis, lead qualification, or 24/7 customer support. Now, a small business can deploy AI agents to handle these tasks reliably at a fraction of the cost.',
+          'Imagine an agent that monitors your inbox, identifies new lead inquiries, checks availability, drafts a tailored response, and logs everything cleanly in your CRM.',
+        ],
+        quote: '"AI will not replace businesses, but businesses using practical AI systems will outpace those relying on manual busywork."',
+      },
+      {
+        heading: 'How to Prepare Your Business',
+        headingLevel: 2,
+        paragraphs: [
+          'To get real value from AI agents, start by organizing your core workflows and customer data. Clean, connected digital processes let AI agents take reliable action from day one.',
+        ],
+      },
+    ],
   },
   {
     slug: 'automating-customer-support',
     title: 'Automating Customer Support Without Losing the Human Touch',
-    excerpt: 'Learn how to implement AI chatbots and ticketing workflows that actually improve customer satisfaction scores.',
+    excerpt: 'Learn how to implement AI chatbots, instant FAQ answers, and smart escalation workflows that speed up replies and improve customer satisfaction.',
     category: 'Automation',
     readTime: '7 min read',
     date: 'Oct 02, 2026',
     author: 'Tech Lead',
-    image: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&q=80&w=1200&h=600',
-    content: `
-    <h2>The Fear Behind the Automation</h2>
-    <p>Most business owners hesitate to automate support because they worry it will feel cold, robotic, or impersonal. That fear is valid — a badly built chatbot can absolutely damage trust. But the problem was never automation itself; it was automation done without empathy.</p>
-    <p>Done right, AI support doesn't replace the human touch. It removes the repetitive 80% of tickets so your team has time and energy for the 20% that genuinely needs a human.</p>
-
-    <h3>What Should Actually Be Automated</h3>
-    <ul>
-      <li><strong>Order and account status lookups</strong> — instant, factual, no empathy required.</li>
-      <li><strong>Frequently asked questions</strong> — hours, pricing, policies, and how-to guides.</li>
-      <li><strong>First response and triage</strong> — acknowledging a ticket and routing it correctly.</li>
-      <li><strong>Appointment and booking changes</strong> — rescheduling, cancellations, confirmations.</li>
-    </ul>
-
-    <h2>What Should Stay Human</h2>
-    <p>Complaints, refund disputes, and anything emotionally charged should always have a fast, visible path to a real person. The best AI support systems are designed to recognize frustration and escalate immediately, rather than trapping a customer in a loop.</p>
-
-    <blockquote>
-      "Customers don't hate chatbots. They hate chatbots that refuse to let them talk to a human."
-    </blockquote>
-
-    <h2>Measuring It Properly</h2>
-    <p>Don't just track response time. Track resolution rate, escalation rate, and post-interaction satisfaction. A support system that responds instantly but frustrates customers isn't actually working — it's just moving the problem downstream.</p>
-  `,
+    image: '/images/blog-customer-support.svg',
+    sections: [
+      {
+        heading: 'The Fear Behind the Automation',
+        headingLevel: 2,
+        paragraphs: [
+          'Most business owners hesitate to automate support because they worry it will feel cold or robotic. That concern is fair — a poorly designed bot damages trust. The issue is never automation itself; it is automation built without clear escalation paths.',
+          'Done properly, AI support removes the repetitive 80% of inquiries so your team has focus and energy for the 20% that truly need human judgment.',
+        ],
+      },
+      {
+        heading: 'What Should Actually Be Automated',
+        headingLevel: 3,
+        bullets: [
+          { lead: 'Order and account status lookups:', text: 'Instant, factual answers with zero waiting time.' },
+          { lead: 'Frequently asked questions:', text: 'Business hours, pricing, policies, and location details.' },
+          { lead: 'First response and triage:', text: 'Acknowledging every message immediately and routing it to the right team.' },
+          { lead: 'Appointment and booking changes:', text: 'Rescheduling, confirmations, and automated reminders.' },
+        ],
+      },
+      {
+        heading: 'What Should Stay Human',
+        headingLevel: 2,
+        paragraphs: [
+          'Complaints, refund disputes, and sensitive edge cases should always have a fast, visible path to a real person. Well-built AI support recognizes urgency and hands off context cleanly rather than trapping visitors in a loop.',
+        ],
+        quote: '"Customers do not dislike automated support. They dislike bots that refuse to connect them to a person when it matters."',
+      },
+      {
+        heading: 'Measuring It Properly',
+        headingLevel: 2,
+        paragraphs: [
+          'Do not track response speed alone. Measure resolution rate, clean handoff rate, and customer satisfaction together so quality rises alongside speed.',
+        ],
+      },
+    ],
   },
   {
     slug: 'roi-of-automation',
     title: 'Calculating the True ROI of Business Automation',
-    excerpt: 'A comprehensive framework for understanding exactly how much time and money automation is saving your company.',
+    excerpt: 'Use this practical framework to measure saved staff hours, avoided manual errors, faster lead response revenue, and payback period from AI automation.',
     category: 'Business',
     readTime: '6 min read',
     date: 'Sep 28, 2026',
     author: 'Founder',
-    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=1200&h=600',
-    content: `
-    <h2>Why "It Saves Time" Isn't Enough</h2>
-    <p>Most automation pitches stop at "it saves time," which is true but incomplete. To justify an investment, you need a number your finance team can actually work with. That means translating saved hours into saved dollars, and comparing that against the cost of building and maintaining the system.</p>
-
-    <h3>The Simple ROI Framework</h3>
-    <ul>
-      <li><strong>Hours saved per week</strong> × <strong>fully-loaded hourly cost</strong> of the staff doing that task.</li>
-      <li><strong>Error and rework cost avoided</strong> — automations rarely mistype an email address or forget a follow-up.</li>
-      <li><strong>Revenue captured</strong> from faster response times, like recovered abandoned carts or faster lead follow-up.</li>
-      <li><strong>Setup and monthly maintenance cost</strong> of the automation itself.</li>
-    </ul>
-
-    <h2>A Worked Example</h2>
-    <p>If a front-desk employee spends 15 hours a week on repetitive scheduling and FAQ calls, and their fully-loaded cost is $25/hour, that's $1,500 a month in recoverable time. Even a system costing a few hundred dollars a month to run and maintain pays for itself many times over — before accounting for the no-shows it prevents.</p>
-
-    <blockquote>
-      "If you can't put a number on it, you can't defend the budget for it next year."
-    </blockquote>
-
-    <h2>The Compounding Effect</h2>
-    <p>Unlike a one-time hire, automation ROI tends to compound. The same workflow keeps saving hours every single week without needing onboarding, sick days, or a raise — which is exactly why the payback period keeps improving the longer a system runs.</p>
-  `,
+    image: '/images/blog-roi-automation.svg',
+    sections: [
+      {
+        heading: 'Why "It Saves Time" Is Not Enough',
+        headingLevel: 2,
+        paragraphs: [
+          'Most automation pitches stop at saving time, which is helpful but incomplete. To make a clear investment decision, translate saved hours and faster response times into measurable monthly value.',
+        ],
+      },
+      {
+        heading: 'The Simple ROI Framework',
+        headingLevel: 3,
+        bullets: [
+          { lead: 'Hours saved per week:', text: 'Multiply recovered weekly hours by the hourly cost of manual administration.' },
+          { lead: 'Error and rework avoided:', text: 'Automated CRM syncs eliminate missed follow-ups and manual copy-paste mistakes.' },
+          { lead: 'Revenue captured:', text: 'Faster lead replies and abandoned-cart recovery convert inquiries that otherwise go cold.' },
+          { lead: 'Setup and maintenance cost:', text: 'Compare monthly value created directly against your build and maintenance plan.' },
+        ],
+      },
+      {
+        heading: 'A Worked Example',
+        headingLevel: 2,
+        paragraphs: [
+          'If front-desk staff spend 15 hours a week answering repetitive scheduling questions at $25/hour, that equals $1,500 a month in recoverable capacity — before counting fewer no-shows and faster lead conversions.',
+        ],
+        quote: '"When you measure recovered hours and captured leads together, the payback period becomes clear within weeks."',
+      },
+      {
+        heading: 'The Compounding Effect',
+        headingLevel: 2,
+        paragraphs: [
+          'Once deployed, a reliable workflow continues handling higher inquiry volumes week after week without adding linear overhead.',
+        ],
+      },
+    ],
   },
   {
     slug: 'zapier-vs-make',
     title: 'Zapier vs. Make: Which Automation Platform is Right for You?',
-    excerpt: 'An in-depth comparison of the two leading integration platforms, highlighting their strengths and ideal use cases.',
+    excerpt: 'Compare Zapier and Make side by side across pricing, branching workflow logic, app integrations, and maintenance to pick the right automation stack.',
     category: 'Tutorials',
     readTime: '8 min read',
     date: 'Sep 15, 2026',
     author: 'Automation Engineer',
-    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=1200&h=600',
-    content: `
-    <h2>Two Great Tools, Different Philosophies</h2>
-    <p>Zapier and Make (formerly Integromat) are the two most popular no-code automation platforms, and we use both at Floraxen Labs depending on the job. They solve the same underlying problem — connecting apps without custom code — but they approach it very differently.</p>
-
-    <h3>Zapier: Linear and Fast to Ship</h3>
-    <ul>
-      <li>Simple trigger-then-action ("Zap") structure that's easy for non-technical teams to read.</li>
-      <li>The largest app integration library on the market.</li>
-      <li>Best for straightforward workflows: new form submission → send Slack message → add CRM row.</li>
-    </ul>
-
-    <h3>Make: Visual and Built for Complexity</h3>
-    <ul>
-      <li>A visual, flowchart-style canvas that supports branching, loops, and error handling natively.</li>
-      <li>More granular control over data transformation between steps.</li>
-      <li>Best for multi-branch logic: route by lead score, run parallel actions, retry on failure.</li>
-    </ul>
-
-    <blockquote>
-      "Choose Zapier when the workflow is a straight line. Choose Make when it's a decision tree."
-    </blockquote>
-
-    <h2>Our Rule of Thumb</h2>
-    <p>For a single-step notification or simple two-app sync, Zapier usually ships faster and is easier for a client's internal team to maintain themselves. For anything involving conditional logic, multiple branching paths, or heavy data manipulation, Make's visual canvas makes the workflow far easier to debug six months later.</p>
-    <p>Either way, the platform is just plumbing — the real value comes from designing the workflow logic itself, which is where most automation projects actually succeed or fail.</p>
-  `,
+    image: '/images/blog-zapier-make.svg',
+    sections: [
+      {
+        heading: 'Two Great Tools, Different Philosophies',
+        headingLevel: 2,
+        paragraphs: [
+          'Zapier and Make are two of the most capable workflow automation platforms available, and we build with both at Floraxen Labs depending on what the system requires.',
+        ],
+      },
+      {
+        heading: 'Zapier: Linear and Fast to Ship',
+        headingLevel: 3,
+        bullets: [
+          { lead: 'Simple structure:', text: 'Trigger-then-action steps that non-technical teams can review quickly.' },
+          { lead: 'Broad app ecosystem:', text: 'Thousands of ready-to-use SaaS connectors out of the box.' },
+          { lead: 'Best for:', text: 'Straightforward syncs like form submission to Slack alert and CRM row.' },
+        ],
+      },
+      {
+        heading: 'Make: Visual and Built for Complexity',
+        headingLevel: 3,
+        bullets: [
+          { lead: 'Visual flowchart canvas:', text: 'Supports multi-branch routing, loops, and error handlers natively.' },
+          { lead: 'Granular data control:', text: 'Built-in JSON parsing, filtering, and multi-step transformations.' },
+          { lead: 'Best for:', text: 'Lead scoring pipelines, parallel actions, and higher-volume operations.' },
+        ],
+        quote: '"Choose Zapier when your workflow is a straight line. Choose Make when it is a decision tree."',
+      },
+      {
+        heading: 'Our Rule of Thumb',
+        headingLevel: 2,
+        paragraphs: [
+          'The platform is just the plumbing — long-term reliability comes from clean error handling, clear documentation, and designing the workflow around your real business rules.',
+        ],
+      },
+    ],
   },
 ];

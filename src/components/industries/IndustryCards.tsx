@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
   ArrowRight, Building2, Briefcase, GraduationCap, HeartPulse, Scale, ShoppingBag,
@@ -122,6 +123,7 @@ export default function IndustryCards() {
   return (
     <section className="py-24 bg-surface-secondary">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 className="sr-only">Industries We Serve</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {industryData.map((ind, idx) => {
             const Icon = ind.icon;
@@ -148,9 +150,10 @@ export default function IndustryCards() {
                   ))}
                 </ul>
                 
-                <a href="#contact" className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-heading group-hover:text-primary transition-colors">
+                <Link to="/book" className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-heading group-hover:text-primary transition-colors">
                   Discuss Solutions
-                </a>
+                  <ArrowRight className="w-4 h-4 opacity-80 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+                </Link>
               </motion.div>
             )
           })}

@@ -1,4 +1,5 @@
 import Seo from '@/components/Seo';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import { motion } from 'motion/react';
 
 export default function Terms() {
@@ -11,9 +12,9 @@ export default function Terms() {
         noindex
       />
 
-      <div className="pt-32 pb-24 bg-surface">
+      <div className="pt-28 pb-24 bg-surface">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          
+          <Breadcrumbs items={[{ label: 'Terms & Conditions' }]} className="mb-8" />
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-12">
             <h1 className="text-4xl md:text-5xl font-bold text-heading mb-4">Terms & Conditions</h1>
             <p className="text-body text-lg">Last updated: October 2026</p>

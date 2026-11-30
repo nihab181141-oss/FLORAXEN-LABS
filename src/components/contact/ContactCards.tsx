@@ -3,9 +3,10 @@ import { Mail, MessageCircle, MapPin, Clock } from 'lucide-react';
 export default function ContactCards() {
   return (
     <div className="space-y-6">
+      <h2 className="sr-only">Direct Contact Channels</h2>
       <div className="bg-surface p-6 rounded-3xl border border-border shadow-sm flex items-start gap-4">
         <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary flex-shrink-0">
-          <Mail className="w-6 h-6" />
+          <Mail className="w-6 h-6" aria-hidden="true" />
         </div>
         <div>
           <h3 className="font-bold text-heading mb-1">Email Us</h3>
@@ -16,14 +17,14 @@ export default function ContactCards() {
         </div>
       </div>
 
-      <div className="bg-surface p-6 rounded-3xl border border-border shadow-sm flex items-start gap-4 opacity-70">
-        <div className="w-12 h-12 bg-surface-secondary rounded-xl flex items-center justify-center text-body/60 flex-shrink-0">
-          <MessageCircle className="w-6 h-6" />
+      <div className="bg-surface p-6 rounded-3xl border border-border shadow-sm flex items-start gap-4">
+        <div className="w-12 h-12 bg-surface-secondary rounded-xl flex items-center justify-center text-body flex-shrink-0">
+          <MessageCircle className="w-6 h-6" aria-hidden="true" />
         </div>
         <div>
           <div className="flex items-center gap-2 mb-1">
             <h3 className="font-bold text-heading">WhatsApp</h3>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-body bg-gray-100 px-2 py-0.5 rounded-full border border-border">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-heading bg-surface-secondary px-2 py-0.5 rounded-full border border-border">
               Coming Soon
             </span>
           </div>
@@ -33,7 +34,7 @@ export default function ContactCards() {
 
       <div className="bg-surface p-6 rounded-3xl border border-border shadow-sm flex items-start gap-4">
         <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary flex-shrink-0">
-          <Clock className="w-6 h-6" />
+          <Clock className="w-6 h-6" aria-hidden="true" />
         </div>
         <div>
           <h3 className="font-bold text-heading mb-1">Office Hours</h3>
@@ -46,7 +47,7 @@ export default function ContactCards() {
 
       <div className="bg-surface p-6 rounded-3xl border border-border shadow-sm flex items-start gap-4">
         <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary flex-shrink-0">
-          <MapPin className="w-6 h-6" />
+          <MapPin className="w-6 h-6" aria-hidden="true" />
         </div>
         <div>
           <h3 className="font-bold text-heading mb-1">Office</h3>

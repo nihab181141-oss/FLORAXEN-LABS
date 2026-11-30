@@ -6,8 +6,8 @@ export default function FinalCTA() {
   return (
     <section id="contact" className="py-24 md:py-32 text-heading relative overflow-hidden ">
       {/* Animated glowing gradients */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-[600px] bg-primary/5 rounded-full blur-[120px] -z-10 animate-pulse" />
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent/5 rounded-full blur-[100px] -z-10 animate-pulse" />
+      <div aria-hidden="true" className="hidden md:block absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-[600px] bg-primary/5 rounded-full blur-[120px] -z-10" />
+      <div aria-hidden="true" className="hidden md:block absolute bottom-0 right-0 w-96 h-96 bg-accent/5 rounded-full blur-[100px] -z-10" />
       
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -31,7 +31,7 @@ export default function FinalCTA() {
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white px-8 py-4 rounded-full text-lg font-semibold transition-all shadow-[0_4px_14px_0_rgba(59,91,255,0.39)] hover:shadow-[0_6px_20px_rgba(59,91,255,0.23)] hover:-translate-y-0.5 whitespace-nowrap"
               >
                 Book Consultation
-                <ArrowRight className="w-5 h-5" />
+                <ArrowRight className="w-5 h-5" aria-hidden="true" />
               </Link>
               <Link
                 to="/audit"
@@ -52,8 +52,10 @@ export default function FinalCTA() {
             <img
               src="/assets/aistudio/Online_world-cuate_fcf422fa.svg"
               alt="Connected global customers and automated digital communication"
+              width={500}
+              height={400}
               loading="lazy"
-              referrerPolicy="no-referrer"
+              decoding="async"
               className="w-full max-w-md h-auto"
             />
           </motion.div>

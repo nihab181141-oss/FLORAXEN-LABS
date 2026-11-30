@@ -67,8 +67,10 @@ export default function WhyAutomation() {
             <img
               src="/assets/aistudio/Data_extraction-bro_76953182.svg"
               alt="AI robot extracting structured analytics from business documents"
+              width={500}
+              height={400}
               loading="lazy"
-              referrerPolicy="no-referrer"
+              decoding="async"
               className="w-full max-w-lg h-auto"
             />
           </motion.div>

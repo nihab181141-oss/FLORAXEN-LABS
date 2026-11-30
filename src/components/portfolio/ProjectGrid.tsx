@@ -65,6 +65,8 @@ export default function ProjectGrid() {
           </div>
         </div>
 
+        <h2 className="sr-only">Featured Case Studies</h2>
+
         {/* Results count */}
         <p className="text-sm text-body mb-8 text-center md:text-left">
           Showing {filteredProjects.length} of {projects.length} projects
@@ -83,19 +85,22 @@ export default function ProjectGrid() {
                 transition={{ duration: 0.3 }}
                 className="group bg-surface rounded-3xl border border-border overflow-hidden hover:shadow-[0_12px_40px_rgba(59,91,255,0.12)] hover:border-primary/30 hover:-translate-y-1 transition-all duration-300 flex flex-col"
               >
-                <div className="relative h-60 overflow-hidden">
+                <div className="relative h-60 overflow-hidden bg-surface-secondary">
                   <div className="absolute inset-0 bg-heading/20 group-hover:bg-heading/0 transition-colors duration-300 z-10" />
                   <img 
                     src={project.image} 
                     alt={project.title} 
+                    width={800}
+                    height={600}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
                   />
-                  <div className="absolute top-4 left-4 z-20 bg-surface/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-heading">
+                  <div className="absolute top-4 left-4 z-20 bg-surface/95 px-3 py-1 rounded-full text-xs font-bold text-heading">
                     {project.industry}
                   </div>
-                  <div className="absolute top-4 right-4 z-20 flex items-center gap-1 bg-surface/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold text-body">
-                    <Clock className="w-3 h-3" />
+                  <div className="absolute top-4 right-4 z-20 flex items-center gap-1 bg-surface/95 px-3 py-1 rounded-full text-xs font-semibold text-body">
+                    <Clock className="w-3 h-3" aria-hidden="true" />
                     {project.duration}
                   </div>
                 </div>

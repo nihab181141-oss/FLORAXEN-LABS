@@ -28,7 +28,8 @@ const staticPages = [
   { path: '/founder', title: 'Meet the Founder | Floraxen Labs', description: 'Meet Nihab Al Mahjabin, founder of Floraxen Labs, building modern websites, AI systems, and automation for businesses.', keywords: 'Nihab Al Mahjabin, Floraxen Labs founder', priority: '0.6' },
   { path: '/contact', title: 'Contact Floraxen Labs | AI & Web Solutions', description: 'Contact Floraxen Labs to discuss AI automation, custom website development, chatbots, CRM integrations, or a tailored digital solution for your business.', keywords: 'contact Floraxen Labs, AI automation agency contact, website development inquiry', priority: '0.8' },
   { path: '/blog', title: 'AI & Automation Insights | Floraxen Labs', description: 'Read practical articles from Floraxen Labs on AI agents, customer support automation, business workflow design, and automation tools.', keywords: 'AI automation blog, AI agents articles, business automation guides', priority: '0.7' },
-  { path: '/careers', title: 'Careers | Floraxen Labs', description: 'Explore career opportunities and ways to work with Floraxen Labs on AI automation, websites, and digital solutions.', keywords: 'Floraxen Labs careers, AI automation jobs, web development careers', priority: '0.5' },
+  { path: '/careers', title: 'Careers at Floraxen Labs | AI & Web Roles', description: 'Explore career opportunities and ways to work with Floraxen Labs on AI automation, chatbots, modern websites, and connected business systems.', keywords: 'Floraxen Labs careers, AI automation jobs, web development careers', priority: '0.5' },
+  { path: '/sitemap', title: 'HTML Sitemap | Floraxen Labs', description: 'Browse every page, case study, and AI automation guide across Floraxen Labs in a structured HTML directory.', keywords: 'Floraxen Labs sitemap, site directory, AI automation pages', priority: '0.5' },
 ];
 
 const nonIndexablePages = [
@@ -61,7 +62,7 @@ function schemaScript(value) {
 function breadcrumbSchema(route, title, breadcrumbName = title) {
   const parts = route.split('/').filter(Boolean);
   if (!parts.length) return null;
-  const labelMap = { services: 'Services', solutions: 'Solutions', industries: 'Industries', pricing: 'Pricing', portfolio: 'Portfolio', book: 'Book a Consultation', audit: 'Free Audit', about: 'About', founder: 'Founder', contact: 'Contact', blog: 'Blog', careers: 'Careers', 'case-study': 'Portfolio' };
+  const labelMap = { services: 'Services', solutions: 'Solutions', industries: 'Industries', pricing: 'Pricing', portfolio: 'Portfolio', book: 'Book a Consultation', audit: 'Free Audit', about: 'About', founder: 'Founder', contact: 'Contact', blog: 'Blog', careers: 'Careers', sitemap: 'Sitemap', 'case-study': 'Portfolio' };
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -128,16 +129,19 @@ async function writeRoutePage(page) {
 
 const pages = [...staticPages, ...nonIndexablePages.map((page) => ({ ...page, noindex: true }))];
 
+const resolveImageUrl = (img) => (!img ? defaultImage : img.startsWith('http') ? img : `${siteUrl}${img.startsWith('/') ? img : `/${img}`}`);
+
 const blogPattern = /\{\s*slug:\s*['"]([^'"]+)['"],\s*title:\s*['"]([^'"]+)['"],\s*excerpt:\s*['"]([^'"]+)['"],\s*category:\s*['"]([^'"]+)['"],[\s\S]*?date:\s*['"]([^'"]+)['"],[\s\S]*?image:\s*['"]([^'"]+)['"]/g;
 for (const match of blogSource.matchAll(blogPattern)) {
   const [, slug, title, excerpt, category, date, image] = match;
+  const resolvedImage = resolveImageUrl(image);
   const datePublished = new Date(date);
   const extraSchemas = [{
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: title,
     description: excerpt,
-    image: [image],
+    image: [resolvedImage],
     datePublished: Number.isNaN(datePublished.valueOf()) ? undefined : datePublished.toISOString().slice(0, 10),
     articleSection: category,
     mainEntityOfPage: `${siteUrl}/blog/${slug}`,
@@ -145,17 +149,22 @@ for (const match of blogSource.matchAll(blogPattern)) {
     publisher: { '@type': 'Organization', name: siteName, logo: { '@type': 'ImageObject', url: `${siteUrl}/brand/floraxen-mark.png` } },
     inLanguage: 'en',
   }];
-  pages.push({ path: `/blog/${slug}`, title: `${title} | Floraxen Labs Blog`, breadcrumbName: title, description: excerpt, image, imageAlt: title, imageWidth: 1200, imageHeight: 600, type: 'article', extraSchemas });
+  pages.push({ path: `/blog/${slug}`, title: `${title} | Floraxen Labs Blog`, breadcrumbName: title, description: excerpt, image: resolvedImage, imageAlt: title, imageWidth: 1200, imageHeight: 600, type: 'article', extraSchemas });
 }
 
-const projectPattern = /\{\s*id:\s*(\d+)\s*,\s*title:\s*['"]([^'"]+)['"],\s*industry:\s*['"]([^'"]+)['"],[\s\S]*?result:\s*['"]([^'"]+)['"]/g;
+const projectPattern = /\{\s*id:\s*(\d+)\s*,\s*title:\s*['"]([^'"]+)['"],\s*industry:\s*['"]([^'"]+)['"],[\s\S]*?result:\s*['"]([^'"]+)['"],[\s\S]*?image:\s*['"]([^'"]+)['"]/g;
 for (const match of projectsSource.matchAll(projectPattern)) {
-  const [, id, title, industry, result] = match;
+  const [, id, title, industry, result, image] = match;
+  const resolvedImage = resolveImageUrl(image);
   pages.push({
     path: `/case-study/${id}`,
     title: `${title} | Floraxen Labs Case Study`,
-    description: `How Floraxen Labs helped a ${industry.toLowerCase()} business: ${result}.`,
+    description: `See how Floraxen Labs helped a ${industry.toLowerCase()} client achieve measurable outcomes: ${result}. Explore the implementation architecture.`,
     breadcrumbName: title,
+    image: resolvedImage,
+    imageAlt: title,
+    imageWidth: 800,
+    imageHeight: 600,
     type: 'article',
   });
 }

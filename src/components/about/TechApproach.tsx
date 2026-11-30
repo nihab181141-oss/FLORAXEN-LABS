@@ -48,8 +48,10 @@ export default function TechApproach() {
             <img
               src="/assets/aistudio/Server-cuate_de5c251b.svg"
               alt="Cloud engineer managing AI server architecture and deployments"
+              width={500}
+              height={400}
               loading="lazy"
-              referrerPolicy="no-referrer"
+              decoding="async"
               className="w-full max-w-sm h-auto"
             />
           </motion.div>

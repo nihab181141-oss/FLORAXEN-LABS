@@ -71,7 +71,7 @@ function ServiceCard({ service, index }: { service: SimpleService; index: number
           {service.price[currency]}
         </motion.div>
         {service.qualifier && (
-          <p className="text-xs text-body/70 mb-4">{service.qualifier}</p>
+          <p className="text-xs text-body mb-4">{service.qualifier}</p>
         )}
         <Link
           to="/book"
@@ -245,8 +245,8 @@ export default function PricingModel() {
                   {tier.price[currency]}
                 </motion.div>
                 <p className="text-sm text-body leading-relaxed mb-4">{tier.positioning}</p>
-                <p className="text-xs text-body/70 leading-relaxed mb-6 flex-1">
-                  <span className="font-semibold text-heading/80">Example channels: </span>
+                <p className="text-xs text-body leading-relaxed mb-6 flex-1">
+                  <span className="font-semibold text-heading">Example channels: </span>
                   {tier.channelExamples}
                 </p>
                 <Link
@@ -282,7 +282,7 @@ export default function PricingModel() {
                   <Sparkles className="w-3.5 h-3.5" /> Highest-Value Transformation
                 </span>
                 <h3 className="text-xl font-bold mb-1.5">{fullBusinessAutomation.name}</h3>
-                <p className="text-sm text-white/70 leading-relaxed mb-6 flex-1">
+                <p className="text-sm text-white/90 leading-relaxed mb-6 flex-1">
                   Build a business that can operate with AI-powered employees. A high-value, custom implementation — scoped to your operations.
                 </p>
                 <motion.div
@@ -331,7 +331,7 @@ export default function PricingModel() {
                 <p className="text-primary font-medium mb-6">{doctorPortfolio.tagline}</p>
 
                 <div className="flex items-end gap-3 mb-1">
-                  <span className="text-body/50 line-through text-lg">{doctorPortfolio.standard[currency]}</span>
+                  <span className="text-body line-through text-lg">{doctorPortfolio.standard[currency]}</span>
                   <motion.span
                     key={`doc-offer-${currency}`}
                     initial={{ opacity: 0, y: -4 }}

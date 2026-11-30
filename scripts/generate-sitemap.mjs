@@ -19,6 +19,7 @@ const staticPages = [
   ['/contact', 'monthly', '0.8'],
   ['/blog', 'weekly', '0.7'],
   ['/careers', 'monthly', '0.5'],
+  ['/sitemap', 'monthly', '0.5'],
 ];
 
 const [blogSource, projectSource] = await Promise.all([
