@@ -63,7 +63,7 @@ export default function FAQ() {
                   aria-expanded={isOpen}
                   aria-controls={`faq-answer-${idx}`}
                 >
-                  <span className="font-motor text-lg sm:text-xl font-bold text-heading">{faq.q}</span>
+                  <span className="text-base sm:text-lg font-extrabold text-heading leading-snug">{faq.q}</span>
                   <ChevronDown
                     className={cn(
                       'w-5 h-5 text-heading transition-transform duration-200 shrink-0 ml-4',

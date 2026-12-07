@@ -18,13 +18,11 @@ export default function GlobalPresence() {
           transition={{ duration: 0.45 }}
           className="text-center max-w-2xl mx-auto mb-8"
         >
-          <p className="font-ethno text-[11px] font-semibold tracking-[0.2em] text-primary uppercase mb-2">
-            Worldwide Delivery
-          </p>
-          <h2 className="font-sugo text-3xl sm:text-4xl font-bold text-heading mb-2 [text-wrap:balance]">
-            Global Remote-First <span className="font-kage text-primary">Studio</span>
+          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9] mb-2 [text-wrap:balance]">
+            Global Remote-First{' '}
+            <span className="font-kage lowercase italic text-[#0284C7]">studio</span>
           </h2>
-          <p className="text-base text-body leading-relaxed">
+          <p className="text-sm sm:text-base text-body leading-relaxed">
             We partner with businesses across time zones to ship websites and AI automation wherever your customers operate.
           </p>
         </motion.div>
@@ -42,7 +40,7 @@ export default function GlobalPresence() {
                 >
                   <Icon className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <h3 className="font-motor text-lg font-bold mb-1.5">{item.title}</h3>
+                <h3 className="font-krisha text-xl tracking-wide mb-1.5">{item.title}</h3>
                 <p className={`text-sm leading-relaxed ${isLightText ? 'text-sky-100/90' : 'text-body'}`}>
                   {item.detail}
                 </p>

@@ -57,14 +57,11 @@ export default function WhyOurServices() {
           transition={{ duration: 0.45 }}
           className="text-center max-w-3xl mx-auto mb-9"
         >
-          <p className="font-ethno text-[11px] uppercase tracking-[0.2em] text-primary mb-2">
-            Intelligent Architecture
-          </p>
-          <h2 className="font-sugo text-3xl sm:text-4xl lg:text-5xl font-bold text-heading mb-3 [text-wrap:balance]">
+          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9] mb-3 [text-wrap:balance]">
             More Than Automation —{' '}
-            <span className="font-kage text-primary">Business Systems</span>
+            <span className="font-kage lowercase italic text-[#0284C7]">business systems</span>
           </h2>
-          <p className="text-base sm:text-lg text-body leading-relaxed">
+          <p className="text-sm sm:text-base text-body leading-relaxed">
             We architect interconnected AI ecosystems that convert operational noise into reliable, measurable output.
           </p>
         </motion.div>
@@ -86,7 +83,7 @@ export default function WhyOurServices() {
                   <Icon className="w-6 h-6" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="font-motor text-lg font-bold mb-1.5">{benefit.title}</h3>
+                  <h3 className="font-krisha text-xl tracking-wide mb-1.5">{benefit.title}</h3>
                   <p className={`text-sm leading-relaxed ${isLightText ? 'text-sky-100/90' : 'text-body'}`}>
                     {benefit.desc}
                   </p>

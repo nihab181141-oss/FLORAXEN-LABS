@@ -12,7 +12,6 @@ const WorkflowDemo = lazy(() => import('@/components/home/WorkflowDemo'));
 const Testimonials = lazy(() => import('@/components/home/Testimonials'));
 const FAQ = lazy(() => import('@/components/home/FAQ'));
 const FinalCTA = lazy(() => import('@/components/home/FinalCTA'));
-const OurCompanies = lazy(() => import('@/components/home/OurCompanies'));
 
 function SectionFallback() {
   return <div className="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[120px]" aria-hidden="true" />;
@@ -61,11 +60,6 @@ export default function Home() {
       <div className="cv-auto">
         <Suspense fallback={<SectionFallback />}>
           <FinalCTA />
-        </Suspense>
-      </div>
-      <div className="cv-auto">
-        <Suspense fallback={<SectionFallback />}>
-          <OurCompanies />
         </Suspense>
       </div>
     </>

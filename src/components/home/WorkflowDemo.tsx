@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Bot, Database, Calendar, CheckCircle2, UserCircle, BrainCircuit, Mail, ArrowRight, RotateCcw } from 'lucide-react';
+import { Database, Calendar, CheckCircle2, UserCircle, BrainCircuit, Mail, ArrowRight, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 interface Scenario {
@@ -120,9 +120,6 @@ export default function WorkflowDemo() {
             <div className="bento-tile bg-[#F4F9FD] overflow-hidden flex flex-col flex-1 min-h-[320px] sm:min-h-[390px]">
               <div className="bg-white border-b border-slate-200/80 p-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#0284C7] text-white flex items-center justify-center shrink-0">
-                    <Bot size={20} aria-hidden="true" />
-                  </div>
                   <div>
                     <h3 className="font-krisha text-xl text-heading leading-none tracking-wide">Floraxen Assistant</h3>
                     <p className="text-xs font-medium text-slate-500 mt-0.5">Instant response demo</p>
@@ -213,7 +210,7 @@ export default function WorkflowDemo() {
                     <Icon size={18} aria-hidden="true" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="font-motor text-base sm:text-lg font-bold text-heading truncate">{item.label}</div>
+                    <div className="text-sm sm:text-base font-extrabold text-heading truncate">{item.label}</div>
                     {item.id === 'ai' && step >= 3 && (
                       <div className="text-[11px] font-bold text-[#0284C7] truncate mt-0.5">
                         {activeScenario.intentTags.join(' · ')}
@@ -266,7 +263,7 @@ export default function WorkflowDemo() {
 
               <div className="mt-5 pt-4 border-t border-white/15">
                 <div className="text-xs text-sky-100/80 mb-1">Current Status</div>
-                <div className="font-motor text-base font-bold text-white mb-4">
+                <div className="font-krisha text-lg tracking-wide text-white mb-4">
                   {step >= 8 ? activeScenario.outcomeTitle : 'Syncing CRM & Alerts...'}
                 </div>
                 <Link

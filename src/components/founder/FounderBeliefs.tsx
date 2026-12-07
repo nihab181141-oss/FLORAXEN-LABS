@@ -12,15 +12,15 @@ export default function FounderBeliefs() {
   return (
     <section className="py-12 sm:py-16 sky-hero-compact text-white">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <motion.p
+        <motion.h2
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.45 }}
-          className="font-ethno text-center text-xs font-semibold tracking-[0.22em] uppercase text-[#CEFB3D] mb-7"
+          className="font-sugo text-center text-3xl sm:text-5xl font-black uppercase text-white leading-[0.9] mb-7"
         >
-          What I Believe
-        </motion.p>
+          What I <span className="font-kage lowercase italic text-[#CEFB3D]">believe</span>
+        </motion.h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {beliefs.map((belief, idx) => (
@@ -32,7 +32,7 @@ export default function FounderBeliefs() {
               transition={{ duration: 0.4, delay: idx * 0.05 }}
               className={`p-6 sm:p-7 rounded-3xl shadow-sm flex items-center justify-center text-center bento-tile ${belief.style}`}
             >
-              <p className="font-motor text-lg sm:text-xl font-bold leading-snug [text-wrap:balance]">
+              <p className="font-krisha text-xl sm:text-2xl tracking-wide leading-tight [text-wrap:balance]">
                 {belief.text}
               </p>
             </motion.div>

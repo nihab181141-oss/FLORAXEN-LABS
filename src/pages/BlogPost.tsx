@@ -140,7 +140,7 @@ export default function BlogPost() {
       />
 
       {/* Sky Hero Article Header */}
-      <section className="pt-28 pb-12 sm:pt-32 sm:pb-14 sky-hero-compact text-white">
+      <section className="pt-24 pb-11 sm:pt-28 sm:pb-14 sky-hero-compact text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <Breadcrumbs
             items={[
@@ -148,13 +148,13 @@ export default function BlogPost() {
               { label: post.title },
             ]}
             light
-            className="mb-5"
+            className="mb-4"
           />
 
-          <p className="font-ethno text-[11px] uppercase tracking-[0.2em] text-[#CEFB3D] mb-3">
+          <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#CEFB3D] mb-2">
             {post.category}
           </p>
-          <h1 className="font-sugo text-3xl sm:text-5xl font-bold text-white mb-5 leading-tight [text-wrap:balance]">
+          <h1 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-white mb-5 leading-[0.95] [text-wrap:balance]">
             {post.title}
           </h1>
 
@@ -180,9 +180,9 @@ export default function BlogPost() {
 
           <Link
             to="/blog"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white font-motor text-xs transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold transition-colors min-h-[40px]"
           >
-            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Back to Blog
           </Link>
         </div>
@@ -192,17 +192,17 @@ export default function BlogPost() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Typographic Executive Summary Bento Card (Zero Images) */}
           <div className="rounded-3xl bg-[#ECFCCB] border border-lime-300/80 p-6 sm:p-8 mb-10 text-[#000000]">
-            <p className="font-ethno text-[10px] uppercase tracking-[0.2em] text-[#0284C7] mb-2">
+            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#075985] mb-2">
               Article Summary
             </p>
-            <p className="font-motor text-base sm:text-lg leading-relaxed">{post.excerpt}</p>
+            <p className="text-base sm:text-lg font-semibold leading-relaxed">{post.excerpt}</p>
           </div>
 
           <div className="flex flex-col lg:flex-row gap-10">
             {/* Share Sidebar (Desktop) */}
             <div className="hidden lg:block w-12 shrink-0 space-y-3 sticky top-28 h-fit">
               <p
-                className="font-ethno text-[10px] font-bold text-body uppercase tracking-widest rotate-180"
+                className="text-[10px] font-extrabold text-body uppercase tracking-widest rotate-180"
                 style={{ writingMode: 'vertical-rl' }}
               >
                 Share
@@ -260,7 +260,7 @@ export default function BlogPost() {
 
               {/* Share (Mobile) */}
               <div className="lg:hidden flex flex-wrap items-center gap-3 py-5 border-y border-sky-100 mb-10">
-                <span className="font-motor text-sm font-bold text-heading">Share this article:</span>
+                <span className="text-sm font-extrabold text-heading">Share this article:</span>
                 <div className="flex items-center gap-2">
                   {shareTargets.map(({ name, href, Icon }) => (
                     <a
@@ -287,7 +287,7 @@ export default function BlogPost() {
 
               {/* Newsletter Sub */}
               <div className="bg-gradient-to-br from-[#0284C7] to-[#075985] p-7 sm:p-10 rounded-3xl text-white text-center shadow-md">
-                <h2 className="font-sugo text-2xl sm:text-3xl font-bold mb-2">Never Miss an Update</h2>
+                <h2 className="font-sugo text-3xl sm:text-4xl font-black uppercase mb-2">Never Miss an Update</h2>
                 <p className="text-sky-100 text-sm sm:text-base mb-6 max-w-md mx-auto">
                   Get our latest playbooks on AI and business automation delivered straight to your inbox.
                 </p>
@@ -307,7 +307,7 @@ export default function BlogPost() {
                   <button
                     type="submit"
                     disabled={newsletterState === 'submitting'}
-                    className="bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000] px-6 py-3 rounded-full font-motor text-xs tracking-wide transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                    className="bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000] px-6 py-3 rounded-full text-sm font-extrabold transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap min-h-[44px]"
                   >
                     {newsletterState === 'submitting' ? 'Subscribing...' : 'Subscribe'}
                   </button>

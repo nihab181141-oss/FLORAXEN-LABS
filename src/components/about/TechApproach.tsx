@@ -36,13 +36,11 @@ export default function TechApproach() {
           transition={{ duration: 0.45 }}
           className="text-center max-w-2xl mx-auto mb-9"
         >
-          <p className="font-ethno text-[11px] font-semibold tracking-[0.2em] text-primary uppercase mb-2">
-            Our Approach
-          </p>
-          <h2 className="font-sugo text-3xl sm:text-4xl font-bold text-heading mb-2 [text-wrap:balance]">
-            Technology &amp; <span className="font-kage text-primary">AI Architecture</span>
+          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9] mb-2 [text-wrap:balance]">
+            Technology &amp;{' '}
+            <span className="font-kage lowercase italic text-[#0284C7]">ai architecture</span>
           </h2>
-          <p className="text-base text-body leading-relaxed">
+          <p className="text-sm sm:text-base text-body leading-relaxed">
             How we select cloud architecture, AI models, and practical integrations behind every Floraxen Labs deployment.
           </p>
         </motion.div>
@@ -63,7 +61,7 @@ export default function TechApproach() {
                 <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-5 ${p.iconBg}`}>
                   <Icon className="w-6 h-6" aria-hidden="true" />
                 </div>
-                <h3 className="font-motor text-lg font-bold mb-2">{p.title}</h3>
+                <h3 className="font-krisha text-xl sm:text-2xl tracking-wide mb-2 leading-tight">{p.title}</h3>
                 <p className={`text-sm leading-relaxed ${isLightText ? 'text-sky-100/90' : 'text-body'}`}>
                   {p.desc}
                 </p>

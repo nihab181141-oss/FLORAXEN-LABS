@@ -10,7 +10,7 @@ export default function ContactCards() {
           <Mail className="w-5 h-5" aria-hidden="true" />
         </div>
         <div>
-          <h3 className="font-motor text-base font-bold text-heading mb-1">Email Us</h3>
+          <h3 className="font-krisha text-lg tracking-wide text-heading mb-1">Email Us</h3>
           <p className="text-xs sm:text-sm text-body mb-1.5">For general inquiries and project scoping.</p>
           <a href="mailto:floraxen27@gmail.com" className="text-sm text-primary font-bold hover:text-primary-hover">
             floraxen27@gmail.com
@@ -19,12 +19,12 @@ export default function ContactCards() {
       </div>
 
       <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 flex items-start gap-4">
-        <div className="w-11 h-11 bg-[#EBF0DB] rounded-2xl flex items-center justify-center text-[#000000] shrink-0">
+        <div className="w-11 h-11 bg-[#ECFCCB] rounded-2xl flex items-center justify-center text-[#000000] shrink-0">
           <MessageCircle className="w-5 h-5" aria-hidden="true" />
         </div>
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h3 className="font-motor text-base font-bold text-heading">WhatsApp</h3>
+            <h3 className="font-krisha text-lg tracking-wide text-heading">WhatsApp</h3>
             <span className="text-xs font-semibold text-primary">· Coming Soon</span>
           </div>
           <p className="text-xs sm:text-sm text-body">Official WhatsApp desk is launching soon — reach us via email anytime.</p>
@@ -36,7 +36,7 @@ export default function ContactCards() {
           <Clock className="w-5 h-5" aria-hidden="true" />
         </div>
         <div>
-          <h3 className="font-motor text-base font-bold text-heading mb-1">Office Hours</h3>
+          <h3 className="font-krisha text-lg tracking-wide text-heading mb-1">Office Hours</h3>
           <p className="text-xs sm:text-sm text-body">
             Monday – Friday · 9:00 AM – 6:00 PM (GMT+6)
           </p>
@@ -48,7 +48,7 @@ export default function ContactCards() {
           <MapPin className="w-5 h-5" aria-hidden="true" />
         </div>
         <div>
-          <h3 className="font-motor text-base font-bold text-white mb-1">Remote-First Studio</h3>
+          <h3 className="font-krisha text-lg tracking-wide text-white mb-1">Remote-First Studio</h3>
           <p className="text-xs sm:text-sm text-sky-100/90">
             Based in Bangladesh · Serving clients worldwide
           </p>

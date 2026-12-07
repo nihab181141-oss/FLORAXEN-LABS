@@ -3,7 +3,7 @@ import Counter from '../ui/Counter';
 
 const stats = [
   { value: 50, suffix: '+', label: 'Projects Delivered', cls: 'bg-sky-50 border-sky-200/70 text-[#000000]', valCls: 'text-primary' },
-  { value: 150, suffix: '+', label: 'AI Automations Built', cls: 'bg-[#EBF0DB] border-lime-300/80 text-[#000000]', valCls: 'text-[#000000]' },
+  { value: 150, suffix: '+', label: 'AI Automations Built', cls: 'bg-[#ECFCCB] border-lime-300/80 text-[#000000]', valCls: 'text-[#000000]' },
   { value: 10, suffix: 'k+', label: 'Hours Saved Monthly', cls: 'bg-[#075985] border-sky-900 text-white', valCls: 'text-[#CEFB3D]' },
   { value: 99, suffix: '%', label: 'Customer Satisfaction', cls: 'bg-white border-slate-200/80 text-[#000000]', valCls: 'text-primary' },
 ];

@@ -27,7 +27,7 @@ export default function BlogGrid() {
               key={cat}
               type="button"
               onClick={() => setActiveCategory(cat)}
-              className={`px-5 py-2 rounded-full font-motor text-xs tracking-wide transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap min-h-[38px] ${
                 activeCategory === cat
                   ? 'bg-[#0284C7] text-white shadow-sm'
                   : 'bg-sky-50 text-heading border border-sky-200/80 hover:border-sky-400'
@@ -54,14 +54,14 @@ export default function BlogGrid() {
                 className="bg-white border border-sky-100 rounded-3xl overflow-hidden shadow-sm bento-tile group flex flex-col"
               >
                 <Link to={`/blog/${post.slug}`} className={`block p-6 ${band}`}>
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold opacity-90 mb-3">
-                    <span className="font-ethno uppercase tracking-wider">{post.category}</span>
+                  <div className="flex items-center justify-between gap-2 text-xs font-bold opacity-90 mb-3">
+                    <span className="uppercase tracking-wider">{post.category}</span>
                     <span className="inline-flex items-center gap-1 tabular-nums">
                       <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                       {post.readTime}
                     </span>
                   </div>
-                  <h3 className="font-motor text-xl font-bold leading-snug line-clamp-2">{post.title}</h3>
+                  <h3 className="font-krisha text-xl sm:text-2xl tracking-wide leading-tight line-clamp-2">{post.title}</h3>
                 </Link>
 
                 <div className="p-6 flex flex-col flex-1">
@@ -79,7 +79,7 @@ export default function BlogGrid() {
                     <Link
                       to={`/blog/${post.slug}`}
                       aria-label={`Read article: ${post.title}`}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sky-50 group-hover:bg-[#0284C7] text-heading group-hover:text-white font-motor text-xs transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sky-50 group-hover:bg-[#0284C7] text-heading group-hover:text-white text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap min-h-[38px]"
                     >
                       Read
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

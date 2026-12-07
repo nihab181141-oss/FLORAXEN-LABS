@@ -12,14 +12,20 @@ export default function Terms() {
         noindex
       />
 
-      <div className="pt-28 pb-24 bg-surface">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Breadcrumbs items={[{ label: 'Terms & Conditions' }]} className="mb-8" />
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-12">
-            <h1 className="text-4xl md:text-5xl font-bold text-heading mb-4">Terms & Conditions</h1>
-            <p className="text-body text-lg">Last updated: October 2026</p>
+      <section className="relative pt-24 pb-11 sm:pt-28 sm:pb-14 overflow-hidden sky-hero-compact text-white text-center">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <Breadcrumbs items={[{ label: 'Terms & Conditions' }]} light className="mb-4" />
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+            <h1 className="font-sugo text-4xl sm:text-5xl lg:text-6xl font-black uppercase leading-[0.9] text-white mb-3">
+              Terms &amp; <span className="font-kage lowercase italic text-[#CEFB3D]">conditions</span>
+            </h1>
+            <p className="text-sky-100 text-sm sm:text-base font-medium">Last updated: October 2026</p>
           </motion.div>
+        </div>
+      </section>
 
+      <div className="py-12 sm:py-16 bg-surface">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="prose prose-lg prose-headings:text-heading prose-p:text-body prose-li:text-body prose-a:text-primary hover:prose-a:text-primary-hover max-w-none">
             <h2>1. Agreement to Terms</h2>
             <p>By accessing our website and using our services, you agree to be bound by these Terms and Conditions and agree that you are responsible for the agreement with any applicable local laws.</p>

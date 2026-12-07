@@ -4,45 +4,46 @@ import { Link } from 'react-router-dom';
 import Breadcrumbs from '@/components/Breadcrumbs';
 
 const heroHighlights = [
-  { value: '25+', label: 'Automation Services', bg: 'bg-white/95 text-[#000000]' },
-  { value: '48h', label: 'Prototype Delivery', bg: 'bg-[#CEFB3D] text-[#000000]' },
-  { value: '99.9%', label: 'System Uptime', bg: 'bg-white/15 text-white border border-white/25 backdrop-blur-md' },
+  { value: '25+', label: 'Automation Services', bg: 'bg-white text-heading' },
+  { value: '48h', label: 'Prototype Delivery', bg: 'bg-[#CEFB3D] text-heading' },
+  { value: '99.9%', label: 'System Uptime', bg: 'bg-[#E0F2FE] text-heading' },
   { value: '24/7', label: 'AI Operations', bg: 'bg-[#075985] text-white border border-sky-300/25' },
 ];
 
 export default function ServicesHero() {
   return (
-    <section className="relative pt-28 pb-12 sm:pt-32 sm:pb-14 overflow-hidden sky-hero-compact text-white">
+    <section className="relative pt-24 pb-11 sm:pt-28 sm:pb-14 overflow-hidden sky-hero-compact text-white">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-        <Breadcrumbs items={[{ label: 'Services' }]} light className="mb-5" />
+        <Breadcrumbs items={[{ label: 'Services' }]} light className="mb-4" />
 
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.45 }}
         >
-          <p className="font-ethno text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#CEFB3D] mb-3">
-            Our Expertise
-          </p>
-          <h1 className="font-sugo text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.02] tracking-tight mb-4 [text-wrap:balance] text-white">
+          <h1 className="font-sugo text-[2.75rem] sm:text-6xl lg:text-[4.5rem] font-black uppercase leading-[0.9] tracking-tight mb-3.5 [text-wrap:balance] text-white max-w-4xl mx-auto">
             AI Automation Services{' '}
-            <span className="font-kage text-[#CEFB3D]">Built to Scale</span>
+            <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
+              built to scale
+            </span>
           </h1>
-          <p className="text-base sm:text-lg text-sky-50/90 mb-7 leading-relaxed max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium mb-6 leading-relaxed max-w-2xl mx-auto">
             We design, engineer, and deploy intelligent systems across operations, customer support, sales, websites, and internal workflows.
           </p>
 
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-3 mb-9">
+          <div className="flex flex-wrap justify-center items-center gap-3 mb-8">
             <Link
               to="/book"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000] px-7 py-3.5 rounded-full font-motor text-sm tracking-wide transition-all shadow-lg hover:-translate-y-0.5 whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
             >
-              Book a Free Consultation
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <span>Book Consultation</span>
+              <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </span>
             </Link>
             <Link
               to="/solutions"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-md px-7 py-3.5 rounded-full font-motor text-sm tracking-wide transition-all whitespace-nowrap"
+              className="inline-flex items-center justify-center bg-[#FFFFFF] hover:bg-white text-heading px-6 py-3 rounded-full text-sm font-bold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
             >
               Explore Solutions
             </Link>
@@ -51,11 +52,11 @@ export default function ServicesHero() {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto">
           {heroHighlights.map((item) => (
-            <div key={item.label} className={`rounded-3xl px-4 py-3.5 text-center shadow-sm ${item.bg}`}>
-              <div className="font-krisha text-2xl sm:text-3xl font-bold tabular-nums leading-none mb-1">
+            <div key={item.label} className={`rounded-3xl px-4 py-4 text-center shadow-sm ${item.bg}`}>
+              <div className="font-sugo text-3xl sm:text-4xl font-black tabular-nums leading-[0.9] mb-1">
                 {item.value}
               </div>
-              <div className="text-xs font-semibold opacity-85">{item.label}</div>
+              <div className="text-xs font-bold opacity-85">{item.label}</div>
             </div>
           ))}
         </div>

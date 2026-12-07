@@ -45,8 +45,8 @@ const cardTints = [
 function SectionHeader({ eyebrow, title, id }: { eyebrow: string; title: string; id: string }) {
   return (
     <motion.div {...fadeUp} transition={{ duration: 0.45 }} id={id} className="scroll-mt-28 text-center mb-7">
-      <p className="font-ethno text-[11px] font-semibold tracking-[0.2em] text-primary uppercase mb-2">{eyebrow}</p>
-      <h2 className="font-sugo text-3xl sm:text-4xl font-bold text-heading tracking-tight">{title}</h2>
+      <p className="text-xs font-extrabold tracking-[0.16em] text-[#0284C7] uppercase mb-2">{eyebrow}</p>
+      <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.95] tracking-tight">{title}</h2>
     </motion.div>
   );
 }
@@ -65,7 +65,7 @@ function ServiceCard({ service, index }: { service: SimpleService; index: number
       <div className="w-11 h-11 rounded-2xl bg-sky-100 flex items-center justify-center text-[#0284C7] mb-4">
         <Icon className="w-5 h-5" aria-hidden="true" />
       </div>
-      <h3 className="font-motor text-lg font-bold text-heading mb-1.5">{service.name}</h3>
+      <h3 className="font-krisha text-xl tracking-wide text-heading mb-1.5">{service.name}</h3>
       <p className="text-sm text-body leading-relaxed mb-4 flex-1">{service.tagline}</p>
 
       <div className="pt-4 border-t border-sky-200/70">
@@ -74,14 +74,14 @@ function ServiceCard({ service, index }: { service: SimpleService; index: number
           initial={{ opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
-          className="font-krisha text-2xl font-bold text-heading tabular-nums mb-1"
+          className="font-sugo text-3xl font-black text-heading tabular-nums mb-1"
         >
           {service.price[currency]}
         </motion.div>
         {service.qualifier && <p className="text-xs text-body mb-3">{service.qualifier}</p>}
         <Link
           to="/book"
-          className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sky-100 hover:bg-[#0284C7] text-[#000000] hover:text-white font-motor text-xs tracking-wide transition-all whitespace-nowrap"
+          className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sky-100 hover:bg-[#0284C7] text-[#000000] hover:text-white text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap min-h-[38px]"
         >
           Get Started <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
         </Link>
@@ -107,7 +107,7 @@ export default function PricingModel() {
         </div>
 
         {/* Category nav */}
-        <div className="flex flex-wrap justify-center gap-2.5 mb-12 text-xs font-motor">
+        <div className="flex flex-wrap justify-center gap-2.5 mb-12 text-xs sm:text-sm font-bold">
           {[
             { id: 'websites', label: 'Websites' },
             { id: 'automation', label: 'Automation' },
@@ -117,7 +117,7 @@ export default function PricingModel() {
             <a
               key={cat.id}
               href={`#${cat.id}`}
-              className="px-4 py-2 rounded-full bg-sky-50 border border-sky-200/80 text-heading hover:text-white hover:bg-[#0284C7] transition-colors whitespace-nowrap"
+              className="px-4 py-2 rounded-full bg-sky-50 border border-sky-200/80 text-heading hover:text-white hover:bg-[#0284C7] transition-colors whitespace-nowrap min-h-[38px] inline-flex items-center"
             >
               {cat.label}
             </a>
@@ -130,10 +130,10 @@ export default function PricingModel() {
 
           <motion.div {...fadeUp} transition={{ duration: 0.45 }} className="max-w-5xl mx-auto mb-8">
             <div className="text-center mb-5">
-              <p className="font-ethno text-[10px] uppercase tracking-[0.18em] text-primary mb-1">
+              <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-1">
                 Recommended for New Businesses
               </p>
-              <h3 className="font-motor text-2xl font-bold text-heading">Business Website</h3>
+              <h3 className="font-krisha text-2xl sm:text-3xl tracking-wide text-heading">Business Website</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
               {businessWebsiteTiers.map((tier) => (
@@ -146,9 +146,9 @@ export default function PricingModel() {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <h4 className="font-motor text-lg font-bold">{tier.name}</h4>
+                    <h4 className="font-krisha text-xl tracking-wide">{tier.name}</h4>
                     {tier.recommended && (
-                      <span className="font-ethno text-[10px] uppercase tracking-wider text-[#CEFB3D]">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#CEFB3D]">
                         Popular
                       </span>
                     )}
@@ -161,7 +161,7 @@ export default function PricingModel() {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.25 }}
-                    className={`font-krisha text-3xl font-bold tabular-nums mb-5 pb-5 border-b ${
+                    className={`font-sugo text-4xl font-black tabular-nums mb-5 pb-5 border-b ${
                       tier.recommended ? 'border-white/20' : 'border-sky-100'
                     }`}
                   >
@@ -169,7 +169,7 @@ export default function PricingModel() {
                   </motion.div>
                   <Link
                     to="/book"
-                    className={`mt-auto block w-full py-3 px-5 rounded-full text-center font-motor text-xs tracking-wide transition-all whitespace-nowrap ${
+                    className={`mt-auto block w-full py-2.5 px-5 rounded-full text-center text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap min-h-[42px] leading-[22px] ${
                       tier.recommended
                         ? 'bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000]'
                         : 'bg-sky-100 hover:bg-[#0284C7] text-[#000000] hover:text-white'
@@ -202,7 +202,7 @@ export default function PricingModel() {
             className="max-w-4xl mx-auto bg-[#ECFCCB] border border-lime-300/80 rounded-3xl p-5 sm:p-6 mb-8 flex flex-col sm:flex-row items-center justify-between gap-4"
           >
             <div className="text-center sm:text-left">
-              <p className="font-motor font-bold text-[#000000]">{omnichannelSetup.name}</p>
+              <p className="font-krisha text-xl tracking-wide text-[#000000]">{omnichannelSetup.name}</p>
               <p className="text-sm text-[#000000]/80">{omnichannelSetup.qualifier}</p>
             </div>
             <motion.div
@@ -210,17 +210,17 @@ export default function PricingModel() {
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25 }}
-              className="font-krisha text-2xl font-bold text-[#0284C7] tabular-nums whitespace-nowrap"
+              className="font-sugo text-3xl font-black text-[#075985] tabular-nums whitespace-nowrap"
             >
               {omnichannelSetup.price[currency]}
             </motion.div>
           </motion.div>
 
           <div className="text-center mb-5">
-            <p className="font-ethno text-[10px] uppercase tracking-[0.18em] text-primary mb-1">
+            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-1">
               Multi-Channel Coverage
             </p>
-            <h3 className="font-motor text-2xl font-bold text-heading">
+            <h3 className="font-krisha text-2xl sm:text-3xl tracking-wide text-heading">
               Omnichannel Social &amp; Communication Automation
             </h3>
             <p className="text-sm text-body mt-1">Monthly maintenance plans — pick the coverage level your business needs.</p>
@@ -239,9 +239,9 @@ export default function PricingModel() {
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <h4 className="font-motor text-lg font-bold">{tier.name}</h4>
+                  <h4 className="font-krisha text-xl tracking-wide">{tier.name}</h4>
                   {tier.recommended && (
-                    <span className="font-ethno text-[10px] uppercase tracking-wider text-[#CEFB3D]">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#CEFB3D]">
                       Recommended
                     </span>
                   )}
@@ -251,7 +251,7 @@ export default function PricingModel() {
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.25 }}
-                  className="font-krisha text-3xl font-bold tabular-nums mb-3"
+                  className="font-sugo text-4xl font-black tabular-nums mb-3"
                 >
                   {tier.price[currency]}
                 </motion.div>
@@ -264,7 +264,7 @@ export default function PricingModel() {
                 </p>
                 <Link
                   to="/book"
-                  className={`block w-full py-3 px-5 rounded-full text-center font-motor text-xs tracking-wide transition-all whitespace-nowrap ${
+                  className={`block w-full py-2.5 px-5 rounded-full text-center text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap min-h-[42px] leading-[22px] ${
                     tier.recommended
                       ? 'bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000]'
                       : 'bg-sky-100 hover:bg-[#0284C7] text-[#000000] hover:text-white'
@@ -287,11 +287,11 @@ export default function PricingModel() {
               transition={{ duration: 0.45, delay: 0.08 }}
               className="relative bg-gradient-to-br from-[#075985] to-[#075985] text-white rounded-3xl p-6 sm:p-8 overflow-hidden flex flex-col bento-tile border border-sky-400/25 shadow-md"
             >
-              <div className="flex items-center gap-2 text-[#CEFB3D] font-ethno text-[10px] uppercase tracking-widest mb-3">
+              <div className="flex items-center gap-2 text-[#CEFB3D] text-xs font-extrabold uppercase tracking-[0.14em] mb-3">
                 <Sparkles className="w-4 h-4" aria-hidden="true" />
                 Highest-Value Transformation
               </div>
-              <h3 className="font-motor text-2xl font-bold mb-2">{fullBusinessAutomation.name}</h3>
+              <h3 className="font-krisha text-2xl sm:text-3xl tracking-wide mb-2">{fullBusinessAutomation.name}</h3>
               <p className="text-sm text-sky-100 leading-relaxed mb-5 flex-1">
                 Build a business that operates with AI-powered digital employees. A high-value, custom implementation scoped cleanly to your operations.
               </p>
@@ -300,13 +300,13 @@ export default function PricingModel() {
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25 }}
-                className="font-krisha text-3xl font-bold tabular-nums mb-5 pb-5 border-b border-white/15"
+                className="font-sugo text-4xl font-black tabular-nums mb-5 pb-5 border-b border-white/15"
               >
                 {fullBusinessAutomation.price[currency]}
               </motion.div>
               <Link
                 to="/book"
-                className="inline-flex items-center justify-center gap-2 bg-[#CEFB3D] text-[#000000] px-6 py-3.5 rounded-full font-motor text-xs tracking-wide hover:bg-[#BEF264] transition-all whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 bg-[#CEFB3D] text-[#000000] px-6 py-3 rounded-full text-xs sm:text-sm font-extrabold hover:bg-[#BEF264] transition-all whitespace-nowrap min-h-[44px]"
               >
                 Talk to Floraxen <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
@@ -333,11 +333,11 @@ export default function PricingModel() {
                   <div className="w-11 h-11 rounded-2xl bg-emerald-500 text-white flex items-center justify-center">
                     <Stethoscope className="w-5 h-5" aria-hidden="true" />
                   </div>
-                  <span className="font-ethno text-[10px] uppercase tracking-widest text-emerald-700">
+                  <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-emerald-700">
                     {doctorPortfolio.offerLabel}
                   </span>
                 </div>
-                <h3 className="font-motor text-2xl font-bold text-heading mb-1.5">{doctorPortfolio.name}</h3>
+                <h3 className="font-krisha text-2xl sm:text-3xl tracking-wide text-heading mb-1.5">{doctorPortfolio.name}</h3>
                 <p className="text-primary font-medium text-sm mb-4">{doctorPortfolio.tagline}</p>
 
                 <div className="flex items-end gap-2.5 mb-1">
@@ -347,7 +347,7 @@ export default function PricingModel() {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.25 }}
-                    className="font-krisha text-3xl font-bold text-heading tabular-nums"
+                    className="font-sugo text-4xl font-black text-heading tabular-nums"
                   >
                     {doctorPortfolio.offer[currency]}
                   </motion.span>
@@ -359,14 +359,14 @@ export default function PricingModel() {
 
                 <Link
                   to="/book"
-                  className="inline-flex items-center justify-center gap-2 bg-[#0284C7] hover:bg-[#075985] text-white px-6 py-3 rounded-full font-motor text-xs tracking-wide shadow-sm transition-all whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 bg-[#0284C7] hover:bg-[#075985] text-white px-6 py-3 rounded-full text-xs sm:text-sm font-extrabold shadow-sm transition-all whitespace-nowrap min-h-[44px]"
                 >
                   Get Your Profile <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               </div>
 
               <div className="lg:col-span-3 bg-white rounded-3xl p-5 border border-sky-100">
-                <p className="font-motor text-sm font-bold text-heading mb-3">What's Included</p>
+                <p className="font-krisha text-lg tracking-wide text-heading mb-3">What's Included</p>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5">
                   {doctorPortfolio.features.map((feat) => (
                     <li key={feat} className="flex items-start gap-2 text-xs sm:text-sm text-body">

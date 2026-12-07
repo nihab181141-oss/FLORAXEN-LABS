@@ -1,14 +1,15 @@
 import Seo from '@/components/Seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { motion } from 'motion/react';
-import { Rocket, Heart, Users, GraduationCap, MapPin, Send, Code2, Bot, Sparkles } from 'lucide-react';
+import { Heart, Users, GraduationCap, MapPin, Send, Code2, Bot, Sparkles, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import FinalCTA from '@/components/home/FinalCTA';
 
 const benefits = [
-  { icon: Heart, title: 'Health & Wellness', desc: 'Comprehensive global health coverage for you and your family.' },
-  { icon: MapPin, title: 'Work From Anywhere', desc: 'We are a remote-first studio built for asynchronous focus across time zones.' },
-  { icon: GraduationCap, title: 'Learning Budget', desc: 'Annual stipend for AI engineering courses, research, and conferences.' },
-  { icon: Users, title: 'Deep Ownership', desc: 'Small, autonomous engineering pods shipping production systems directly with founders.' },
+  { icon: Heart, title: 'Health & Wellness', desc: 'Comprehensive global health coverage for you and your family.', bg: 'bg-[#E0F2FE]', iconCls: 'bg-[#0284C7] text-white' },
+  { icon: MapPin, title: 'Work From Anywhere', desc: 'Remote-first studio built for calm asynchronous focus across time zones.', bg: 'bg-[#ECFCCB]', iconCls: 'bg-[#075985] text-[#CEFB3D]' },
+  { icon: GraduationCap, title: 'Learning Budget', desc: 'Annual stipend for AI engineering courses, research, and conferences.', bg: 'bg-white', iconCls: 'bg-[#0284C7] text-white' },
+  { icon: Users, title: 'Deep Ownership', desc: 'Small autonomous engineering pods shipping production systems with founders.', bg: 'bg-[#F0F9FF]', iconCls: 'bg-[#075985] text-[#CEFB3D]' },
 ];
 
 const collaborationTracks = [
@@ -38,98 +39,108 @@ export default function Careers() {
         path="/careers"
       />
 
-      <section className="relative pt-28 pb-16 lg:pt-40 lg:pb-24 overflow-hidden bg-surface-secondary text-heading border-b border-border text-center">
-        <div aria-hidden="true" className="hidden md:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-full bg-primary/20 blur-[120px] -z-10" />
-
+      <section className="relative pt-24 pb-11 sm:pt-28 sm:pb-14 overflow-hidden sky-hero-compact text-white text-center">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="flex justify-center mb-8">
-            <Breadcrumbs items={[{ label: 'Careers' }]} />
-          </div>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border text-sm font-semibold mb-6">
-              <Rocket className="w-4 h-4 text-primary" aria-hidden="true" /> Remote-First Studio
-            </span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight mb-6 [text-wrap:balance]">
-              Join the AI Revolution
+          <Breadcrumbs items={[{ label: 'Careers' }]} light className="mb-4" />
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
+            <h1 className="font-sugo text-4xl sm:text-5xl lg:text-6xl font-black uppercase leading-[0.9] tracking-tight mb-4 [text-wrap:balance] text-white">
+              Join the AI{' '}
+              <span className="font-kage lowercase italic text-[#CEFB3D]">engineering studio</span>
             </h1>
-            <p className="text-lg md:text-xl text-body leading-relaxed max-w-2xl mx-auto">
+            <p className="text-sm sm:text-base md:text-lg text-sky-50/95 leading-relaxed max-w-2xl mx-auto">
               Help us build the practical AI automation systems and high-converting websites that power modern growing businesses worldwide.
             </p>
           </motion.div>
         </div>
       </section>
 
-      <section className="py-24 bg-surface">
+      <section className="py-12 sm:py-16 bg-[#FFFFFF]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-          <div className="text-center mb-16 max-w-3xl mx-auto">
-            <h2 className="text-3xl font-bold text-heading mb-4">Our Culture &amp; Benefits</h2>
-            <p className="text-lg text-body">We believe in empowering engineers and builders to ship reliable client outcomes without unnecessary bureaucracy.</p>
+          <div className="text-center mb-9 max-w-3xl mx-auto">
+            <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9] mb-2">
+              Our Culture &amp;{' '}
+              <span className="font-kage lowercase italic text-[#0284C7]">benefits</span>
+            </h2>
+            <p className="text-sm sm:text-base text-body">
+              We empower engineers and builders to ship reliable client outcomes without unnecessary bureaucracy.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-24">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-14 sm:mb-16">
             {benefits.map((benefit, idx) => (
               <motion.div
-                key={idx}
-                initial={{ opacity: 0, y: 20 }}
+                key={benefit.title}
+                initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: idx * 0.1 }}
-                className="bg-surface p-6 rounded-3xl border border-border text-center shadow-sm hover:border-primary/50 transition-colors"
+                transition={{ duration: 0.3, delay: idx * 0.05 }}
+                className={`bento-tile p-6 text-center ${benefit.bg}`}
               >
-                <div className="w-12 h-12 rounded-2xl bg-surface-secondary text-primary mx-auto flex items-center justify-center mb-4">
-                  <benefit.icon className="w-6 h-6" aria-hidden="true" />
+                <div className={`w-11 h-11 rounded-2xl mx-auto flex items-center justify-center mb-4 ${benefit.iconCls}`}>
+                  <benefit.icon className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <h3 className="font-bold text-heading mb-2">{benefit.title}</h3>
+                <h3 className="font-krisha text-xl text-heading tracking-wide mb-2">{benefit.title}</h3>
                 <p className="text-sm text-body leading-relaxed">{benefit.desc}</p>
               </motion.div>
             ))}
           </div>
 
-          <div className="mb-24">
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <h2 className="text-3xl font-bold text-heading mb-4">Disciplines We Hire &amp; Collaborate With</h2>
-              <p className="text-body">Whether full-time or project-based, these are the core capabilities behind every Floraxen Labs deployment.</p>
+          <div className="mb-14 sm:mb-16">
+            <div className="text-center mb-9 max-w-2xl mx-auto">
+              <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9] mb-2">
+                Disciplines We{' '}
+                <span className="font-kage lowercase italic text-[#0284C7]">collaborate with</span>
+              </h2>
+              <p className="text-sm sm:text-base text-body">
+                Whether full-time or project-based, these are the core capabilities behind every Floraxen Labs deployment.
+              </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
               {collaborationTracks.map((track) => (
-                <div key={track.title} className="bg-surface-secondary/60 border border-border rounded-3xl p-8">
-                  <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-5">
-                    <track.icon className="w-6 h-6" aria-hidden="true" />
+                <div key={track.title} className="bento-tile bg-[#F4F9FD] p-6 sm:p-7">
+                  <div className="w-11 h-11 rounded-2xl bg-[#0284C7] text-white flex items-center justify-center mb-4">
+                    <track.icon className="w-5 h-5" aria-hidden="true" />
                   </div>
-                  <h3 className="text-xl font-bold text-heading mb-3">{track.title}</h3>
+                  <h3 className="font-krisha text-xl sm:text-2xl text-heading tracking-wide mb-2">{track.title}</h3>
                   <p className="text-sm text-body leading-relaxed">{track.desc}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="bg-surface-secondary border border-border rounded-3xl p-8 sm:p-12 text-center max-w-4xl mx-auto">
-            <div className="w-16 h-16 bg-surface rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
-              <Send className="w-8 h-8 text-primary" aria-hidden="true" />
+          <div className="rounded-3xl bg-[#075985] text-white p-7 sm:p-11 text-center max-w-4xl mx-auto shadow-[0_14px_32px_rgba(30,73,99,0.16)]">
+            <div className="w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-5">
+              <Send className="w-6 h-6 text-[#CEFB3D]" aria-hidden="true" />
             </div>
-            <h2 className="text-3xl font-bold text-heading mb-4">Introduce Yourself Anytime</h2>
-            <p className="text-lg text-body mb-8 max-w-2xl mx-auto">
+            <h2 className="font-sugo text-3xl sm:text-4xl font-black uppercase text-white leading-[0.95] mb-3">
+              Introduce Yourself{' '}
+              <span className="font-kage lowercase italic text-[#CEFB3D]">anytime</span>
+            </h2>
+            <p className="text-sm sm:text-base text-sky-100/90 mb-7 max-w-2xl mx-auto leading-relaxed">
               While we do not have fixed scheduled openings posted right now, we actively review portfolios, GitHub profiles, and automation demos year-round.
             </p>
-            <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
+            <div className="flex flex-wrap justify-center items-center gap-3">
               <a
                 href="mailto:floraxen27@gmail.com?subject=General%20Application%20%E2%80%94%20Floraxen%20Labs"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white px-8 py-4 rounded-full text-lg font-semibold transition-all shadow-[0_4px_14px_0_rgba(59,91,255,0.39)]"
+                className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000] pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold transition-all shadow-md whitespace-nowrap min-h-[44px]"
               >
-                Send General Application
+                <span>Send General Application</span>
+                <span className="w-7 h-7 rounded-full bg-[#075985] text-white flex items-center justify-center">
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
               </a>
               <Link
                 to="/about"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-surface hover:bg-white text-heading border border-border px-8 py-4 rounded-full text-lg font-semibold transition-all"
+                className="inline-flex items-center justify-center gap-2 bg-white hover:bg-sky-50 text-[#000000] px-5 py-2.5 rounded-full text-sm font-extrabold transition-all whitespace-nowrap min-h-[44px]"
               >
                 Learn About Us
               </Link>
             </div>
           </div>
-
         </div>
       </section>
+
+      <FinalCTA />
     </>
   );
 }

@@ -106,12 +106,12 @@ export default function SolutionCategories() {
                     <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm ${solution.iconBg}`}>
                       <Icon className="w-6 h-6" aria-hidden="true" />
                     </div>
-                    <span className={`font-ethno text-[11px] uppercase tracking-wider ${isDarkSurface ? 'text-[#CEFB3D]' : 'text-[#0284C7]'}`}>
+                    <span className={`text-xs font-extrabold uppercase tracking-[0.14em] ${isDarkSurface ? 'text-[#CEFB3D]' : 'text-[#0284C7]'}`}>
                       {solution.metric}
                     </span>
                   </div>
 
-                  <h2 className="font-sugo text-3xl sm:text-4xl font-bold mb-4">{solution.title}</h2>
+                  <h2 className="font-sugo text-3xl sm:text-4xl font-black uppercase leading-[0.95] mb-4">{solution.title}</h2>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
                     {solution.features.map((feature) => (
@@ -153,14 +153,14 @@ export default function SolutionCategories() {
                           }`}
                         >
                           <div
-                            className={`w-8 h-8 rounded-full font-krisha text-sm font-bold flex items-center justify-center flex-shrink-0 tabular-nums ${
+                            className={`w-8 h-8 rounded-full font-sugo text-base font-black flex items-center justify-center flex-shrink-0 tabular-nums ${
                               isDarkSurface ? 'bg-[#CEFB3D] text-[#000000]' : 'bg-[#0284C7] text-white'
                             }`}
                           >
                             0{stepIdx + 1}
                           </div>
                           <div>
-                            <div className="font-motor text-sm font-bold mb-0.5">{step.label}</div>
+                            <div className="text-sm font-extrabold mb-0.5">{step.label}</div>
                             <div className={`text-xs leading-relaxed ${isDarkSurface ? 'text-sky-100/90' : 'text-body'}`}>
                               {step.detail}
                             </div>

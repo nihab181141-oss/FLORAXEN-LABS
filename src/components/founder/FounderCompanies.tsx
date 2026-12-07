@@ -33,11 +33,9 @@ export default function FounderCompanies() {
           transition={{ duration: 0.45 }}
           className="text-center mb-9"
         >
-          <p className="font-ethno text-[11px] uppercase tracking-[0.2em] text-primary mb-2">
-            Ecosystem
-          </p>
-          <h2 className="font-sugo text-3xl sm:text-4xl font-bold text-heading tracking-tight">
-            Building Beyond <span className="font-kage text-primary">Floraxen</span>
+          <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.9] tracking-tight [text-wrap:balance]">
+            Building Beyond{' '}
+            <span className="font-kage lowercase italic font-extrabold text-[#0284C7]">Floraxen</span>
           </h2>
         </motion.div>
 
@@ -50,14 +48,14 @@ export default function FounderCompanies() {
 
             const CardInner = (
               <>
-                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center mb-4 ${style.iconBg}`}>
+                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center mb-4 ${isFloraxen ? 'bg-white/15' : style.iconBg}`}>
                   {isFloraxen ? (
-                    <Logo className="w-6 h-6" hideText light />
+                    <Logo className="w-7 h-7" hideText light />
                   ) : (
                     <Icon className="w-5 h-5" aria-hidden="true" />
                   )}
                 </div>
-                <h3 className="font-motor text-lg font-bold mb-1.5 flex items-center gap-1.5">
+                <h3 className="font-krisha text-2xl tracking-wide mb-1.5 flex items-center gap-1.5">
                   {company.name}
                   {company.external && (
                     <ArrowUpRight className="w-4 h-4 opacity-80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />

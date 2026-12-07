@@ -63,13 +63,11 @@ export default function SocialConnect() {
     <section className="py-12 sm:py-16 bg-surface relative overflow-hidden border-t border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center mb-9">
-          <p className="font-ethno text-[11px] uppercase tracking-[0.2em] text-primary mb-2">
-            Channels
-          </p>
-          <h2 className="font-sugo text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-heading mb-2">
-            Connect With <span className="font-kage text-primary">Floraxen Labs</span>
+          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase tracking-tight text-heading leading-[0.9] mb-2">
+            Connect With{' '}
+            <span className="font-kage lowercase italic text-[#0284C7]">floraxen labs</span>
           </h2>
-          <p className="text-base text-body max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base text-body max-w-2xl mx-auto">
             Stay connected with our engineering studio and product releases across channels.
           </p>
         </div>
@@ -96,13 +94,13 @@ export default function SocialConnect() {
                       <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                     </div>
                   ) : (
-                    <span className="font-ethno text-[10px] uppercase tracking-wider text-[#CEFB3D]">
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-[#CEFB3D]">
                       Coming Soon
                     </span>
                   )}
                 </div>
 
-                <h3 className="font-motor text-xl font-bold mb-2">{social.title}</h3>
+                <h3 className="font-krisha text-xl sm:text-2xl tracking-wide mb-2">{social.title}</h3>
                 <p className={`text-sm leading-relaxed ${isLightText ? 'text-sky-100/90' : 'text-body'}`}>
                   {social.description}
                 </p>
@@ -179,7 +177,7 @@ export default function SocialConnect() {
               <div className="w-12 h-12 rounded-2xl bg-sky-100 text-[#0284C7] flex items-center justify-center mb-4">
                 <MessageSquare className="w-6 h-6" aria-hidden="true" />
               </div>
-              <h3 id="social-modal-title" className="font-motor text-xl font-bold text-heading mb-2">
+              <h3 id="social-modal-title" className="font-krisha text-2xl tracking-wide text-heading mb-2">
                 Coming Soon
               </h3>
               <p className="text-body text-sm leading-relaxed">{modalContent}</p>
@@ -187,7 +185,7 @@ export default function SocialConnect() {
               <button
                 type="button"
                 onClick={() => setModalContent(null)}
-                className="mt-6 w-full py-3 bg-[#0284C7] hover:bg-[#075985] text-white rounded-full font-motor text-xs tracking-wide transition-colors cursor-pointer"
+                className="mt-6 w-full py-3 bg-[#0284C7] hover:bg-[#075985] text-white rounded-full text-xs sm:text-sm font-extrabold transition-colors cursor-pointer min-h-[42px]"
               >
                 Got it
               </button>

@@ -1,12 +1,12 @@
-import { Cpu, Sparkles } from 'lucide-react';
+import { Cpu } from 'lucide-react';
 import Counter from '../ui/Counter';
 import TechMarquee from './TechMarquee';
 
 export default function TrustSection() {
   return (
     <section className="bg-[#FFFFFF] border-b border-slate-200/80">
-      {/* Fast Crisp Tech Logo Strip */}
-      <div className="bg-white/75 border-y border-slate-200/70 py-4 sm:py-5">
+      {/* Slow Oversized Crisp Tech Logo Strip */}
+      <div className="bg-white/80 border-y border-slate-200/70 py-5 sm:py-7">
         <TechMarquee />
       </div>
 
@@ -15,14 +15,8 @@ export default function TrustSection() {
         <div className="text-center max-w-4xl mx-auto mb-9 sm:mb-11">
           <h2 className="font-sugo text-4xl sm:text-6xl lg:text-[4.25rem] font-black uppercase text-heading leading-[0.92] tracking-tight [text-wrap:balance]">
             An Automation Studio Built For{' '}
-            <span className="inline-flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#0284C7] text-white align-middle mx-0.5">
-              <Cpu className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
-            </span>{' '}
             <span className="font-kage lowercase italic font-extrabold text-[#0284C7]">smarter</span>{' '}
             Workflows &amp;{' '}
-            <span className="inline-flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#CEFB3D] text-heading align-middle mx-0.5">
-              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
-            </span>{' '}
             <span className="text-[#0284C7]">faster</span> Scale
           </h2>
         </div>

@@ -14,11 +14,9 @@ export default function WhyFloraxen() {
     <section className="py-14 sm:py-16 bg-slate-50/70 border-y border-slate-200/80">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
-          <p className="font-ethno text-[11px] uppercase tracking-[0.2em] text-primary mb-2">
-            The Difference
-          </p>
-          <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading mb-2">
-            Why Choose Floraxen Labs
+          <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.9] mb-2">
+            Why Choose{' '}
+            <span className="font-kage lowercase italic text-[#0284C7]">floraxen labs</span>
           </h2>
           <p className="text-sm sm:text-base text-body">
             Traditional manual operations vs. an automated, always-on business system.
@@ -28,10 +26,10 @@ export default function WhyFloraxen() {
         <div className="bento-tile bg-white overflow-hidden">
           <div className="grid grid-cols-2 border-b border-slate-200/80">
             <div className="p-4 sm:p-5 bg-slate-100/70 text-center">
-              <h3 className="font-motor text-lg sm:text-xl font-bold text-slate-500">Traditional Business</h3>
+              <h3 className="font-krisha text-lg sm:text-xl tracking-wide text-slate-600">Traditional Business</h3>
             </div>
             <div className="p-4 sm:p-5 bg-gradient-to-r from-[#0284C7] to-[#0EA5E9] text-center">
-              <h3 className="font-motor text-lg sm:text-xl font-bold text-white">AI-Powered Business</h3>
+              <h3 className="font-krisha text-lg sm:text-xl tracking-wide text-white">AI-Powered Business</h3>
             </div>
           </div>
 

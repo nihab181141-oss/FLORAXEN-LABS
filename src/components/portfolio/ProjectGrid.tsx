@@ -29,7 +29,7 @@ export default function ProjectGrid() {
         {/* Filter System */}
         <div className="mb-8 space-y-4 bg-sky-50/70 border border-sky-100 rounded-3xl p-5 sm:p-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-heading font-motor text-sm shrink-0">
+            <div className="flex items-center gap-2 text-heading text-xs sm:text-sm font-extrabold uppercase tracking-wider shrink-0">
               <Filter className="w-4 h-4 text-primary" aria-hidden="true" />
               <span>Filter by Industry:</span>
             </div>
@@ -39,7 +39,7 @@ export default function ProjectGrid() {
                   key={cat}
                   type="button"
                   onClick={() => setIndustryFilter(cat)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-motor tracking-wide transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap min-h-[38px] ${
                     industryFilter === cat
                       ? 'bg-[#0284C7] text-white shadow-sm'
                       : 'bg-white border border-sky-200/80 text-body hover:border-sky-400'
@@ -52,7 +52,7 @@ export default function ProjectGrid() {
           </div>
 
           <div className="flex flex-col md:flex-row items-center justify-between gap-3 pt-4 border-t border-sky-200/70">
-            <div className="flex items-center gap-2 text-heading font-motor text-sm shrink-0">
+            <div className="flex items-center gap-2 text-heading text-xs sm:text-sm font-extrabold uppercase tracking-wider shrink-0">
               <Layers className="w-4 h-4 text-primary" aria-hidden="true" />
               <span>Filter by Service:</span>
             </div>
@@ -62,7 +62,7 @@ export default function ProjectGrid() {
                   key={cat}
                   type="button"
                   onClick={() => setServiceFilter(cat)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-motor tracking-wide transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap min-h-[38px] ${
                     serviceFilter === cat
                       ? 'bg-[#CEFB3D] text-[#000000] shadow-sm'
                       : 'bg-white border border-sky-200/80 text-body hover:border-sky-400'
@@ -77,7 +77,7 @@ export default function ProjectGrid() {
 
         <h2 className="sr-only">Featured Case Studies</h2>
 
-        <p className="text-xs font-ethno uppercase tracking-wider text-muted mb-5 text-center md:text-left">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-muted mb-5 text-center md:text-left">
           Showing {filteredProjects.length} of {projects.length} projects
         </p>
 
@@ -98,8 +98,8 @@ export default function ProjectGrid() {
                 >
                   {/* Colorful Typographic KPI Banner */}
                   <div className={`p-5 ${banner}`}>
-                    <div className="flex items-center justify-between gap-2 text-xs font-semibold opacity-90 mb-3">
-                      <span className="font-ethno text-[10px] uppercase tracking-wider">{project.industry}</span>
+                    <div className="flex items-center justify-between gap-2 text-xs font-bold opacity-90 mb-3">
+                      <span className="uppercase tracking-wider">{project.industry}</span>
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                         {project.duration}
@@ -107,12 +107,12 @@ export default function ProjectGrid() {
                     </div>
                     <div className="flex items-start gap-2">
                       <TrendingUp className="w-4 h-4 mt-0.5 flex-shrink-0" aria-hidden="true" />
-                      <p className="font-motor text-sm sm:text-base font-bold leading-snug">{project.result}</p>
+                      <p className="text-sm sm:text-base font-extrabold leading-snug">{project.result}</p>
                     </div>
                   </div>
 
                   <div className="p-6 flex-1 flex flex-col">
-                    <h3 className="font-motor text-xl font-bold text-heading mb-2 line-clamp-2">
+                    <h3 className="font-krisha text-xl sm:text-2xl tracking-wide text-heading mb-2 line-clamp-2 leading-tight">
                       {project.title}
                     </h3>
                     <p className="text-sm text-body leading-relaxed mb-4 line-clamp-3">
@@ -128,7 +128,7 @@ export default function ProjectGrid() {
 
                     <Link
                       to={`/case-study/${project.id}`}
-                      className="mt-auto inline-flex items-center justify-center gap-2 w-full py-3 px-6 rounded-full font-motor text-xs tracking-wide bg-sky-50 group-hover:bg-[#0284C7] group-hover:text-white text-heading transition-all whitespace-nowrap"
+                      className="mt-auto inline-flex items-center justify-center gap-2 w-full py-2.5 px-6 rounded-full text-xs sm:text-sm font-extrabold bg-sky-50 group-hover:bg-[#0284C7] group-hover:text-white text-heading transition-all whitespace-nowrap min-h-[42px]"
                     >
                       View Case Study
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />

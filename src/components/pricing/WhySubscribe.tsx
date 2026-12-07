@@ -15,14 +15,11 @@ export default function WhySubscribe() {
     <section className="py-12 sm:py-16 bg-surface">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-9">
-          <p className="font-ethno text-[11px] uppercase tracking-[0.2em] text-primary mb-2">
-            Continuous Care
-          </p>
-          <h2 className="font-sugo text-3xl sm:text-4xl font-bold text-heading mb-2">
+          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9] mb-2">
             Why AI Systems Benefit From{' '}
-            <span className="font-kage text-primary">Active Care</span>
+            <span className="font-kage lowercase italic text-[#0284C7]">active care</span>
           </h2>
-          <p className="text-base text-body">
+          <p className="text-sm sm:text-base text-body">
             Reliable AI is never set-and-forget. Ongoing monitoring, model updates, and prompt tuning keep accuracy consistently high.
           </p>
         </div>
@@ -44,7 +41,7 @@ export default function WhySubscribe() {
                   <Icon className="w-6 h-6" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="font-motor text-base font-bold mb-1.5">{reason.title}</h3>
+                  <h3 className="font-krisha text-xl tracking-wide mb-1.5">{reason.title}</h3>
                   <p className={`text-sm leading-relaxed ${isLightText ? 'text-sky-100/90' : 'text-body'}`}>
                     {reason.desc}
                   </p>

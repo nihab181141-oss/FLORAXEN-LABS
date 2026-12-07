@@ -229,11 +229,9 @@ export default function ServiceGrid() {
     <section className="py-12 sm:py-16 bg-surface">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-8">
-          <p className="font-ethno text-[11px] uppercase tracking-[0.2em] text-primary mb-2">
-            Service Catalog
-          </p>
-          <h2 className="font-sugo text-3xl sm:text-4xl font-bold text-heading mb-4">
-            Every System You Need to <span className="font-kage text-primary">Automate &amp; Grow</span>
+          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9] mb-4">
+            Every System You Need to{' '}
+            <span className="font-kage lowercase italic text-[#0284C7]">automate &amp; grow</span>
           </h2>
           <div className="flex flex-wrap justify-center gap-2">
             {categories.map((cat) => (
@@ -241,7 +239,7 @@ export default function ServiceGrid() {
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-2 rounded-full font-motor text-xs tracking-wide transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap min-h-[38px] ${
                   activeCategory === cat
                     ? 'bg-[#0284C7] text-white shadow-md'
                     : 'bg-sky-50 text-[#000000] border border-sky-200/80 hover:border-sky-400'
@@ -287,15 +285,15 @@ export default function ServiceGrid() {
                     {BrandIcon ? <BrandIcon className="w-5 h-5" /> : Icon ? <Icon className="w-6 h-6" /> : null}
                   </div>
                   <span
-                    className={`font-ethno text-[10px] uppercase tracking-widest ${
-                      isDarkSurface ? 'text-sky-200' : 'text-sky-700'
+                    className={`text-[11px] font-extrabold uppercase tracking-[0.14em] ${
+                      isDarkSurface ? 'text-[#CEFB3D]' : 'text-[#0284C7]'
                     }`}
                   >
                     {service.category}
                   </span>
                 </div>
 
-                <h3 className="font-motor text-xl font-bold mb-2 leading-snug">{service.title}</h3>
+                <h3 className="font-krisha text-xl sm:text-2xl tracking-wide mb-2 leading-tight">{service.title}</h3>
                 <p className={`text-sm leading-relaxed mb-4 ${isDarkSurface ? 'text-sky-100/90' : 'text-body'}`}>
                   {service.who}
                 </p>
@@ -321,7 +319,7 @@ export default function ServiceGrid() {
 
                 <Link
                   to="/book"
-                  className={`mt-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full font-motor text-xs tracking-wide transition-all whitespace-nowrap ${
+                  className={`mt-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap min-h-[42px] ${
                     isDarkSurface
                       ? 'bg-[#CEFB3D] text-[#000000] hover:bg-[#BEF264]'
                       : 'bg-sky-100/90 text-[#000000] hover:bg-[#0284C7] hover:text-white'

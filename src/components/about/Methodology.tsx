@@ -4,7 +4,7 @@ import { methodologyPhases } from '@/data/methodology';
 const tileStyles = [
   'bg-white border-slate-200/80 text-[#000000]',
   'bg-sky-50/90 border-sky-200/80 text-[#000000]',
-  'bg-[#EBF0DB] border-lime-300/80 text-[#000000]',
+  'bg-[#ECFCCB] border-lime-300/80 text-[#000000]',
 ];
 
 export default function Methodology() {
@@ -12,8 +12,9 @@ export default function Methodology() {
     <section className="py-12 sm:py-16 bg-slate-50/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-8">
-          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading mb-2 leading-none">
-            Build · Automate · Scale
+          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading mb-2 leading-[0.9]">
+            Build &middot; Automate &middot;{' '}
+            <span className="font-kage lowercase italic text-[#0284C7]">scale</span>
           </h2>
           <p className="text-sm sm:text-base text-body leading-relaxed">
             Our three-phase engagement model designed to make enterprise-grade digital systems practical and accessible.
@@ -39,7 +40,7 @@ export default function Methodology() {
                     0{idx + 1}
                   </span>
                 </div>
-                <h3 className="font-motor text-xl font-bold text-heading mb-2">{phase.title}</h3>
+                <h3 className="font-krisha text-2xl tracking-wide text-heading mb-2">{phase.title}</h3>
                 <p className="text-sm text-body leading-relaxed">{phase.desc}</p>
               </div>
             </motion.div>

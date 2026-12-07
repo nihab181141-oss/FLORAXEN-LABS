@@ -10,12 +10,12 @@ export default function FounderStatement() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.55 }}
-            className="font-sugo text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.08] [text-wrap:balance]"
+            className="font-sugo text-3xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight leading-[0.95] [text-wrap:balance]"
           >
             Don&apos;t just build a business that works.
             <br />
-            <span className="font-kage text-[#CEFB3D]">
-              Build a system that keeps working.
+            <span className="font-kage lowercase italic text-[#CEFB3D]">
+              build a system that keeps working.
             </span>
           </motion.h2>
         </div>

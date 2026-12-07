@@ -13,7 +13,7 @@ const navLinks = [
   { name: 'About', href: '/about' },
 ];
 
-const lightPagePrefixes = ['/privacy-policy', '/terms', '/cookie-policy', '/careers', '/sitemap', '/admin'];
+const lightPagePrefixes = ['/admin'];
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);

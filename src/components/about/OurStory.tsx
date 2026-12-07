@@ -17,7 +17,7 @@ const storyEvents = [
     step: '03 · The Founding',
     title: 'Floraxen Labs Was Born',
     desc: 'We launched Floraxen Labs to bridge advanced AI engineering and everyday business execution with measurable ROI.',
-    cls: 'bg-[#EBF0DB] border-lime-300/80 text-[#000000]',
+    cls: 'bg-[#ECFCCB] border-lime-300/80 text-[#000000]',
   },
   {
     step: '04 · The Future',
@@ -33,8 +33,8 @@ export default function OurStory() {
     <section className="py-12 sm:py-16 bg-white">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
-          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading mb-2 leading-none">
-            Our Story
+          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading mb-2 leading-[0.9]">
+            Our <span className="font-kage lowercase italic text-[#0284C7]">story</span>
           </h2>
           <p className="text-sm sm:text-base text-body">How we started and where we are building next.</p>
         </div>
@@ -52,7 +52,7 @@ export default function OurStory() {
               <div className={`text-xs font-bold uppercase tracking-wider mb-2 ${event.dark ? 'text-[#CEFB3D]' : 'text-primary'}`}>
                 {event.step}
               </div>
-              <h3 className={`font-motor text-xl font-bold mb-2 ${event.dark ? 'text-white' : 'text-heading'}`}>
+              <h3 className={`font-krisha text-2xl tracking-wide mb-2 ${event.dark ? 'text-white' : 'text-heading'}`}>
                 {event.title}
               </h3>
               <p className={`text-sm leading-relaxed ${event.dark ? 'text-sky-100' : 'text-body'}`}>

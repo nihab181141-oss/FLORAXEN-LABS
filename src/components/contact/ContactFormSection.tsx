@@ -107,7 +107,7 @@ export default function ContactFormSection() {
         <div className="w-16 h-16 bg-sky-100 text-primary rounded-full flex items-center justify-center mb-5">
           <CheckCircle2 className="w-8 h-8" />
         </div>
-        <h3 className="font-motor text-2xl font-bold text-heading mb-2">Almost Done — Check Your Email App</h3>
+        <h3 className="font-krisha text-2xl tracking-wide text-heading mb-2">Almost Done — Check Your Email App</h3>
         <p className="text-sm sm:text-base text-body max-w-sm mx-auto">
           Your message is pre-filled and addressed to {CONTACT_EMAIL}. Just click send in your email app.
         </p>
@@ -124,7 +124,7 @@ export default function ContactFormSection() {
 
   return (
     <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm">
-      <h2 className="font-motor text-2xl font-bold text-heading mb-6">Send us a Message</h2>
+      <h2 className="font-krisha text-2xl tracking-wide text-heading mb-6">Send us a Message</h2>
 
       <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5" noValidate>
         {error && (

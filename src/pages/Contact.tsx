@@ -16,9 +16,9 @@ export default function Contact() {
       />
 
       <ContactHero />
-      <div className="bg-surface py-24">
+      <div className="bg-surface py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row gap-16">
+          <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
             <div className="w-full lg:w-2/3">
               <ContactFormSection />
             </div>

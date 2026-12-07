@@ -45,11 +45,9 @@ export default function IndustryCards() {
     <section className="py-12 sm:py-16 bg-surface-secondary">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-8">
-          <p className="font-ethno text-[11px] uppercase tracking-[0.2em] text-primary mb-2">
-            Sector Playbooks
-          </p>
-          <h2 className="font-sugo text-3xl sm:text-4xl font-bold text-heading">
-            Built Around How <span className="font-kage text-primary">Your Industry</span> Works
+          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9]">
+            Built Around How{' '}
+            <span className="font-kage lowercase italic text-[#0284C7]">your industry</span> Works
           </h2>
         </div>
 
@@ -79,7 +77,7 @@ export default function IndustryCards() {
                     <Icon className="w-6 h-6" aria-hidden="true" />
                   </div>
                   <span
-                    className={`font-krisha text-sm font-bold opacity-50 tabular-nums ${
+                    className={`font-sugo text-base font-black opacity-55 tabular-nums ${
                       isLightText ? 'text-sky-100' : 'text-[#000000]'
                     }`}
                   >
@@ -87,7 +85,7 @@ export default function IndustryCards() {
                   </span>
                 </div>
 
-                <h3 className="font-motor text-xl font-bold mb-3">{ind.name}</h3>
+                <h3 className="font-krisha text-xl sm:text-2xl tracking-wide mb-3 leading-tight">{ind.name}</h3>
 
                 <ul className={`mb-5 flex-1 ${ind.wide ? 'grid grid-cols-1 sm:grid-cols-2 gap-2' : 'space-y-2'}`}>
                   {ind.examples.map((ex) => (
@@ -110,7 +108,7 @@ export default function IndustryCards() {
 
                 <Link
                   to="/book"
-                  className={`mt-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full font-motor text-xs tracking-wide transition-all whitespace-nowrap ${
+                  className={`mt-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap min-h-[42px] ${
                     isLightText
                       ? 'bg-[#CEFB3D] text-[#000000] hover:bg-[#BEF264]'
                       : 'bg-sky-100 text-[#000000] hover:bg-[#0284C7] hover:text-white'

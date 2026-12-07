@@ -217,7 +217,7 @@ export default function MobileNav({
               <div className="w-12 h-12 rounded-2xl bg-sky-50 text-primary flex items-center justify-center mb-4">
                 <MessageSquare className="w-6 h-6" />
               </div>
-              <h3 className="font-motor text-2xl font-bold text-heading mb-2">Coming Soon</h3>
+              <h3 className="font-krisha text-2xl tracking-wide text-heading mb-2">Coming Soon</h3>
               <p className="text-body text-sm leading-relaxed">{modalContent}</p>
 
               <button

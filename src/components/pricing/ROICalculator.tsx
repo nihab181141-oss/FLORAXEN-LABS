@@ -41,13 +41,10 @@ export default function ROICalculator() {
     <section className="py-12 sm:py-16 bg-surface-secondary border-y border-border">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
-          <p className="font-ethno text-[11px] uppercase tracking-[0.2em] text-primary mb-2">
-            Savings Estimator
-          </p>
-          <h2 className="font-sugo text-3xl sm:text-4xl font-bold text-heading mb-2">
-            Calculate Your <span className="font-kage text-primary">ROI</span>
+          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9] mb-2">
+            Calculate Your <span className="font-kage lowercase italic text-[#0284C7]">roi</span>
           </h2>
-          <p className="text-base text-body mb-5">
+          <p className="text-sm sm:text-base text-body mb-5">
             See how much time and operational budget AI automation returns to your team.
           </p>
           <div className="flex justify-center">
@@ -65,10 +62,10 @@ export default function ROICalculator() {
           >
             <div>
               <div className="flex justify-between mb-2">
-                <label htmlFor="roi-employees" className="font-motor text-sm font-bold text-heading">
+                <label htmlFor="roi-employees" className="text-sm font-extrabold text-heading">
                   Number of Employees
                 </label>
-                <span className="font-krisha text-lg font-bold text-primary tabular-nums">{employees}</span>
+                <span className="font-sugo text-2xl font-black text-[#0284C7] tabular-nums">{employees}</span>
               </div>
               <input
                 id="roi-employees"
@@ -83,10 +80,10 @@ export default function ROICalculator() {
 
             <div>
               <div className="flex justify-between mb-2">
-                <label htmlFor="roi-hours" className="font-motor text-sm font-bold text-heading">
+                <label htmlFor="roi-hours" className="text-sm font-extrabold text-heading">
                   Repetitive Task Hours (Weekly / Staff)
                 </label>
-                <span className="font-krisha text-lg font-bold text-primary tabular-nums">{hoursPerWeek}h</span>
+                <span className="font-sugo text-2xl font-black text-[#0284C7] tabular-nums">{hoursPerWeek}h</span>
               </div>
               <input
                 id="roi-hours"
@@ -101,7 +98,7 @@ export default function ROICalculator() {
 
             <div>
               <div className="flex justify-between mb-2">
-                <label htmlFor="roi-hourly-rate" className="font-motor text-sm font-bold text-heading">
+                <label htmlFor="roi-hourly-rate" className="text-sm font-extrabold text-heading">
                   Average Hourly Cost ({symbol})
                 </label>
                 <motion.span
@@ -109,7 +106,7 @@ export default function ROICalculator() {
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="font-krisha text-lg font-bold text-primary tabular-nums"
+                  className="font-sugo text-2xl font-black text-[#0284C7] tabular-nums"
                 >
                   {symbol}
                   {hourlyRateDisplay.toLocaleString()}
@@ -137,7 +134,7 @@ export default function ROICalculator() {
           >
             <div className="bg-gradient-to-br from-[#0284C7] to-[#0EA5E9] text-white p-7 rounded-3xl shadow-md col-span-1 sm:col-span-2 relative overflow-hidden">
               <Calculator aria-hidden="true" className="absolute -right-3 -bottom-3 w-28 h-28 opacity-15" />
-              <p className="font-ethno text-[11px] uppercase tracking-wider text-sky-100 mb-2">
+              <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-sky-100 mb-2">
                 Estimated Yearly Savings
               </p>
               <motion.div
@@ -145,7 +142,7 @@ export default function ROICalculator() {
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2 }}
-                className="font-krisha text-4xl sm:text-5xl font-bold tracking-tight tabular-nums"
+                className="font-sugo text-5xl sm:text-6xl font-black tracking-tight tabular-nums leading-none"
               >
                 {symbol}
                 {yearlySavings.toLocaleString()}
@@ -153,18 +150,18 @@ export default function ROICalculator() {
             </div>
 
             <div className="bg-[#CEFB3D] text-[#000000] p-6 rounded-3xl border border-lime-300 shadow-sm">
-              <p className="font-ethno text-[10px] uppercase tracking-wider opacity-75 mb-1">Hours Saved / Mo</p>
-              <div className="font-krisha text-3xl font-bold tabular-nums">{hoursSaved.toLocaleString()}h</div>
+              <p className="text-xs font-extrabold uppercase tracking-[0.12em] opacity-80 mb-1">Hours Saved / Mo</p>
+              <div className="font-sugo text-4xl font-black tabular-nums leading-none">{hoursSaved.toLocaleString()}h</div>
             </div>
 
             <div className="bg-[#075985] text-white p-6 rounded-3xl border border-sky-800/40 shadow-sm">
-              <p className="font-ethno text-[10px] uppercase tracking-wider text-sky-200 mb-1">Monthly Savings</p>
+              <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-sky-200 mb-1">Monthly Savings</p>
               <motion.div
                 key={`monthly-${currency}`}
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2 }}
-                className="font-krisha text-3xl font-bold tabular-nums text-[#CEFB3D]"
+                className="font-sugo text-4xl font-black tabular-nums leading-none text-[#CEFB3D]"
               >
                 {symbol}
                 {monthlySavings.toLocaleString()}

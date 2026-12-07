@@ -152,7 +152,7 @@ export default function BookingForm() {
       animate={{ opacity: 1, y: 0 }}
       className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm"
     >
-      <h2 className="font-motor text-2xl font-bold text-heading mb-6">Consultation Details</h2>
+      <h2 className="font-krisha text-2xl tracking-wide text-heading mb-6">Consultation Details</h2>
       <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5" noValidate>
         {error && (
           <div role="alert" className="bg-red-50 text-danger p-4 rounded-2xl text-sm border border-red-200 font-medium">

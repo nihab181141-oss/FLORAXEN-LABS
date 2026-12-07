@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
-const siteUrl = 'https://floraxen-labs.vercel.app';
+const siteUrl = 'https://floraxenlabs.vercel.app';
 const siteName = 'Floraxen Labs';
 const defaultImage = `${siteUrl}/og-image.png`;
 const defaultImageAlt = 'Floraxen Labs — AI automation and digital solutions';

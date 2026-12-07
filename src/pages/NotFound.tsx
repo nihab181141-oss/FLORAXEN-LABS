@@ -13,35 +13,36 @@ export default function NotFound() {
         noindex
       />
 
-      <section className="min-h-[82vh] flex items-center justify-center sky-hero-compact text-white pt-28 pb-16">
+      <section className="min-h-[82vh] flex items-center justify-center sky-hero-compact text-white pt-24 pb-16">
         <div className="max-w-xl mx-auto px-4 text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.45 }}
-            className="bg-white/95 text-[#000000] rounded-[32px] p-8 sm:p-12 shadow-xl border border-white"
+            transition={{ duration: 0.4 }}
+            className="bg-white/95 text-[#000000] rounded-[32px] p-7 sm:p-11 shadow-xl border border-white"
           >
-            <div className="font-krisha text-7xl sm:text-8xl font-bold text-[#0284C7] leading-none tabular-nums mb-3">
+            <div className="font-sugo text-7xl sm:text-8xl font-black text-[#0284C7] leading-none tabular-nums mb-3">
               404
             </div>
-            <h1 className="font-sugo text-3xl sm:text-4xl font-bold text-[#000000] mb-3 [text-wrap:balance]">
-              Oops! Page Not Found
+            <h1 className="font-sugo text-3xl sm:text-4xl font-black uppercase text-[#000000] leading-[0.95] mb-3 [text-wrap:balance]">
+              Oops! Page{' '}
+              <span className="font-kage lowercase italic text-[#0284C7]">not found</span>
             </h1>
-            <p className="text-base text-body mb-7 max-w-md mx-auto">
+            <p className="text-sm sm:text-base text-body mb-7 max-w-md mx-auto">
               The page you are looking for may have been moved, renamed, or is temporarily unavailable.
             </p>
 
-            <div className="flex flex-col sm:flex-row justify-center items-center gap-3">
+            <div className="flex flex-wrap justify-center items-center gap-3">
               <Link
                 to="/"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000] px-7 py-3.5 rounded-full font-motor text-sm tracking-wide transition-all shadow-sm whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000] px-6 py-3 rounded-full text-sm font-extrabold transition-all shadow-sm whitespace-nowrap min-h-[44px]"
               >
                 <Home className="w-4 h-4" aria-hidden="true" />
                 Return Home
               </Link>
               <Link
                 to="/contact"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-sky-50 hover:bg-sky-100 text-[#000000] border border-sky-200 px-7 py-3.5 rounded-full font-motor text-sm tracking-wide transition-all whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 bg-sky-50 hover:bg-sky-100 text-[#000000] border border-sky-200 px-6 py-3 rounded-full text-sm font-extrabold transition-all whitespace-nowrap min-h-[44px]"
               >
                 <MessageCircle className="w-4 h-4" aria-hidden="true" />
                 Contact Support

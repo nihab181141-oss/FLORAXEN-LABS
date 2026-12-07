@@ -55,32 +55,32 @@ export default function CaseStudyPage() {
             className="mb-5"
           />
 
-          <p className="font-ethno text-[11px] uppercase tracking-[0.2em] text-[#CEFB3D] mb-3">
-            {project.industry} • {project.duration}
+          <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#CEFB3D] mb-3">
+            {project.industry} &bull; {project.duration}
           </p>
-          <h1 className="font-sugo text-3xl sm:text-5xl font-bold text-white mb-4 [text-wrap:balance]">
+          <h1 className="font-sugo text-3xl sm:text-5xl font-black uppercase leading-[0.95] text-white mb-4 [text-wrap:balance]">
             {project.title}
           </h1>
-          <p className="text-base sm:text-lg text-sky-50/90 leading-relaxed max-w-2xl mx-auto mb-6">
+          <p className="text-sm sm:text-base md:text-lg text-sky-50/95 leading-relaxed max-w-2xl mx-auto mb-6">
             {project.result} — engineered with {project.tech}.
           </p>
 
           <div className="mb-8">
             <Link
               to="/portfolio"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white font-motor text-xs transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold transition-colors min-h-[40px]"
             >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" /> Back to Portfolio
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to Portfolio
             </Link>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-4xl mx-auto">
             {project.stats.map((stat, i) => (
               <div key={stat.label} className={`rounded-3xl p-5 shadow-sm ${kpiStyles[i % kpiStyles.length]}`}>
-                <div className="font-krisha text-3xl sm:text-4xl font-bold tabular-nums leading-none mb-1.5">
+                <div className="font-sugo text-4xl sm:text-5xl font-black tabular-nums leading-none mb-1.5">
                   {stat.value}
                 </div>
-                <div className="text-xs font-semibold opacity-85">{stat.label}</div>
+                <div className="text-xs font-bold opacity-85">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -92,12 +92,12 @@ export default function CaseStudyPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
             <div className="bg-sky-50/80 border border-sky-200 rounded-3xl p-6 sm:p-7">
-              <h2 className="font-motor text-xl font-bold text-heading mb-3">The Challenge</h2>
+              <h2 className="font-krisha text-2xl text-heading tracking-wide mb-3">The Challenge</h2>
               <p className="text-sm sm:text-base text-body leading-relaxed">{project.challenge}</p>
             </div>
 
             <div className="bg-white border border-sky-100 rounded-3xl p-6 sm:p-7 shadow-sm">
-              <h2 className="font-motor text-xl font-bold text-heading mb-3">The Solution</h2>
+              <h2 className="font-krisha text-2xl text-heading tracking-wide mb-3">The Solution</h2>
               <p className="text-sm sm:text-base text-body leading-relaxed mb-4">{project.solutionIntro}</p>
               <ul className="space-y-2.5">
                 {project.solutionPoints.map((item, i) => (
@@ -119,7 +119,7 @@ export default function CaseStudyPage() {
                 </svg>
               ))}
             </div>
-            <p className="font-motor text-lg sm:text-xl font-bold italic mb-5">
+            <p className="text-lg sm:text-xl font-bold italic mb-5 leading-snug">
               &ldquo;{project.testimonial.quote}&rdquo;
             </p>
             <div className="flex items-center gap-3">
@@ -127,7 +127,7 @@ export default function CaseStudyPage() {
                 {project.testimonial.name.charAt(0)}
               </div>
               <div>
-                <div className="font-motor text-sm font-bold">{project.testimonial.name}</div>
+                <div className="text-sm font-extrabold">{project.testimonial.name}</div>
                 <div className="text-xs text-[#000000]/75">{project.testimonial.role}</div>
               </div>
             </div>

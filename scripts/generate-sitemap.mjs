@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const siteUrl = 'https://floraxen-labs.vercel.app';
+const siteUrl = 'https://floraxenlabs.vercel.app';
 
 const staticPages = [
   ['/', 'weekly', '1.0'],

@@ -41,7 +41,7 @@ export default function FeatureComparison() {
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls="omnichannel-compare-table"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-sky-200 bg-sky-50 hover:bg-[#0284C7] text-heading hover:text-white font-motor text-xs tracking-wide transition-colors cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-sky-200 bg-sky-50 hover:bg-[#0284C7] text-heading hover:text-white text-xs sm:text-sm font-extrabold transition-colors cursor-pointer whitespace-nowrap min-h-[42px]"
         >
           Compare Plans
           <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
@@ -63,12 +63,12 @@ export default function FeatureComparison() {
                 <table className="w-full text-left border-collapse min-w-[640px]">
                   <thead className="sticky top-0">
                     <tr className="bg-sky-50 border-b border-sky-100">
-                      <th scope="col" className="p-4 font-motor text-sm font-bold text-heading">Feature</th>
+                      <th scope="col" className="p-4 text-sm font-extrabold text-heading">Feature</th>
                       {omnichannelTiers.map((tier) => (
                         <th
                           key={tier.id}
                           scope="col"
-                          className={`p-4 font-motor text-sm font-bold text-center ${
+                          className={`p-4 text-sm font-extrabold text-center ${
                             tier.recommended ? 'text-[#0284C7] bg-sky-100/70' : 'text-heading'
                           }`}
                         >

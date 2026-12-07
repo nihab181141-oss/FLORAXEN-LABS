@@ -16,8 +16,9 @@ export default function OurProcess() {
     <section className="py-12 sm:py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-8">
-          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading mb-2 leading-none">
-            Our Delivery Process
+          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading mb-2 leading-[0.9]">
+            Our Delivery{' '}
+            <span className="font-kage lowercase italic text-[#0284C7]">process</span>
           </h2>
           <p className="text-sm sm:text-base text-body">
             How we take your business from manual chaos to predictable automation.
@@ -53,7 +54,7 @@ export default function OurProcess() {
                 </span>
               </div>
               <div>
-                <h3 className={`font-motor text-lg font-bold mb-1 ${idx === 6 ? 'text-white' : 'text-heading'}`}>
+                <h3 className={`font-krisha text-xl tracking-wide mb-1 ${idx === 6 ? 'text-white' : 'text-heading'}`}>
                   {step.title}
                 </h3>
                 <p className={`text-sm leading-relaxed ${idx === 6 ? 'text-sky-100' : 'text-body'}`}>

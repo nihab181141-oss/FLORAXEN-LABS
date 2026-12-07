@@ -67,21 +67,21 @@ const techLogos: TechLogo[] = [
 
 function LogoItem({ name, Icon, color }: TechLogo) {
   return (
-    <div title={name} className="group flex items-center gap-2.5 shrink-0 select-none">
+    <div title={name} className="group flex items-center gap-3.5 sm:gap-4 shrink-0 select-none">
       {Icon ? (
         <Icon
           aria-hidden="true"
           style={{ color }}
-          className="w-6 h-6 md:w-7 md:h-7 opacity-85 group-hover:opacity-100 transition-all duration-200 group-hover:scale-110"
+          className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 opacity-90 group-hover:opacity-100 transition-transform duration-300 ease-out group-hover:scale-110"
         />
       ) : (
         <Sparkles
           aria-hidden="true"
           style={{ color }}
-          className="w-6 h-6 md:w-7 md:h-7 opacity-85 group-hover:opacity-100 transition-all duration-200 group-hover:scale-110"
+          className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 opacity-90 group-hover:opacity-100 transition-transform duration-300 ease-out group-hover:scale-110"
         />
       )}
-      <span className="font-krisha text-xl md:text-2xl tracking-wide text-heading/75 group-hover:text-heading whitespace-nowrap transition-colors">
+      <span className="font-krisha text-2xl sm:text-3xl md:text-4xl font-bold tracking-wide text-heading/85 group-hover:text-heading whitespace-nowrap transition-colors">
         {name}
       </span>
     </div>
@@ -90,11 +90,11 @@ function LogoItem({ name, Icon, color }: TechLogo) {
 
 export default function TechMarquee() {
   return (
-    <div className="relative w-full overflow-hidden py-1">
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-16 md:w-28 z-10 bg-gradient-to-r from-[#FFFFFF] to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-16 md:w-28 z-10 bg-gradient-to-l from-[#FFFFFF] to-transparent" />
+    <div className="relative w-full overflow-hidden py-2">
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-16 md:w-32 z-10 bg-gradient-to-r from-[#FFFFFF] to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-16 md:w-32 z-10 bg-gradient-to-l from-[#FFFFFF] to-transparent" />
 
-      <div className="flex w-max items-center gap-10 md:gap-14 pr-10 md:pr-14 animate-marquee hover:[animation-play-state:paused]">
+      <div className="flex w-max items-center gap-12 sm:gap-16 md:gap-20 pr-12 sm:pr-16 md:pr-20 animate-marquee hover:[animation-play-state:paused]">
         {techLogos.map((logo, idx) => (
           <LogoItem key={`a-${logo.name}-${idx}`} {...logo} />
         ))}
