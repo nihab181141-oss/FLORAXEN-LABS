@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { Facebook, Mail, Instagram, MessageSquare, X } from 'lucide-react';
+import { ArrowRight, Facebook, Mail, Instagram, MessageSquare, X } from 'lucide-react';
+import Logo from '../Logo';
 
 const CONTACT_EMAIL = 'floraxen27@gmail.com';
 
@@ -14,7 +15,7 @@ const mainLinks = [
   { name: 'Pricing', href: '/pricing' },
   { name: 'Portfolio', href: '/portfolio' },
   { name: 'About', href: '/about' },
-  { name: 'Meet the Founder', href: '/founder' },
+  { name: 'Founder', href: '/founder' },
   { name: 'Blog', href: '/blog' },
   { name: 'Contact', href: '/contact' },
 ];
@@ -53,7 +54,6 @@ export default function MobileNav({
       icon: Facebook,
       link: 'https://www.facebook.com/floraxenlabs',
       color: 'text-[#1877F2]',
-      bgHover: 'hover:bg-blue-50',
       isComingSoon: false,
       isMailto: false,
     },
@@ -62,7 +62,6 @@ export default function MobileNav({
       icon: Mail,
       link: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Contact Floraxen Labs')}`,
       color: 'text-primary',
-      bgHover: 'hover:bg-primary/5',
       isComingSoon: false,
       isMailto: true,
     },
@@ -71,7 +70,6 @@ export default function MobileNav({
       icon: Instagram,
       link: 'https://www.instagram.com/floraxenlabs/',
       color: 'text-[#E1306C]',
-      bgHover: 'hover:bg-pink-50',
       isComingSoon: false,
       isMailto: false,
     },
@@ -79,8 +77,7 @@ export default function MobileNav({
       name: 'WhatsApp',
       icon: MessageSquare,
       message: 'Official WhatsApp support is coming soon.',
-      color: 'text-[#15803D]',
-      bgHover: 'hover:bg-green-50',
+      color: 'text-emerald-700',
       isComingSoon: true,
       isMailto: false,
     },
@@ -95,26 +92,28 @@ export default function MobileNav({
             role="dialog"
             aria-modal="true"
             aria-label="Mobile Navigation"
-            initial={{ opacity: 0, y: -12 }}
+            initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-50 bg-bg/98 backdrop-blur-xl lg:hidden overflow-y-auto pt-6 pb-10"
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 bg-[#FFFFFF] lg:hidden overflow-y-auto pt-4 pb-8"
           >
-            <div className="flex flex-col px-6 space-y-1 max-w-md mx-auto">
-              <div className="flex items-center justify-between pb-4 mb-2 border-b border-border/60">
-                <span className="font-bold text-lg text-heading">Menu</span>
+            <div className="flex flex-col px-5 max-w-lg mx-auto">
+              <div className="flex items-center justify-between pb-4 mb-5 border-b border-slate-200/90">
+                <Link to="/" onClick={onClose} className="inline-flex items-center" aria-label="Floraxen Labs Home">
+                  <Logo className="w-8 h-8" />
+                </Link>
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label="Close navigation menu"
-                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full bg-surface border border-border text-heading"
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full bg-slate-100 text-heading hover:bg-slate-200 transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <nav aria-label="Mobile" className="flex flex-col space-y-1">
+              <nav aria-label="Mobile" className="grid grid-cols-2 gap-2.5 mb-6">
                 {mainLinks.map((item) => {
                   const isActive = location.pathname === item.href;
                   return (
@@ -124,10 +123,10 @@ export default function MobileNav({
                       onClick={onClose}
                       aria-current={isActive ? 'page' : undefined}
                       className={cn(
-                        'w-full py-3.5 px-5 rounded-2xl text-left font-semibold text-base transition-colors',
+                        'min-h-[46px] px-4 py-2.5 rounded-2xl flex items-center font-semibold text-sm transition-colors border',
                         isActive
-                          ? 'text-primary bg-primary/8'
-                          : 'text-heading hover:bg-surface-secondary'
+                          ? 'bg-[#0284C7] border-[#0284C7] text-white'
+                          : 'bg-white border-slate-200/90 text-heading hover:border-[#38BDF8]'
                       )}
                     >
                       {item.name}
@@ -136,26 +135,27 @@ export default function MobileNav({
                 })}
               </nav>
 
-              <div className="pt-6 pb-4 flex flex-col gap-3">
+              <div className="space-y-3 mb-7">
                 <Link
                   to="/book"
                   onClick={onClose}
-                  className="w-full text-center bg-primary hover:bg-primary-hover text-white px-6 py-4 rounded-2xl font-bold shadow-[0_4px_14px_0_rgba(59,91,255,0.35)] transition-all"
+                  className="w-full min-h-[48px] flex items-center justify-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading px-6 py-3.5 rounded-full font-extrabold text-sm shadow-sm transition-all"
                 >
-                  Book Free Consultation
+                  <span>Book Free Consultation</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
 
                 <Link
                   to="/audit"
                   onClick={onClose}
-                  className="w-full text-center bg-surface text-heading border border-border px-6 py-4 rounded-2xl font-bold hover:bg-surface-secondary transition-all shadow-sm"
+                  className="w-full min-h-[48px] flex items-center justify-center bg-[#E0F2FE] text-heading border border-sky-200 px-6 py-3.5 rounded-full font-bold text-sm hover:bg-[#BAE6FD] transition-all"
                 >
-                  Get Free AI Audit
+                  Request Free AI Audit
                 </Link>
               </div>
 
-              <div className="pt-6 border-t border-border/50">
-                <div className="flex items-center justify-center gap-4">
+              <div className="pt-5 border-t border-slate-200/90">
+                <div className="flex items-center justify-center gap-3.5">
                   {socials.map((social) => {
                     const Icon = social.icon;
                     if (social.isComingSoon) {
@@ -164,10 +164,7 @@ export default function MobileNav({
                           key={social.name}
                           type="button"
                           onClick={() => setModalContent(social.message || '')}
-                          className={cn(
-                            'w-12 h-12 rounded-full bg-surface border border-border flex items-center justify-center shadow-sm transition-all group',
-                            social.bgHover
-                          )}
+                          className="w-12 h-12 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center hover:bg-sky-50 transition-colors cursor-pointer"
                           aria-label={social.name}
                         >
                           <Icon className={cn('w-5 h-5', social.color)} />
@@ -179,10 +176,7 @@ export default function MobileNav({
                         key={social.name}
                         href={social.link}
                         {...(social.isMailto ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
-                        className={cn(
-                          'w-12 h-12 rounded-full bg-surface border border-border flex items-center justify-center shadow-sm transition-all group',
-                          social.bgHover
-                        )}
+                        className="w-12 h-12 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center hover:bg-sky-50 transition-colors"
                         aria-label={social.name}
                       >
                         <Icon className={cn('w-5 h-5', social.color)} />
@@ -203,33 +197,33 @@ export default function MobileNav({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-heading/40 backdrop-blur-sm"
+              className="absolute inset-0 bg-sky-950/40 backdrop-blur-sm"
               onClick={() => setModalContent(null)}
             />
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              initial={{ opacity: 0, scale: 0.95, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-surface rounded-[24px] p-8 max-w-sm w-full relative z-10 shadow-2xl border border-border"
+              exit={{ opacity: 0, scale: 0.95, y: 16 }}
+              className="bg-white rounded-3xl p-7 max-w-sm w-full relative z-10 shadow-xl border border-slate-200"
             >
               <button
                 type="button"
                 onClick={() => setModalContent(null)}
                 aria-label="Close modal"
-                className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full bg-surface-secondary text-heading hover:bg-gray-200 transition-colors"
+                className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full bg-slate-100 text-heading hover:bg-slate-200 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
-              <div className="w-12 h-12 rounded-full bg-blue-50 text-primary flex items-center justify-center mb-6">
+              <div className="w-12 h-12 rounded-2xl bg-sky-50 text-primary flex items-center justify-center mb-4">
                 <MessageSquare className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-heading mb-3">Coming Soon</h3>
-              <p className="text-body leading-relaxed">{modalContent}</p>
+              <h3 className="font-motor text-2xl font-bold text-heading mb-2">Coming Soon</h3>
+              <p className="text-body text-sm leading-relaxed">{modalContent}</p>
 
               <button
                 type="button"
                 onClick={() => setModalContent(null)}
-                className="mt-8 w-full py-4 bg-primary hover:bg-primary-hover text-white rounded-2xl font-semibold transition-all"
+                className="mt-6 w-full py-3 bg-primary hover:bg-primary-hover text-white rounded-full font-semibold text-sm transition-colors cursor-pointer"
               >
                 Got it
               </button>

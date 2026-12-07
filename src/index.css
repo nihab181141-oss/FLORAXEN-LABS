@@ -1,29 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  /* Primary — electric blue (from the Floraxen logo) */
-  --color-primary: #3B5BFF;
-  --color-primary-hover: #2A46E0;
-  /* Accent — cyan + signature violet, used for gradients/wave shapes */
-  --color-accent: #22D3EE;
-  --color-accent-aqua: #22D3EE;
-  --color-violet: #8B5CF6;
-  /* Warm pop color — amber/terracotta, the "energetic" detail accent */
-  --color-mint: #C2410C;
-  /* Light, warm base */
-  --color-bg: #FDF8F3;
+  /* Refined Studio Palette: Pure White · Ice Mist · Luminous Sky · Deep Ocean Cobalt · Acid Lime · Pure Black Ink */
+  --color-primary: #0284C7;
+  --color-primary-hover: #0369A1;
+  --color-accent: #38BDF8;
+  --color-accent-aqua: #0EA5E9;
+  --color-lime: #CEFB3D;
+  --color-mint: #059669;
+  --color-bg: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-surface-secondary: #F5EBE0;
-  --color-heading: #1E1B2E;
-  --color-body: #4B4743;
-  --color-border: rgba(59,91,255,0.14);
-  --color-border-hover: #3B5BFF;
+  --color-surface-secondary: #F4F9FD;
+  --color-heading: #000000;
+  --color-body: #1E293B;
+  --color-border: rgba(2, 132, 199, 0.12);
+  --color-border-hover: #0284C7;
   --color-success: #047857;
   --color-warning: #B45309;
   --color-danger: #DC2626;
 
-  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-heading: "Clash Display", ui-sans-serif, system-ui, sans-serif;
+  /* Expressive Tall Studio Typography */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: "Antonio", "Barlow Condensed", "New Motor", ui-sans-serif, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
@@ -34,98 +33,143 @@
   body {
     @apply bg-bg text-body font-sans antialiased;
     overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
   h1, h2, h3, h4, h5, h6, .font-heading {
     font-family: var(--font-heading);
+    letter-spacing: -0.015em;
   }
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #3B5BFF;
+    outline: 2px solid #0284C7;
     outline-offset: 2px;
   }
   ::selection {
-    background: rgba(59,91,255,0.18);
-    color: #1E1B2E;
+    background: #CEFB3D;
+    color: #000000;
   }
 }
 
 @layer utilities {
-  /* Crisp elevated card: lightweight on mobile GPU, subtle blur on larger screens */
+  /* Tall Architectural & Expressive Studio Display Font Stacks */
+  .font-bauhaus {
+    font-family: "Bauhaus Hv BT", "Bauhaus 93", "Righteous", ui-sans-serif, sans-serif;
+  }
+  .font-atomic {
+    font-family: "Syne", "Atomic Beers", ui-sans-serif, sans-serif;
+  }
+  .font-motor {
+    font-family: "Antonio", "Barlow Condensed", "New Motor", ui-sans-serif, sans-serif;
+    letter-spacing: -0.015em;
+  }
+  .font-ethno {
+    font-family: "Orbitron", "Syncopate", "Ethnocentric", ui-sans-serif, sans-serif;
+  }
+  .font-kage {
+    font-family: "Syne", "Kage", ui-sans-serif, sans-serif;
+  }
+  .font-krisha {
+    font-family: "Bebas Neue", "Oswald", "Krisha", ui-sans-serif, sans-serif;
+    letter-spacing: 0.015em;
+  }
+  .font-sugo {
+    font-family: "Big Shoulders Display", "Anton", "Sugo Display", ui-sans-serif, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  /* Studio Rounded Bento Surface (crisp hairline boundary & luminous shadow) */
   .glass {
-    @apply bg-white/95 md:backdrop-blur-md border border-[rgba(59,91,255,0.12)] shadow-[0_4px_24px_rgba(30,27,46,0.06)] transition-all duration-300 hover:border-[#3B5BFF] hover:shadow-[0_12px_36px_rgba(59,91,255,0.14)] hover:-translate-y-1;
-  }
-  .glass-dark {
-    @apply bg-[#F5EBE0]/95 md:backdrop-blur-md border border-[rgba(59,91,255,0.12)] shadow-[0_4px_24px_rgba(30,27,46,0.06)] transition-all duration-300 hover:border-[#3B5BFF] hover:shadow-[0_12px_36px_rgba(59,91,255,0.14)] hover:-translate-y-1;
+    @apply bg-white/95 md:backdrop-blur-md border border-slate-200/85 rounded-3xl transition-all duration-200 hover:border-sky-400/70;
   }
 
-  /* Ambient wavy gradient mesh — the site's signature background treatment */
-  .wave-mesh {
+  .bento-tile {
+    @apply rounded-3xl border border-slate-200/85 transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-400/70 hover:shadow-[0_14px_34px_rgba(2,132,199,0.1)];
+  }
+
+  /* Hide scrollbars cleanly */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Sky-Blue Horizon Atmosphere (Luminous CSS Clouds — Zero Images) */
+  .sky-hero {
     background:
-      radial-gradient(ellipse 80% 50% at 15% 0%, rgba(59,91,255,0.14), transparent 60%),
-      radial-gradient(ellipse 70% 50% at 100% 20%, rgba(139,92,246,0.12), transparent 60%),
-      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(34,211,238,0.10), transparent 60%);
+      radial-gradient(ellipse 75% 42% at 18% 92%, rgba(255, 255, 255, 0.88), transparent 65%),
+      radial-gradient(ellipse 80% 44% at 84% 90%, rgba(255, 255, 255, 0.9), transparent 66%),
+      radial-gradient(ellipse 65% 38% at 50% 96%, rgba(255, 255, 255, 0.98), transparent 72%),
+      radial-gradient(ellipse 55% 40% at 50% 24%, rgba(56, 189, 248, 0.45), transparent 70%),
+      linear-gradient(180deg, #0369A1 0%, #0284C7 34%, #0EA5E9 64%, #7DD3FC 86%, #FFFFFF 100%);
   }
 
-  /* Reusable wave divider mask so any section can end on a curve */
-  .wave-bottom {
-    clip-path: path('M0,60 C240,120 480,0 720,40 C960,80 1200,10 1440,50 L1440,120 L0,120 Z');
+  .sky-hero-compact {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 100%, rgba(255, 255, 255, 0.72), transparent 68%),
+      radial-gradient(ellipse 55% 45% at 50% 25%, rgba(56, 189, 248, 0.42), transparent 70%),
+      linear-gradient(180deg, #0369A1 0%, #0284C7 52%, #0EA5E9 85%, #E0F2FE 100%);
   }
 
   .cv-auto {
     content-visibility: auto;
-    contain-intrinsic-size: 1px 640px;
+    contain-intrinsic-size: 1px 520px;
   }
 
   .animate-float {
-    animation: float 7s ease-in-out infinite;
+    animation: float 5s ease-in-out infinite;
   }
   .animate-float-slow {
-    animation: float 11s ease-in-out infinite;
+    animation: float 8s ease-in-out infinite;
   }
   .animate-gradient-x {
     background-size: 200% 200%;
-    animation: gradient-x 8s ease infinite;
+    animation: gradient-x 6s ease infinite;
   }
   .animate-marquee {
-    animation: marquee 32s linear infinite;
+    animation: marquee 18s linear infinite;
+  }
+  .animate-marquee-fast {
+    animation: marquee 10.5s linear infinite;
   }
 }
 
-/* Editorial prose styles for legal pages and articles (no external typography plugin needed) */
+/* Editorial prose styles for legal pages and articles */
 .prose {
   color: var(--color-body);
   font-size: 1.0625rem;
-  line-height: 1.75;
+  line-height: 1.72;
 }
 .prose h2 {
   color: var(--color-heading);
-  font-family: var(--font-heading);
-  font-size: 1.625rem;
+  font-family: "New Motor", "Antonio", sans-serif;
+  font-size: 1.75rem;
   font-weight: 700;
-  line-height: 1.25;
-  margin-top: 2.5rem;
-  margin-bottom: 1rem;
-}
-.prose h3 {
-  color: var(--color-heading);
-  font-family: var(--font-heading);
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.2;
   margin-top: 1.75rem;
   margin-bottom: 0.75rem;
 }
+.prose h3 {
+  color: var(--color-heading);
+  font-family: "Kage", "Syne", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.3;
+  margin-top: 1.4rem;
+  margin-bottom: 0.6rem;
+}
 .prose p {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.1rem;
 }
 .prose ul,
 .prose ol {
-  margin-top: 1rem;
-  margin-bottom: 1.5rem;
-  padding-left: 1.5rem;
+  margin-top: 0.8rem;
+  margin-bottom: 1.2rem;
+  padding-left: 1.4rem;
 }
 .prose ul {
   list-style-type: disc;
@@ -134,11 +178,11 @@
   list-style-type: decimal;
 }
 .prose li {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
 }
 .prose strong {
   color: var(--color-heading);
-  font-weight: 600;
+  font-weight: 700;
 }
 .prose a {
   color: var(--color-primary);
@@ -150,13 +194,13 @@
   color: var(--color-primary-hover);
 }
 .prose blockquote {
-  margin: 2rem 0;
+  margin: 1.5rem 0;
   padding: 1.25rem 1.5rem;
-  background-color: rgba(59, 91, 255, 0.05);
-  border: 1px solid rgba(59, 91, 255, 0.14);
-  border-radius: 1rem;
+  background-color: #F0F9FF;
+  border: 1px solid rgba(2, 132, 199, 0.2);
+  border-radius: 1.5rem;
   color: var(--color-heading);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 @keyframes marquee {
@@ -166,7 +210,7 @@
 
 @keyframes float {
   0%, 100% { transform: translateY(0) translateX(0); }
-  50% { transform: translateY(-18px) translateX(8px); }
+  50% { transform: translateY(-14px) translateX(6px); }
 }
 
 @keyframes gradient-x {
@@ -178,7 +222,7 @@
   html {
     scroll-behavior: auto;
   }
-  .animate-float, .animate-float-slow, .animate-gradient-x, .animate-marquee {
+  .animate-float, .animate-float-slow, .animate-gradient-x, .animate-marquee, .animate-marquee-fast {
     animation: none !important;
   }
 }

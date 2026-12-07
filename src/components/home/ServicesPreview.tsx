@@ -1,68 +1,154 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowRight, Bot, MessageCircle, Share2, Mail, Calendar, Workflow, Users, Target } from 'lucide-react';
+import { ArrowRight, Bot, Calendar, Mail, MessageCircle, ShieldCheck, Users, Workflow, Zap } from 'lucide-react';
 
 const services = [
-  { icon: Bot, title: 'AI Chatbots', desc: 'Custom conversational agents for your website.' },
-  { icon: Target, title: 'AI Agents', desc: 'Autonomous AI that performs complex business tasks.' },
-  { icon: MessageCircle, title: 'WhatsApp Automation', desc: 'Automate sales & support on the most popular platform.' },
-  { icon: Users, title: 'CRM Automation', desc: 'Sync data instantly across all your platforms.' },
-  { icon: Workflow, title: 'Workflow Automation', desc: 'Connect apps to eliminate manual copy-pasting.' },
-  { icon: Mail, title: 'Email Automation', desc: 'Smart follow-ups and personalized outbound campaigns.' },
-  { icon: Share2, title: 'Lead Generation', desc: 'AI-driven systems to capture and qualify prospects.' },
-  { icon: Calendar, title: 'Appointment Booking', desc: 'Automated scheduling integrated with your calendar.' },
+  {
+    num: '01',
+    icon: Bot,
+    title: 'AI Chatbots & Concierges',
+    desc: 'Custom conversational assistants trained on your offers, bookings, and FAQs across web and social channels.',
+    span: 'lg:col-span-6',
+    tileCls: 'bg-gradient-to-br from-[#0284C7] to-[#0EA5E9] border-[#0284C7]/30 text-white',
+    iconCls: 'bg-[#CEFB3D] text-heading',
+    light: true,
+  },
+  {
+    num: '02',
+    icon: MessageCircle,
+    title: 'WhatsApp & Social DMs',
+    desc: 'Instant auto-replies, lead qualification, and appointment booking inside the channels customers already use.',
+    span: 'lg:col-span-3',
+    tileCls: 'bg-[#CEFB3D] border-lime-400 text-heading',
+    iconCls: 'bg-[#075985] text-[#CEFB3D]',
+    light: false,
+  },
+  {
+    num: '03',
+    icon: Users,
+    title: 'CRM & Pipeline Sync',
+    desc: 'Zero lost leads. Contacts, deal stages, and follow-up reminders stay cleanly organized automatically.',
+    span: 'lg:col-span-3',
+    tileCls: 'bg-white border-slate-200/90 text-heading',
+    iconCls: 'bg-[#E0F2FE] text-[#0284C7]',
+    light: false,
+  },
+  {
+    num: '04',
+    icon: Workflow,
+    title: 'Workflow Automation',
+    desc: 'Connect existing tools and forms so internal approvals and updates happen without copy-pasting.',
+    span: 'lg:col-span-4',
+    tileCls: 'bg-white border-slate-200/90 text-heading',
+    iconCls: 'bg-[#E0F2FE] text-[#0284C7]',
+    light: false,
+  },
+  {
+    num: '05',
+    icon: Mail,
+    title: 'Email & Lead Nurturing',
+    desc: 'Timely behavior-triggered follow-ups that keep every warm prospect moving toward a booked call.',
+    span: 'lg:col-span-4',
+    tileCls: 'bg-[#E0F2FE] border-sky-200 text-heading',
+    iconCls: 'bg-[#0284C7] text-white',
+    light: false,
+  },
+  {
+    num: '06',
+    icon: Calendar,
+    title: 'Custom Web & Booking',
+    desc: 'Modern, fast conversion websites integrated directly with calendar scheduling and CRM routing.',
+    span: 'lg:col-span-4',
+    tileCls: 'bg-[#075985] border-[#075985] text-white',
+    iconCls: 'bg-[#CEFB3D] text-heading',
+    light: true,
+  },
+];
+
+const foundationNotes = [
+  { icon: Zap, label: '7–14 day live deployment' },
+  { icon: ShieldCheck, label: 'Role-scoped API security' },
+  { icon: Workflow, label: 'Works with your existing stack' },
 ];
 
 export default function ServicesPreview() {
   return (
-    <section id="services" className="py-24">
+    <section id="services" className="py-12 sm:py-16 bg-[#F4F9FD] border-b border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-          <div className="max-w-2xl">
-            <h2 className="text-3xl md:text-4xl font-bold text-heading mb-4">
-              Our AI Automation Services
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+          <div className="max-w-2xl text-center md:text-left mx-auto md:mx-0">
+            <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-2 leading-[0.9] [text-wrap:balance]">
+              Core AI &amp; Web{' '}
+              <span className="font-kage lowercase italic text-[#0284C7]">capabilities</span>
             </h2>
-            <p className="text-lg text-body">
-              Enterprise-grade solutions tailored to solve your specific operational bottlenecks.
+            <p className="text-sm sm:text-base text-body font-medium">
+              Focused automation systems designed around your actual customer journey.
             </p>
           </div>
-          <Link to="/services" className="inline-flex items-center gap-2 text-primary font-semibold hover:text-primary-hover transition-colors group">
-            View All Services
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+          <Link
+            to="/services"
+            className="mx-auto md:mx-0 inline-flex items-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap shrink-0 min-h-[44px]"
+          >
+            <span>Explore All 25+ Services</span>
+            <span className="w-7 h-7 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </span>
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
           {services.map((service, idx) => {
             const Icon = service.icon;
             return (
               <motion.div
-                key={idx}
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
+                key={service.title}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: idx * 0.05 }}
-                className="group relative p-8 rounded-2xl border border-border glass hover:border-primary/30 transition-all duration-300"
+                transition={{ duration: 0.25, delay: idx * 0.025 }}
+                className={`${service.span} bento-tile group p-5 sm:p-6 flex flex-col justify-between ${service.tileCls}`}
               >
-                {/* Glow effect */}
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl" />
-                
-                <div className="relative z-10">
-                  <div className="w-12 h-12 rounded-xl bg-surface-secondary flex items-center justify-center text-heading mb-6 group-hover:text-mint group-hover:bg-primary/10 transition-colors">
-                    <Icon className="w-6 h-6" />
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${service.iconCls}`}>
+                      <Icon className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <span className={`font-sugo tabular-nums text-3xl font-black leading-none ${service.light ? 'text-white/40' : 'text-heading/20'}`}>
+                      {service.num}
+                    </span>
                   </div>
-                  <h3 className="text-lg font-semibold text-heading mb-2">{service.title}</h3>
-                  <p className="text-sm text-body mb-6 leading-relaxed">
+                  <h3 className={`font-krisha text-2xl sm:text-[1.65rem] tracking-wide leading-tight mb-1.5 ${service.light ? 'text-white' : 'text-heading'}`}>
+                    {service.title}
+                  </h3>
+                  <p className={`text-sm leading-relaxed ${service.light ? 'text-sky-50/90' : 'text-body font-medium'}`}>
                     {service.desc}
                   </p>
-                  
-                  <Link to="/services" className="inline-flex items-center gap-1 text-sm font-semibold text-heading group-hover:text-mint transition-colors">
-                    Learn More
-                    <ArrowRight className="w-4 h-4 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-                  </Link>
                 </div>
+
+                <Link
+                  to="/services"
+                  className={`mt-5 inline-flex items-center gap-1.5 text-sm font-bold ${
+                    service.light ? 'text-[#CEFB3D] hover:text-white' : 'text-heading hover:text-[#0284C7]'
+                  } transition-colors min-h-[40px]`}
+                >
+                  <span>Learn more</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+                </Link>
               </motion.div>
-            )
+            );
+          })}
+        </div>
+
+        {/* Clean Single-Row Foundation Guarantees */}
+        <div className="mt-6 flex flex-wrap items-center justify-center md:justify-between gap-4 pt-5 border-t border-slate-200/70 text-xs sm:text-sm font-bold text-heading">
+          {foundationNotes.map((note) => {
+            const Icon = note.icon;
+            return (
+              <div key={note.label} className="inline-flex items-center gap-2">
+                <Icon className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
+                <span>{note.label}</span>
+              </div>
+            );
           })}
         </div>
       </div>

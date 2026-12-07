@@ -2,31 +2,30 @@ import { motion } from 'motion/react';
 import Counter from '../ui/Counter';
 
 const stats = [
-  { value: 50, suffix: '+', label: 'Projects Delivered' },
-  { value: 150, suffix: '+', label: 'AI Automations Built' },
-  { value: 10, suffix: 'k+', label: 'Hours Saved Monthly' },
-  { value: 99, suffix: '%', label: 'Customer Satisfaction' },
+  { value: 50, suffix: '+', label: 'Projects Delivered', cls: 'bg-sky-50 border-sky-200/70 text-[#000000]', valCls: 'text-primary' },
+  { value: 150, suffix: '+', label: 'AI Automations Built', cls: 'bg-[#EBF0DB] border-lime-300/80 text-[#000000]', valCls: 'text-[#000000]' },
+  { value: 10, suffix: 'k+', label: 'Hours Saved Monthly', cls: 'bg-[#075985] border-sky-900 text-white', valCls: 'text-[#CEFB3D]' },
+  { value: 99, suffix: '%', label: 'Customer Satisfaction', cls: 'bg-white border-slate-200/80 text-[#000000]', valCls: 'text-primary' },
 ];
 
 export default function CompanyStats() {
   return (
-    <section className="py-24 bg-surface text-heading relative overflow-hidden border-y border-border">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-full bg-primary/5 blur-[100px] -z-10" />
-      
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 text-center">
+    <section className="py-12 sm:py-14 bg-white border-y border-slate-200/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 text-center">
           {stats.map((stat, idx) => (
             <motion.div
-              key={idx}
-              initial={{ opacity: 0, y: 20 }}
+              key={stat.label}
+              initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: idx * 0.1 }}
+              transition={{ duration: 0.35, delay: idx * 0.05 }}
+              className={`rounded-3xl border p-5 sm:p-6 ${stat.cls}`}
             >
-              <div className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary mb-2">
+              <div className={`font-sugo tabular-nums text-4xl sm:text-5xl font-black leading-none mb-1.5 ${stat.valCls}`}>
                 <Counter end={stat.value} suffix={stat.suffix} />
               </div>
-              <div className="text-sm md:text-base font-semibold text-body uppercase tracking-wider">
+              <div className="text-xs sm:text-sm font-semibold opacity-85">
                 {stat.label}
               </div>
             </motion.div>

@@ -4,27 +4,33 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, Calendar } from 'lucide-react';
 import { categories, posts } from '@/data/blogPosts';
 
+const topBands = [
+  'bg-gradient-to-br from-[#0284C7] to-[#0EA5E9] text-white',
+  'bg-[#CEFB3D] text-[#000000]',
+  'bg-[#075985] text-white',
+  'bg-sky-100 text-[#000000]',
+];
+
 export default function BlogGrid() {
   const [activeCategory, setActiveCategory] = useState('All');
 
-  const filteredPosts = activeCategory === 'All' 
-    ? posts 
-    : posts.filter(p => p.category === activeCategory);
+  const filteredPosts =
+    activeCategory === 'All' ? posts : posts.filter((p) => p.category === activeCategory);
 
   return (
-    <section className="py-24 bg-surface">
+    <section className="py-12 sm:py-16 bg-surface">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* Categories */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-12">
+        <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
           {categories.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setActiveCategory(cat)}
-              className={`px-6 py-2 rounded-full text-sm font-semibold transition-all ${
-                activeCategory === cat 
-                  ? 'bg-primary text-white shadow-md' 
-                  : 'bg-surface text-heading border border-border hover:border-primary/50 hover:text-primary'
+              className={`px-5 py-2 rounded-full font-motor text-xs tracking-wide transition-all cursor-pointer whitespace-nowrap ${
+                activeCategory === cat
+                  ? 'bg-[#0284C7] text-white shadow-sm'
+                  : 'bg-sky-50 text-heading border border-sky-200/80 hover:border-sky-400'
               }`}
             >
               {cat}
@@ -34,67 +40,55 @@ export default function BlogGrid() {
 
         <h2 className="sr-only">Latest Articles</h2>
 
-        {/* Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredPosts.map((post, idx) => (
-            <motion.article
-              key={post.slug}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: idx * 0.1 }}
-              className="bg-surface border border-border rounded-3xl overflow-hidden shadow-sm hover:shadow-lg hover:border-primary/20 transition-all duration-300 group flex flex-col"
-            >
-              <Link to={`/blog/${post.slug}`} className="block relative aspect-[4/3] overflow-hidden bg-surface-secondary">
-                <img 
-                  src={post.image} 
-                  alt={post.title} 
-                  width={800}
-                  height={600}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute top-4 left-4 bg-surface/95 px-3 py-1 rounded-full text-xs font-bold text-heading">
-                  {post.category}
-                </div>
-              </Link>
-              
-              <div className="p-6 flex flex-col flex-1">
-                <div className="flex items-center gap-4 text-xs font-medium text-body mb-4">
-                  <div className="flex items-center gap-1">
-                    <Calendar className="w-4 h-4" aria-hidden="true" />
-                    {post.date}
+        {/* Typographic Bento Grid (Zero Images) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          {filteredPosts.map((post, idx) => {
+            const band = topBands[idx % topBands.length];
+            return (
+              <motion.article
+                key={post.slug}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.35, delay: idx * 0.05 }}
+                className="bg-white border border-sky-100 rounded-3xl overflow-hidden shadow-sm bento-tile group flex flex-col"
+              >
+                <Link to={`/blog/${post.slug}`} className={`block p-6 ${band}`}>
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold opacity-90 mb-3">
+                    <span className="font-ethno uppercase tracking-wider">{post.category}</span>
+                    <span className="inline-flex items-center gap-1 tabular-nums">
+                      <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                      {post.readTime}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <Clock className="w-4 h-4" aria-hidden="true" />
-                    {post.readTime}
-                  </div>
-                </div>
-                
-                <Link to={`/blog/${post.slug}`}>
-                  <h3 className="text-xl font-bold text-heading mb-3 group-hover:text-primary transition-colors line-clamp-2">
-                    {post.title}
-                  </h3>
+                  <h3 className="font-motor text-xl font-bold leading-snug line-clamp-2">{post.title}</h3>
                 </Link>
-                
-                <p className="text-body text-sm leading-relaxed mb-6 line-clamp-3 flex-1">
-                  {post.excerpt}
-                </p>
-                
-                <div className="mt-auto flex items-center justify-between">
-                  <span className="text-sm font-medium text-heading">By {post.author}</span>
-                  <Link
-                    to={`/blog/${post.slug}`}
-                    aria-label={`Read article: ${post.title}`}
-                    className="w-11 h-11 rounded-full bg-surface-secondary flex items-center justify-center text-heading group-hover:bg-primary group-hover:text-white transition-colors"
-                  >
-                    <ArrowRight className="w-5 h-5" aria-hidden="true" />
-                  </Link>
+
+                <div className="p-6 flex flex-col flex-1">
+                  <div className="flex items-center gap-2 text-xs font-medium text-muted mb-3">
+                    <Calendar className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+                    <span>{post.date}</span>
+                  </div>
+
+                  <p className="text-body text-sm leading-relaxed mb-5 line-clamp-3 flex-1">
+                    {post.excerpt}
+                  </p>
+
+                  <div className="mt-auto flex items-center justify-between pt-3 border-t border-sky-100">
+                    <span className="text-xs font-semibold text-heading">By {post.author}</span>
+                    <Link
+                      to={`/blog/${post.slug}`}
+                      aria-label={`Read article: ${post.title}`}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sky-50 group-hover:bg-[#0284C7] text-heading group-hover:text-white font-motor text-xs transition-colors whitespace-nowrap"
+                    >
+                      Read
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            </motion.article>
-          ))}
+              </motion.article>
+            );
+          })}
         </div>
       </div>
     </section>

@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Menu, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import MobileNav from './MobileNav';
@@ -11,47 +11,34 @@ const navLinks = [
   { name: 'Portfolio', href: '/portfolio' },
   { name: 'Pricing', href: '/pricing' },
   { name: 'About', href: '/about' },
-  { name: 'Contact', href: '/contact' },
 ];
 
+const lightPagePrefixes = ['/privacy-policy', '/terms', '/cookie-policy', '/careers', '/sitemap', '/admin'];
+
 export default function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const isLightStart = lightPagePrefixes.some((prefix) => location.pathname.startsWith(prefix));
+  const useLightText = !isLightStart;
 
   return (
     <>
       <header
         className={cn(
-          'fixed top-0 left-0 right-0 z-40 transition-all duration-300',
-          isScrolled ? 'py-3' : 'py-5'
+          'absolute top-0 left-0 right-0 z-40 py-2.5 sm:py-3.5',
+          isLightStart && 'bg-white border-b border-slate-200/80'
         )}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div
-            className={cn(
-              'flex items-center justify-between gap-6 lg:gap-8 rounded-full px-4 sm:px-6 transition-all duration-300',
-              isScrolled ? 'glass py-2.5' : 'py-2'
-            )}
-          >
-            {/* Zone 1: Brand wordmark */}
-            <Link to="/" className="flex items-center gap-2 shrink-0 whitespace-nowrap">
-              <Logo className="w-8 h-8" hideText />
-              <span className="font-bold text-lg sm:text-xl text-heading tracking-tight whitespace-nowrap">
-                Floraxen Labs
-              </span>
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-4 lg:gap-8 px-2 sm:px-3 py-1.5 sm:py-2">
+            {/* Zone 1: Official Floraxen Labs Lockup */}
+            <Link to="/" className="justify-self-start flex items-center shrink-0 whitespace-nowrap" aria-label="Floraxen Labs Home">
+              <Logo className="w-8 h-8 sm:w-9 sm:h-9" light={useLightText} />
             </Link>
 
-            {/* Zone 2: Concise single-line Desktop Nav */}
-            <nav aria-label="Primary" className="hidden lg:flex items-center gap-6 xl:gap-8">
+            {/* Zone 2: Centered Readable Single-Line Desktop Links */}
+            <nav aria-label="Primary" className="hidden lg:flex justify-self-center items-center gap-7">
               {navLinks.map((link) => {
                 const active = location.pathname === link.href;
                 return (
@@ -60,10 +47,14 @@ export default function Navbar() {
                     to={link.href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'text-sm font-medium transition-colors whitespace-nowrap shrink-0 py-1',
-                      active
-                        ? 'text-primary font-semibold'
-                        : 'text-body hover:text-heading'
+                      'relative text-sm font-bold transition-colors whitespace-nowrap shrink-0 py-1.5',
+                      useLightText
+                        ? active
+                          ? 'text-[#CEFB3D]'
+                          : 'text-white/95 hover:text-white'
+                        : active
+                          ? 'text-primary'
+                          : 'text-black/80 hover:text-black'
                     )}
                   >
                     {link.name}
@@ -72,32 +63,47 @@ export default function Navbar() {
               })}
             </nav>
 
-            {/* Zone 3: Single Primary Action */}
-            <div className="hidden lg:flex items-center shrink-0">
+            {/* Zone 3: Single Acid-Lime Pill CTA */}
+            <div className="hidden lg:flex justify-self-end items-center shrink-0">
               <Link
                 to="/book"
-                className="bg-primary hover:bg-primary-hover text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all shadow-[0_4px_14px_0_rgba(59,91,255,0.35)] hover:shadow-[0_6px_20px_rgba(59,91,255,0.28)] hover:-translate-y-0.5 active:translate-y-0 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-black pl-4 pr-1.5 py-1.5 rounded-full text-sm font-extrabold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap shrink-0"
               >
-                Book Consultation
+                <span>Get Started</span>
+                <span className="w-7 h-7 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
               </Link>
             </div>
 
-            {/* Mobile Menu Toggle */}
-            <button
-              type="button"
-              aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={isMobileMenuOpen}
-              aria-controls="mobile-navigation"
-              className="lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-heading hover:bg-surface-secondary transition-colors"
-              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-            >
-              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
+            {/* Mobile Controls: Compact Quick CTA + Accessible Menu Button */}
+            <div className="lg:hidden justify-self-end flex items-center gap-2 shrink-0">
+              <Link
+                to="/book"
+                className="inline-flex items-center justify-center bg-[#CEFB3D] text-black px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap min-h-[40px]"
+              >
+                Get Started
+              </Link>
+              <button
+                type="button"
+                aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={isMobileMenuOpen}
+                aria-controls="mobile-navigation"
+                className={cn(
+                  'min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full transition-colors cursor-pointer',
+                  useLightText
+                    ? 'text-white hover:bg-white/15'
+                    : 'text-heading hover:bg-slate-100'
+                )}
+                onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              >
+                {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
-      {/* Mobile Nav */}
       <MobileNav isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
     </>
   );

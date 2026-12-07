@@ -3,23 +3,24 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 
 export default function BlogHero() {
   return (
-    <section className="relative pt-28 pb-16 lg:pt-40 lg:pb-24 overflow-hidden bg-surface-secondary text-heading border-b border-border">
-      <div aria-hidden="true" className="hidden md:block absolute top-0 right-1/4 w-[400px] h-[400px] bg-primary/20 rounded-full blur-[120px] -z-10" />
-
+    <section className="relative pt-28 pb-12 sm:pt-32 sm:pb-14 overflow-hidden sky-hero-compact text-white">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-        <div className="flex justify-center mb-8">
-          <Breadcrumbs items={[{ label: 'Blog' }]} />
-        </div>
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
+        <Breadcrumbs items={[{ label: 'Blog' }]} light className="mb-5" />
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.5 }}
         >
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight mb-6">
-            Insights, Guides &amp; AI Trends
+          <p className="font-ethno text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-[#CEFB3D] mb-3">
+            Journal &amp; Guides
+          </p>
+          <h1 className="font-sugo text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.02] tracking-tight mb-4 [text-wrap:balance] text-white">
+            Insights, Guides &amp;{' '}
+            <span className="font-kage text-[#CEFB3D]">AI Trends</span>
           </h1>
-          <p className="text-lg md:text-xl text-body leading-relaxed max-w-2xl mx-auto">
-            Stay ahead of the curve with our latest articles on AI automation, business growth, and productivity.
+          <p className="text-base sm:text-lg text-sky-50/90 leading-relaxed max-w-2xl mx-auto">
+            Practical playbooks on AI automation, customer operations, web systems, and measurable business growth.
           </p>
         </motion.div>
       </div>

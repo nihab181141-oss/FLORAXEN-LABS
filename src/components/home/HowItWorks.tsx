@@ -1,57 +1,73 @@
 import { motion } from 'motion/react';
 
-const steps = [
-  { id: 1, title: 'Free Consultation', desc: 'We discuss your bottlenecks and goals.' },
-  { id: 2, title: 'Business Analysis', desc: 'We map out your current workflows.' },
-  { id: 3, title: 'Automation Planning', desc: 'Design the ideal AI architecture.' },
-  { id: 4, title: 'Development', desc: 'We build your custom AI agents.' },
-  { id: 5, title: 'Testing', desc: 'Rigorous QA to ensure flawless execution.' },
-  { id: 6, title: 'Deployment', desc: 'Go live and watch the magic happen.' },
-  { id: 7, title: 'Optimization', desc: 'Monthly tweaks to maximize ROI.' },
+const phases = [
+  {
+    num: '01',
+    title: 'Discovery & Audit',
+    desc: 'We review your current inquiries, manual bottlenecks, and CRM stack in one focused call.',
+    items: ['Free Consultation', 'Channel & Stack Audit'],
+    cls: 'bg-white border-slate-200/90 text-heading',
+    numCls: 'text-[#0284C7]',
+  },
+  {
+    num: '02',
+    title: 'Design & Build',
+    desc: 'We architect your AI agents, booking flows, and custom site — tested edge-to-edge.',
+    items: ['Workflow Architecture', 'Custom Engineering & QA'],
+    cls: 'bg-[#CEFB3D] border-lime-400 text-heading',
+    numCls: 'text-heading',
+  },
+  {
+    num: '03',
+    title: 'Launch & Care',
+    desc: 'Your system goes live in 7–14 days with ongoing monitoring and monthly prompt tuning.',
+    items: ['Seamless Deployment', 'Ongoing Optimization'],
+    cls: 'bg-[#075985] border-[#075985] text-white',
+    numCls: 'text-[#CEFB3D]',
+    dark: true,
+  },
 ];
 
 export default function HowItWorks() {
   return (
-    <section className="py-24">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-20">
-          <h2 className="text-3xl md:text-4xl font-bold text-heading mb-4">
-            How It Works
+    <section className="py-12 sm:py-16 bg-[#F4F9FD] border-y border-slate-200/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-8">
+          <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-2 leading-[0.9] [text-wrap:balance]">
+            From Discovery to{' '}
+            <span className="font-kage lowercase italic text-[#0284C7]">live system</span>
           </h2>
-          <p className="text-lg text-body">
-            A seamless, done-for-you process from concept to deployment.
+          <p className="text-sm sm:text-base text-body font-medium">
+            A clear, done-for-you three-stage rollout without operational disruption.
           </p>
         </div>
 
-        <div className="relative">
-          {/* Vertical Line */}
-          <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-0.5 bg-border -translate-x-1/2" />
-          
-          <div className="space-y-12">
-            {steps.map((step, idx) => (
-              <motion.div
-                key={step.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: idx * 0.1 }}
-                className={`relative flex items-center ${idx % 2 === 0 ? 'md:flex-row-reverse' : ''}`}
-              >
-                {/* Number Circle */}
-                <div className="absolute left-4 md:left-1/2 w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center font-bold text-lg border-4 border-bg shadow-sm -translate-x-1/2 z-10">
-                  {step.id}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          {phases.map((phase, idx) => (
+            <motion.div
+              key={phase.num}
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.22, delay: idx * 0.03 }}
+              className={`bento-tile p-6 sm:p-7 flex flex-col justify-between ${phase.cls}`}
+            >
+              <div>
+                <div className={`font-sugo tabular-nums text-5xl sm:text-6xl font-black leading-[0.86] mb-4 ${phase.numCls}`}>
+                  {phase.num}
                 </div>
-                
-                {/* Content */}
-                <div className={`ml-12 md:ml-0 md:w-1/2 ${idx % 2 === 0 ? 'md:pl-12' : 'md:pr-12 md:text-right'}`}>
-                  <div className="glass p-6 rounded-2xl border border-border shadow-sm hover:shadow-md transition-shadow">
-                    <h3 className="text-xl font-bold text-heading mb-2">{step.title}</h3>
-                    <p className="text-body">{step.desc}</p>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+                <h3 className={`font-krisha text-3xl tracking-wide mb-2 ${phase.dark ? 'text-white' : 'text-heading'}`}>
+                  {phase.title}
+                </h3>
+                <p className={`text-sm leading-relaxed mb-5 ${phase.dark ? 'text-sky-100/90' : 'text-body font-medium'}`}>
+                  {phase.desc}
+                </p>
+              </div>
+              <div className={`pt-4 border-t text-xs font-bold ${phase.dark ? 'border-white/15 text-[#CEFB3D]' : 'border-heading/10 text-heading'}`}>
+                {phase.items.join(' · ')}
+              </div>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>

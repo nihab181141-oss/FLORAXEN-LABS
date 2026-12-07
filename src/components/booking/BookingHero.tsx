@@ -3,24 +3,24 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 
 export default function BookingHero() {
   return (
-    <section className="relative pt-28 pb-20 lg:pt-40 lg:pb-28 overflow-hidden bg-surface-secondary text-heading border-b border-border">
-      <div aria-hidden="true" className="hidden md:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/20 rounded-full blur-[140px] -z-10" />
-
+    <section className="relative pt-28 pb-12 sm:pt-32 sm:pb-14 overflow-hidden sky-hero-compact text-white">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-        <div className="flex justify-center mb-8">
-          <Breadcrumbs items={[{ label: 'Book Consultation' }]} />
-        </div>
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
+        <Breadcrumbs items={[{ label: 'Book Consultation' }]} light className="mb-5" />
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.5 }}
         >
-          <p className="text-primary font-semibold tracking-wider uppercase mb-4">Let's Talk Strategy</p>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight mb-6">
-            Book Your Free Consultation
+          <p className="font-ethno text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-[#CEFB3D] mb-3">
+            Let&apos;s Talk Strategy
+          </p>
+          <h1 className="font-sugo text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.02] tracking-tight mb-4 [text-wrap:balance] text-white">
+            Book Your Free{' '}
+            <span className="font-kage text-[#CEFB3D]">Consultation</span>
           </h1>
-          <p className="text-lg md:text-xl text-body leading-relaxed max-w-2xl mx-auto">
-            Ready to scale your operations with AI? Schedule a discovery call with our experts to map out your automation strategy.
+          <p className="text-base sm:text-lg text-sky-50/90 leading-relaxed max-w-2xl mx-auto">
+            Ready to scale your operations with AI? Pick a time with our team to map out your automation roadmap.
           </p>
         </motion.div>
       </div>

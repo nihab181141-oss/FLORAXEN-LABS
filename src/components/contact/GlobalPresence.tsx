@@ -1,45 +1,54 @@
 import { motion } from 'motion/react';
+import { Globe2, Clock, Sparkles } from 'lucide-react';
+
+const regions = [
+  { icon: Globe2, title: 'Global Remote-First', detail: 'Collaborating seamlessly across North America, Europe, Middle East & Asia-Pacific.', style: 'bg-white border-sky-100 text-[#000000]' },
+  { icon: Clock, title: 'Async + Live Sync', detail: 'Structured Loom walkthroughs, shared tracking, and scheduled check-ins.', style: 'bg-[#CEFB3D] border-lime-300 text-[#000000]' },
+  { icon: Sparkles, title: 'Multi-Currency Billing', detail: 'Transparent scopes billed clearly in USD, EUR, or BDT.', style: 'bg-[#075985] border-sky-800/40 text-white' },
+];
 
 export default function GlobalPresence() {
   return (
-    <section className="py-20 w-full bg-surface-secondary border-y border-border relative overflow-hidden">
+    <section className="py-12 sm:py-16 w-full bg-surface-secondary border-y border-border">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="md:col-span-6 text-center md:text-left space-y-4"
-          >
-            <p className="text-sm font-semibold tracking-widest text-primary uppercase">
-              Worldwide Delivery
-            </p>
-            <h2 className="text-3xl font-bold text-heading [text-wrap:balance]">
-              Global Remote-First Studio
-            </h2>
-            <p className="text-lg text-body leading-relaxed max-w-md mx-auto md:mx-0">
-              We collaborate with businesses across time zones as a global remote-first studio, delivering websites and AI automation wherever your customers are.
-            </p>
-          </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.45 }}
+          className="text-center max-w-2xl mx-auto mb-8"
+        >
+          <p className="font-ethno text-[11px] font-semibold tracking-[0.2em] text-primary uppercase mb-2">
+            Worldwide Delivery
+          </p>
+          <h2 className="font-sugo text-3xl sm:text-4xl font-bold text-heading mb-2 [text-wrap:balance]">
+            Global Remote-First <span className="font-kage text-primary">Studio</span>
+          </h2>
+          <p className="text-base text-body leading-relaxed">
+            We partner with businesses across time zones to ship websites and AI automation wherever your customers operate.
+          </p>
+        </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="md:col-span-6 flex justify-center"
-          >
-            <img
-              src="/assets/aistudio/Online_world-cuate_fcf422fa.svg"
-              alt="Global remote team and connected customers around the world"
-              width={500}
-              height={400}
-              loading="lazy"
-              decoding="async"
-              className="w-full max-w-sm h-auto"
-            />
-          </motion.div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          {regions.map((item) => {
+            const Icon = item.icon;
+            const isLightText = item.style.includes('text-white');
+            return (
+              <div key={item.title} className={`p-6 rounded-3xl border shadow-sm bento-tile ${item.style}`}>
+                <div
+                  className={`w-11 h-11 rounded-2xl flex items-center justify-center mb-4 ${
+                    isLightText ? 'bg-white/15 text-[#CEFB3D]' : 'bg-sky-100 text-[#0284C7]'
+                  }`}
+                >
+                  <Icon className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <h3 className="font-motor text-lg font-bold mb-1.5">{item.title}</h3>
+                <p className={`text-sm leading-relaxed ${isLightText ? 'text-sky-100/90' : 'text-body'}`}>
+                  {item.detail}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

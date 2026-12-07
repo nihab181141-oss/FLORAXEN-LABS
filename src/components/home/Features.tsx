@@ -1,87 +1,57 @@
 import { motion } from 'motion/react';
 import { Clock, Code2, ShieldCheck, Zap, Cloud, BarChart3, LayoutTemplate, Headset } from 'lucide-react';
-import WaveDivider from '../ui/WaveDivider';
 
 const features = [
-  { icon: Clock, title: '24/7 AI Availability', desc: 'Your business never sleeps. Engage customers anytime.' },
-  { icon: Code2, title: 'Custom Solutions', desc: 'Tailor-made automations that fit your exact workflow.' },
-  { icon: ShieldCheck, title: 'Enterprise Security', desc: 'Bank-grade encryption for all your data.' },
-  { icon: Zap, title: 'Fast Deployment', desc: 'Go live in days, not months. Rapid implementation.' },
-  { icon: Cloud, title: 'Cloud Ready', desc: 'Scalable infrastructure that grows with you.' },
-  { icon: BarChart3, title: 'Analytics Dashboard', desc: 'Real-time insights into your automation performance.' },
-  { icon: LayoutTemplate, title: 'Scalable Architecture', desc: 'Built on modern, robust tech stacks.' },
-  { icon: Headset, title: 'Dedicated Support', desc: 'Premium technical support when you need it.' },
+  { icon: Clock, title: '24/7 AI Availability', desc: 'Your business stays responsive at every hour.', bg: 'bg-sky-50', iconCls: 'bg-sky-600 text-white' },
+  { icon: Code2, title: 'Custom Solutions', desc: 'Tailor-made workflows fitted to your stack.', bg: 'bg-white', iconCls: 'bg-[#075985] text-[#CEFB3D]' },
+  { icon: ShieldCheck, title: 'Enterprise Security', desc: 'Role-scoped APIs and strict data isolation.', bg: 'bg-[#EBF0DB]', iconCls: 'bg-[#075985] text-[#CEFB3D]' },
+  { icon: Zap, title: 'Fast Deployment', desc: 'Launch production systems in days, not months.', bg: 'bg-amber-50', iconCls: 'bg-amber-500 text-white' },
+  { icon: Cloud, title: 'Cloud Ready', desc: 'Scalable architecture built for peak volume.', bg: 'bg-white', iconCls: 'bg-sky-500 text-white' },
+  { icon: BarChart3, title: 'Analytics Dashboard', desc: 'Real-time visibility across leads & bookings.', bg: 'bg-emerald-50', iconCls: 'bg-emerald-600 text-white' },
+  { icon: LayoutTemplate, title: 'Scalable Architecture', desc: 'Modular integrations ready to expand anytime.', bg: 'bg-sky-100/70', iconCls: 'bg-[#075985] text-white' },
+  { icon: Headset, title: 'Dedicated Support', desc: 'Continuous monitoring and monthly tuning.', bg: 'bg-white', iconCls: 'bg-sky-600 text-white' },
 ];
 
 export default function Features() {
   return (
-    <section className="relative">
-      <WaveDivider fill="#F5EBE0" flip />
-      <div className="py-20 bg-surface-secondary">
+    <section className="py-14 sm:py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center mb-16">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="lg:col-span-6 text-center lg:text-left"
-          >
-            <p className="text-sm font-semibold tracking-widest text-primary uppercase mb-3">
-              Reliable Foundation
-            </p>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-heading mb-5 [text-wrap:balance]">
-              Enterprise-Grade Infrastructure
-            </h2>
-            <p className="text-lg text-body leading-relaxed max-w-xl mx-auto lg:mx-0">
-              Built with modern cloud technologies, resilient APIs, and automated monitoring to ensure reliability, security, and scale as your business grows.
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-6 flex justify-center"
-          >
-            <img
-              src="/assets/aistudio/Server-rafiki_410210a5.svg"
-              alt="Engineer managing cloud server infrastructure with laptop"
-              width={500}
-              height={400}
-              loading="lazy"
-              decoding="async"
-              className="w-full max-w-md h-auto"
-            />
-          </motion.div>
+        <div className="text-center max-w-2xl mx-auto mb-9">
+          <p className="font-ethno text-[11px] uppercase tracking-[0.2em] text-primary mb-2">
+            Reliable Foundation
+          </p>
+          <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading mb-2">
+            Enterprise-Grade Infrastructure
+          </h2>
+          <p className="text-sm sm:text-base text-body leading-relaxed">
+            Built on resilient cloud technologies, monitored APIs, and modular automation pipelines that scale effortlessly.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {features.map((feature, idx) => {
             const Icon = feature.icon;
-            const staggerY = idx % 2 === 0 ? 'md:translate-y-0' : 'md:translate-y-6';
             return (
-              <motion.div 
-                key={idx}
+              <motion.div
+                key={feature.title}
                 initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: idx * 0.05 }}
-                className={`flex flex-col items-center text-center ${staggerY}`}
+                transition={{ duration: 0.3, delay: idx * 0.04 }}
+                className={`bento-tile p-6 flex flex-col justify-between ${feature.bg}`}
               >
-                <div className="w-12 h-12 rounded-full bg-surface border border-border flex items-center justify-center text-primary mb-4 shadow-sm">
-                  <Icon className="w-5 h-5" />
+                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center mb-4 ${feature.iconCls}`}>
+                  <Icon className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <h3 className="text-base font-bold text-heading mb-2">{feature.title}</h3>
-                <p className="text-sm text-body leading-relaxed">{feature.desc}</p>
+                <div>
+                  <h3 className="font-motor text-lg font-bold text-heading mb-1.5">{feature.title}</h3>
+                  <p className="text-sm text-body leading-relaxed">{feature.desc}</p>
+                </div>
               </motion.div>
-            )
+            );
           })}
         </div>
       </div>
-      </div>
-      <WaveDivider fill="#FDF8F3" />
     </section>
   );
 }

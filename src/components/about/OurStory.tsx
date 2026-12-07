@@ -2,55 +2,62 @@ import { motion } from 'motion/react';
 
 const storyEvents = [
   {
-    year: 'The Problem',
+    step: '01 · The Problem',
     title: 'Drowning in Manual Work',
-    desc: 'We noticed businesses spending countless hours on repetitive tasks—answering the same emails, managing spreadsheets, and chasing leads. Growth was limited by human bandwidth.'
+    desc: 'Businesses were spending countless hours answering the same questions, updating spreadsheets, and chasing inbound leads.',
+    cls: 'bg-white border-slate-200/80 text-[#000000]',
   },
   {
-    year: 'The Insight',
-    title: 'AI is the Missing Link',
-    desc: 'With the rapid advancement of Large Language Models, we realized that intelligent automation was no longer just for enterprise giants. It could be deployed for businesses of any size.'
+    step: '02 · The Insight',
+    title: 'AI Became Practical',
+    desc: 'Modern language models and workflow orchestration made reliable automation accessible for growing businesses of every size.',
+    cls: 'bg-sky-50 border-sky-200/70 text-[#000000]',
   },
   {
-    year: 'The Founding',
-    title: 'Floraxen Labs was Born',
-    desc: 'We created Floraxen Labs to bridge the gap between complex AI technology and practical business needs, offering custom-built systems that instantly generate ROI.'
+    step: '03 · The Founding',
+    title: 'Floraxen Labs Was Born',
+    desc: 'We launched Floraxen Labs to bridge advanced AI engineering and everyday business execution with measurable ROI.',
+    cls: 'bg-[#EBF0DB] border-lime-300/80 text-[#000000]',
   },
   {
-    year: 'The Future',
-    title: 'A Vision for 10x Operations',
-    desc: 'Our long-term vision is to empower every business to operate at 10x efficiency, making human-centric AI a standard component of modern operations.'
-  }
+    step: '04 · The Future',
+    title: '10x Operational Leverage',
+    desc: 'Our goal is simple: equip modern teams with intelligent digital systems that run cleanly 24/7.',
+    cls: 'bg-[#075985] border-sky-900 text-white',
+    dark: true,
+  },
 ];
 
 export default function OurStory() {
   return (
-    <section className="py-24 bg-surface">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-heading mb-4">Our Story</h2>
-          <p className="text-lg text-body">How we started and where we're going.</p>
+    <section className="py-12 sm:py-16 bg-white">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-8">
+          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading mb-2 leading-none">
+            Our Story
+          </h2>
+          <p className="text-sm sm:text-base text-body">How we started and where we are building next.</p>
         </div>
 
-        <div className="space-y-12 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-border before:to-transparent">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
           {storyEvents.map((event, idx) => (
-            <motion.div 
-              key={idx}
-              initial={{ opacity: 0, y: 20 }}
+            <motion.div
+              key={event.title}
+              initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: idx * 0.1 }}
-              className={`relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active`}
+              transition={{ duration: 0.35, delay: idx * 0.05 }}
+              className={`bento-tile p-6 sm:p-7 ${event.cls}`}
             >
-              <div className="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-primary text-white shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
-                <div className="w-2 h-2 bg-surface rounded-full" />
+              <div className={`text-xs font-bold uppercase tracking-wider mb-2 ${event.dark ? 'text-[#CEFB3D]' : 'text-primary'}`}>
+                {event.step}
               </div>
-              
-              <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-surface p-6 rounded-2xl border border-border shadow-sm">
-                <div className="text-primary font-bold text-sm uppercase tracking-wider mb-1">{event.year}</div>
-                <h3 className="font-bold text-heading text-xl mb-2">{event.title}</h3>
-                <p className="text-body leading-relaxed">{event.desc}</p>
-              </div>
+              <h3 className={`font-motor text-xl font-bold mb-2 ${event.dark ? 'text-white' : 'text-heading'}`}>
+                {event.title}
+              </h3>
+              <p className={`text-sm leading-relaxed ${event.dark ? 'text-sky-100' : 'text-body'}`}>
+                {event.desc}
+              </p>
             </motion.div>
           ))}
         </div>

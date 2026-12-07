@@ -6,10 +6,6 @@ import { db } from '@/lib/firebase';
 
 const CONTACT_EMAIL = 'floraxen27@gmail.com';
 
-// Human-readable labels for each form field, used to build the email body
-// dynamically — add a field here (and to formData below) and it will
-// automatically be included, so the mailto body can never fall out of
-// sync with the actual form fields.
 const FIELD_LABELS: Record<string, string> = {
   name: 'Name',
   company: 'Company',
@@ -20,6 +16,9 @@ const FIELD_LABELS: Record<string, string> = {
 };
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const inputCls =
+  'w-full min-h-[46px] px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-sky-500/20 focus:border-[#0284C7] transition-all outline-none text-heading text-sm sm:text-base';
 
 export default function ContactFormSection() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'opened'>('idle');
@@ -32,7 +31,7 @@ export default function ContactFormSection() {
     phone: '',
     country: '',
     interest: '',
-    message: ''
+    message: '',
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -45,7 +44,7 @@ export default function ContactFormSection() {
     if (!formData.email.trim() || !EMAIL_REGEX.test(formData.email.trim())) {
       return 'Please enter a valid email address.';
     }
-    if (!formData.interest) return 'Please select a service you\'re interested in.';
+    if (!formData.interest) return "Please select a service you're interested in.";
     if (!formData.message.trim()) return 'Please enter a message.';
     return null;
   };
@@ -78,13 +77,11 @@ export default function ContactFormSection() {
 
     setStatus('submitting');
 
-    // Best-effort lead capture — this should never block opening the
-    // visitor's email client, which is the actual delivery mechanism here.
     if (db) {
       try {
         await addDoc(collection(db, 'contact_messages'), {
           ...formData,
-          createdAt: serverTimestamp()
+          createdAt: serverTimestamp(),
         });
       } catch (err) {
         console.error('Failed to save contact message to Firestore:', err);
@@ -103,20 +100,21 @@ export default function ContactFormSection() {
   if (status === 'opened') {
     return (
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
+        initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="bg-surface p-8 md:p-12 rounded-3xl border border-border shadow-sm flex flex-col items-center justify-center text-center h-full min-h-[400px]"
+        className="bg-white p-8 sm:p-10 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col items-center justify-center text-center min-h-[340px]"
       >
-        <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-6">
+        <div className="w-16 h-16 bg-sky-100 text-primary rounded-full flex items-center justify-center mb-5">
           <CheckCircle2 className="w-8 h-8" />
         </div>
-        <h3 className="text-2xl font-bold text-heading mb-2">Almost Done — Check Your Email App</h3>
-        <p className="text-body max-w-sm mx-auto">
-          We've opened your email app with your message pre-filled and addressed to {CONTACT_EMAIL}. Just hit send there to reach us.
+        <h3 className="font-motor text-2xl font-bold text-heading mb-2">Almost Done — Check Your Email App</h3>
+        <p className="text-sm sm:text-base text-body max-w-sm mx-auto">
+          Your message is pre-filled and addressed to {CONTACT_EMAIL}. Just click send in your email app.
         </p>
         <button
+          type="button"
           onClick={handleReset}
-          className="mt-8 text-primary font-semibold hover:text-primary-hover"
+          className="mt-7 bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000] px-6 py-2.5 rounded-full text-sm font-bold transition-colors cursor-pointer"
         >
           Send another message
         </button>
@@ -125,45 +123,45 @@ export default function ContactFormSection() {
   }
 
   return (
-    <div className="bg-surface p-8 md:p-12 rounded-3xl border border-border shadow-sm">
-      <h2 className="text-2xl font-bold text-heading mb-8">Send us a Message</h2>
+    <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm">
+      <h2 className="font-motor text-2xl font-bold text-heading mb-6">Send us a Message</h2>
 
-      <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+      <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5" noValidate>
         {error && (
-          <div role="alert" className="bg-red-50 text-red-600 p-4 rounded-xl text-sm border border-red-100">
+          <div role="alert" className="bg-red-50 text-red-600 p-4 rounded-2xl text-sm border border-red-100">
             {error}
           </div>
         )}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <label htmlFor="name" className="block text-sm font-medium text-heading">Full Name *</label>
-            <input required type="text" id="name" name="name" value={formData.name} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-border bg-surface-secondary focus:bg-surface focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none" placeholder="John Doe" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+          <div className="space-y-1.5">
+            <label htmlFor="name" className="block text-sm font-semibold text-heading">Full Name *</label>
+            <input required type="text" id="name" name="name" value={formData.name} onChange={handleChange} className={inputCls} placeholder="Alex Rivera" />
           </div>
-          <div className="space-y-2">
-            <label htmlFor="company" className="block text-sm font-medium text-heading">Company *</label>
-            <input required type="text" id="company" name="company" value={formData.company} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-border bg-surface-secondary focus:bg-surface focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none" placeholder="Acme Corp" />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <label htmlFor="email" className="block text-sm font-medium text-heading">Email Address *</label>
-            <input required type="email" id="email" name="email" value={formData.email} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-border bg-surface-secondary focus:bg-surface focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none" placeholder="john@example.com" />
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="phone" className="block text-sm font-medium text-heading">Phone Number</label>
-            <input type="tel" id="phone" name="phone" value={formData.phone} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-border bg-surface-secondary focus:bg-surface focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none" placeholder="+1 (555) 000-0000" />
+          <div className="space-y-1.5">
+            <label htmlFor="company" className="block text-sm font-semibold text-heading">Company *</label>
+            <input required type="text" id="company" name="company" value={formData.company} onChange={handleChange} className={inputCls} placeholder="Acme Corp" />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <label htmlFor="country" className="block text-sm font-medium text-heading">Country</label>
-            <input type="text" id="country" name="country" value={formData.country} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-border bg-surface-secondary focus:bg-surface focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none" placeholder="United States" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+          <div className="space-y-1.5">
+            <label htmlFor="email" className="block text-sm font-semibold text-heading">Email Address *</label>
+            <input required type="email" id="email" name="email" value={formData.email} onChange={handleChange} className={inputCls} placeholder="alex@example.com" />
           </div>
-          <div className="space-y-2">
-            <label htmlFor="interest" className="block text-sm font-medium text-heading">Service Interested In *</label>
-            <select required id="interest" name="interest" value={formData.interest} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-border bg-surface-secondary focus:bg-surface focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none text-heading">
+          <div className="space-y-1.5">
+            <label htmlFor="phone" className="block text-sm font-semibold text-heading">Phone Number</label>
+            <input type="tel" id="phone" name="phone" value={formData.phone} onChange={handleChange} className={inputCls} placeholder="+1 (555) 000-0000" />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+          <div className="space-y-1.5">
+            <label htmlFor="country" className="block text-sm font-semibold text-heading">Country</label>
+            <input type="text" id="country" name="country" value={formData.country} onChange={handleChange} className={inputCls} placeholder="United States" />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="interest" className="block text-sm font-semibold text-heading">Service Interested In *</label>
+            <select required id="interest" name="interest" value={formData.interest} onChange={handleChange} className={inputCls}>
               <option value="">Select a service...</option>
               <option value="ai-agents">Custom AI Agents</option>
               <option value="workflow">Workflow Automation</option>
@@ -174,15 +172,15 @@ export default function ContactFormSection() {
           </div>
         </div>
 
-        <div className="space-y-2">
-          <label htmlFor="message" className="block text-sm font-medium text-heading">Message *</label>
-          <textarea required id="message" name="message" value={formData.message} onChange={handleChange} rows={5} className="w-full px-4 py-3 rounded-xl border border-border bg-surface-secondary focus:bg-surface focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none resize-none" placeholder="How can we help you?"></textarea>
+        <div className="space-y-1.5">
+          <label htmlFor="message" className="block text-sm font-semibold text-heading">Message *</label>
+          <textarea required id="message" name="message" value={formData.message} onChange={handleChange} rows={4} className={`${inputCls} resize-none`} placeholder="How can we help you?"></textarea>
         </div>
 
         <button
           type="submit"
           disabled={status === 'submitting'}
-          className="w-full bg-primary hover:bg-primary-hover text-white py-4 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+          className="w-full min-h-[48px] bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000] py-3.5 rounded-full text-sm sm:text-base font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
         >
           {status === 'submitting' ? (
             <>
@@ -191,13 +189,13 @@ export default function ContactFormSection() {
             </>
           ) : (
             <>
-              <Mail className="w-5 h-5" />
+              <Mail className="w-4 h-4" />
               Send Message
             </>
           )}
         </button>
-        <p className="text-xs text-body text-center -mt-2">
-          This opens your email app with the message pre-filled — you'll just need to hit send there.
+        <p className="text-xs text-body text-center">
+          This opens your email app with the message pre-filled — just hit send there.
         </p>
       </form>
     </div>

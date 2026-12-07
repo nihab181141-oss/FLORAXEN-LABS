@@ -25,87 +25,63 @@ import {
   SiAirtable,
   SiStripe,
 } from 'react-icons/si';
-import { Sparkles, Twitter } from 'lucide-react';
+import { Layers, Sparkles, Twitter } from 'lucide-react';
 import type { IconType } from 'react-icons';
 
 interface TechLogo {
   name: string;
-  /** Optional: Simple Icons removed the OpenAI mark from their library
-   *  (a brand/trademark takedown, not a bug), so OpenAI falls back to a
-   *  neutral generic icon instead of pinning a stale package version. */
   Icon?: IconType | typeof Sparkles;
-  /** Official (or closest well-known) brand color, used instead of a flat
-   *  monochrome tint so each mark reads as its real logo. */
   color: string;
-  /** Used for the Lumora Studio mark, which is a raster asset rather than
-   *  an icon-font glyph, and is shown at a slightly smaller scale. */
-  imageSrc?: string;
-  smaller?: boolean;
 }
 
-// The technologies Floraxen Labs actually builds automations with —
-// not clients or partners.
 const techLogos: TechLogo[] = [
-  { name: 'OpenAI', color: '#10A37F' },
-  { name: 'Anthropic', Icon: SiAnthropic, color: '#181818' },
-  { name: 'Google AI', Icon: SiGooglegemini, color: '#4285F4' },
+  { name: 'OpenAI', color: '#059669' },
+  { name: 'Anthropic', Icon: SiAnthropic, color: '#0B192C' },
+  { name: 'Google AI', Icon: SiGooglegemini, color: '#0284C7' },
   { name: 'Meta AI', Icon: SiMeta, color: '#0081FB' },
   { name: 'n8n', Icon: SiN8N, color: '#EA4B71' },
-  { name: 'Zapier', Icon: SiZapier, color: '#FF4A00' },
-  { name: 'Make', Icon: SiMake, color: '#6D00CC' },
-  { name: 'LangChain', Icon: SiLangchain, color: '#1C3C3C' },
-  { name: 'Firebase', Icon: SiFirebase, color: '#FFCA28' },
-  { name: 'Vercel', Icon: SiVercel, color: '#000000' },
-  { name: 'Cloudflare', Icon: SiCloudflare, color: '#F38020' },
-  { name: 'Supabase', Icon: SiSupabase, color: '#3ECF8E' },
-  { name: 'GitHub', Icon: SiGithub, color: '#181717' },
-  { name: 'Docker', Icon: SiDocker, color: '#2496ED' },
-  { name: 'Node.js', Icon: SiNodedotjs, color: '#339933' },
-  { name: 'Next.js', Icon: SiNextdotjs, color: '#000000' },
-  { name: 'Slack', Icon: SiSlack, color: '#4A154B' },
-  { name: 'WhatsApp', Icon: SiWhatsapp, color: '#25D366' },
-  { name: 'Telegram', Icon: SiTelegram, color: '#26A5E4' },
-  { name: 'Discord', Icon: SiDiscord, color: '#5865F2' },
-  { name: 'Instagram', Icon: SiInstagram, color: '#E4405F' },
-  { name: 'Facebook', Icon: SiFacebook, color: '#1877F2' },
-  { name: 'X', Icon: Twitter, color: '#000000' },
-  { name: 'HubSpot', Icon: SiHubspot, color: '#FF7A59' },
-  { name: 'Notion', Icon: SiNotion, color: '#000000' },
-  { name: 'Airtable', Icon: SiAirtable, color: '#18BFFF' },
-  { name: 'Stripe', Icon: SiStripe, color: '#635BFF' },
-  { name: 'Lumora Studio', imageSrc: '/brand/lumora-studio-mark.webp', color: '#1E1B2E', smaller: true },
+  { name: 'Zapier', Icon: SiZapier, color: '#F97316' },
+  { name: 'Make', Icon: SiMake, color: '#0284C7' },
+  { name: 'LangChain', Icon: SiLangchain, color: '#0F766E' },
+  { name: 'Firebase', Icon: SiFirebase, color: '#D97706' },
+  { name: 'Vercel', Icon: SiVercel, color: '#0B192C' },
+  { name: 'Cloudflare', Icon: SiCloudflare, color: '#EA580C' },
+  { name: 'Supabase', Icon: SiSupabase, color: '#059669' },
+  { name: 'GitHub', Icon: SiGithub, color: '#0B192C' },
+  { name: 'Docker', Icon: SiDocker, color: '#0284C7' },
+  { name: 'Node.js', Icon: SiNodedotjs, color: '#15803D' },
+  { name: 'Next.js', Icon: SiNextdotjs, color: '#0B192C' },
+  { name: 'Slack', Icon: SiSlack, color: '#0369A1' },
+  { name: 'WhatsApp', Icon: SiWhatsapp, color: '#16A34A' },
+  { name: 'Telegram', Icon: SiTelegram, color: '#0EA5E9' },
+  { name: 'Discord', Icon: SiDiscord, color: '#0284C7' },
+  { name: 'Instagram', Icon: SiInstagram, color: '#E11D48' },
+  { name: 'Facebook', Icon: SiFacebook, color: '#1D4ED8' },
+  { name: 'X', Icon: Twitter, color: '#0B192C' },
+  { name: 'HubSpot', Icon: SiHubspot, color: '#EA580C' },
+  { name: 'Notion', Icon: SiNotion, color: '#0B192C' },
+  { name: 'Airtable', Icon: SiAirtable, color: '#0284C7' },
+  { name: 'Stripe', Icon: SiStripe, color: '#0369A1' },
+  { name: 'Lumora Studio', Icon: Layers, color: '#0284C7' },
 ];
 
-function LogoItem({ name, Icon, color, imageSrc, smaller }: TechLogo) {
+function LogoItem({ name, Icon, color }: TechLogo) {
   return (
-    <div
-      title={name}
-      className="group flex items-center gap-3 shrink-0 select-none"
-    >
-      {imageSrc ? (
-        <img
-          src={imageSrc}
-          alt={name}
-          width={smaller ? 28 : 36}
-          height={smaller ? 28 : 36}
-          loading="lazy"
-          decoding="async"
-          className={`${smaller ? 'w-6 h-6 md:w-7 md:h-7' : 'w-8 h-8 md:w-9 md:h-9'} object-contain opacity-85 group-hover:opacity-100 transition-all duration-300 group-hover:scale-110`}
-        />
-      ) : Icon ? (
+    <div title={name} className="group flex items-center gap-2.5 shrink-0 select-none">
+      {Icon ? (
         <Icon
           aria-hidden="true"
           style={{ color }}
-          className="w-8 h-8 md:w-9 md:h-9 opacity-85 group-hover:opacity-100 transition-all duration-300 group-hover:scale-110"
+          className="w-6 h-6 md:w-7 md:h-7 opacity-85 group-hover:opacity-100 transition-all duration-200 group-hover:scale-110"
         />
       ) : (
         <Sparkles
           aria-hidden="true"
           style={{ color }}
-          className="w-8 h-8 md:w-9 md:h-9 opacity-85 group-hover:opacity-100 transition-all duration-300 group-hover:scale-110"
+          className="w-6 h-6 md:w-7 md:h-7 opacity-85 group-hover:opacity-100 transition-all duration-200 group-hover:scale-110"
         />
       )}
-      <span className="text-base md:text-lg font-semibold text-body group-hover:text-heading whitespace-nowrap transition-colors duration-300">
+      <span className="font-krisha text-xl md:text-2xl tracking-wide text-heading/75 group-hover:text-heading whitespace-nowrap transition-colors">
         {name}
       </span>
     </div>
@@ -114,14 +90,11 @@ function LogoItem({ name, Icon, color, imageSrc, smaller }: TechLogo) {
 
 export default function TechMarquee() {
   return (
-    <div className="relative w-full overflow-hidden">
-      {/* Edge fade masks so the loop reads seamless, no hard cut */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-16 md:w-32 z-10 bg-gradient-to-r from-surface-secondary to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-16 md:w-32 z-10 bg-gradient-to-l from-surface-secondary to-transparent" />
+    <div className="relative w-full overflow-hidden py-1">
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-16 md:w-28 z-10 bg-gradient-to-r from-[#FFFFFF] to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-16 md:w-28 z-10 bg-gradient-to-l from-[#FFFFFF] to-transparent" />
 
-      {/* Single flex row: content duplicated twice back-to-back, then
-          translated exactly -50% so the loop point is invisible. */}
-      <div className="flex w-max items-center gap-12 md:gap-16 pr-12 md:pr-16 animate-marquee hover:[animation-play-state:paused]">
+      <div className="flex w-max items-center gap-10 md:gap-14 pr-10 md:pr-14 animate-marquee hover:[animation-play-state:paused]">
         {techLogos.map((logo, idx) => (
           <LogoItem key={`a-${logo.name}-${idx}`} {...logo} />
         ))}

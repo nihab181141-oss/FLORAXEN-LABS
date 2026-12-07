@@ -1,39 +1,41 @@
 import { motion } from 'motion/react';
 
 const beliefs = [
-  "I believe small businesses deserve great technology.",
-  "I believe automation should give people their time back.",
-  "I believe great digital products should feel simple.",
-  "I believe you don't need a massive team to build something meaningful.",
-  "I believe technology should create leverage.",
+  { text: 'I believe small businesses deserve great technology.', style: 'bg-white/95 text-[#000000]' },
+  { text: 'I believe automation should give people their time back.', style: 'bg-[#CEFB3D] text-[#000000]' },
+  { text: 'I believe great digital products should feel simple.', style: 'bg-white/15 text-white border border-white/25 backdrop-blur-md' },
+  { text: "I believe you don't need a massive team to build something meaningful.", style: 'bg-[#075985] text-white border border-sky-300/20' },
+  { text: 'I believe technology should create leverage.', style: 'bg-white/95 text-[#000000] sm:col-span-2' },
 ];
 
 export default function FounderBeliefs() {
   return (
-    <section className="py-24 bg-heading text-white">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-12 sm:py-16 sky-hero-compact text-white">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center text-sm font-semibold tracking-[0.2em] uppercase text-white/50 mb-14"
+          transition={{ duration: 0.45 }}
+          className="font-ethno text-center text-xs font-semibold tracking-[0.22em] uppercase text-[#CEFB3D] mb-7"
         >
           What I Believe
         </motion.p>
 
-        <div className="space-y-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {beliefs.map((belief, idx) => (
-            <motion.p
-              key={belief}
-              initial={{ opacity: 0, y: 16 }}
+            <motion.div
+              key={belief.text}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: idx * 0.08 }}
-              className="text-2xl sm:text-3xl font-medium leading-snug text-center [text-wrap:balance]"
+              transition={{ duration: 0.4, delay: idx * 0.05 }}
+              className={`p-6 sm:p-7 rounded-3xl shadow-sm flex items-center justify-center text-center bento-tile ${belief.style}`}
             >
-              {belief}
-            </motion.p>
+              <p className="font-motor text-lg sm:text-xl font-bold leading-snug [text-wrap:balance]">
+                {belief.text}
+              </p>
+            </motion.div>
           ))}
         </div>
       </div>

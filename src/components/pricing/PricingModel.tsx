@@ -20,7 +20,7 @@ import {
 } from '@/data/pricingData';
 
 const fadeUp = {
-  initial: { opacity: 0, y: 20 },
+  initial: { opacity: 0, y: 16 },
   whileInView: { opacity: 1, y: 0 },
   viewport: { once: true },
 };
@@ -35,11 +35,18 @@ const serviceIcons: Record<string, typeof Wrench> = {
   'ai-chatbot': MessageCircle,
 };
 
+const cardTints = [
+  'bg-white border-sky-100 text-[#000000]',
+  'bg-sky-50/90 border-sky-200 text-[#000000]',
+  'bg-[#ECFCCB] border-lime-300/70 text-[#000000]',
+  'bg-white border-slate-200 text-[#000000]',
+];
+
 function SectionHeader({ eyebrow, title, id }: { eyebrow: string; title: string; id: string }) {
   return (
-    <motion.div {...fadeUp} transition={{ duration: 0.5 }} id={id} className="scroll-mt-28 text-center mb-12">
-      <p className="text-sm font-semibold tracking-widest text-primary uppercase mb-3">{eyebrow}</p>
-      <h2 className="text-3xl md:text-4xl font-bold text-heading tracking-tight">{title}</h2>
+    <motion.div {...fadeUp} transition={{ duration: 0.45 }} id={id} className="scroll-mt-28 text-center mb-7">
+      <p className="font-ethno text-[11px] font-semibold tracking-[0.2em] text-primary uppercase mb-2">{eyebrow}</p>
+      <h2 className="font-sugo text-3xl sm:text-4xl font-bold text-heading tracking-tight">{title}</h2>
     </motion.div>
   );
 }
@@ -47,37 +54,36 @@ function SectionHeader({ eyebrow, title, id }: { eyebrow: string; title: string;
 function ServiceCard({ service, index }: { service: SimpleService; index: number }) {
   const { currency } = useCurrency();
   const Icon = serviceIcons[service.id] ?? Sparkles;
+  const tint = cardTints[index % cardTints.length];
 
   return (
     <motion.div
       {...fadeUp}
-      transition={{ duration: 0.5, delay: index * 0.06 }}
-      className="bg-surface rounded-3xl p-6 sm:p-8 border border-border shadow-sm hover:shadow-[0_12px_40px_rgba(59,91,255,0.1)] hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 flex flex-col"
+      transition={{ duration: 0.4, delay: index * 0.05 }}
+      className={`rounded-3xl p-6 border shadow-sm bento-tile flex flex-col ${tint}`}
     >
-      <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-5">
-        <Icon className="w-5 h-5" />
+      <div className="w-11 h-11 rounded-2xl bg-sky-100 flex items-center justify-center text-[#0284C7] mb-4">
+        <Icon className="w-5 h-5" aria-hidden="true" />
       </div>
-      <h3 className="text-lg font-bold text-heading mb-1.5">{service.name}</h3>
-      <p className="text-sm text-body leading-relaxed mb-5 flex-1">{service.tagline}</p>
+      <h3 className="font-motor text-lg font-bold text-heading mb-1.5">{service.name}</h3>
+      <p className="text-sm text-body leading-relaxed mb-4 flex-1">{service.tagline}</p>
 
-      <div className="pt-5 border-t border-border">
+      <div className="pt-4 border-t border-sky-200/70">
         <motion.div
           key={`${service.id}-${currency}`}
           initial={{ opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
-          className="text-xl font-bold text-heading mb-1"
+          className="font-krisha text-2xl font-bold text-heading tabular-nums mb-1"
         >
           {service.price[currency]}
         </motion.div>
-        {service.qualifier && (
-          <p className="text-xs text-body mb-4">{service.qualifier}</p>
-        )}
+        {service.qualifier && <p className="text-xs text-body mb-3">{service.qualifier}</p>}
         <Link
           to="/book"
-          className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:gap-2.5 transition-all"
+          className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sky-100 hover:bg-[#0284C7] text-[#000000] hover:text-white font-motor text-xs tracking-wide transition-all whitespace-nowrap"
         >
-          Get Started <ArrowRight className="w-4 h-4" />
+          Get Started <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
         </Link>
       </div>
     </motion.div>
@@ -88,21 +94,20 @@ export default function PricingModel() {
   const { currency } = useCurrency();
 
   return (
-    <section className="py-24 bg-surface">
+    <section className="py-12 sm:py-16 bg-surface">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
         {/* Intro + Currency Switcher */}
-        <motion.div {...fadeUp} transition={{ duration: 0.5 }} className="text-center max-w-2xl mx-auto mb-10">
+        <motion.div {...fadeUp} transition={{ duration: 0.45 }} className="text-center max-w-2xl mx-auto mb-5">
           <p className="text-body leading-relaxed">
             International-quality websites, AI automation, and business systems — priced clearly for your market. Choose your currency below.
           </p>
         </motion.div>
-        <div className="flex justify-center mb-8">
+        <div className="flex justify-center mb-6">
           <CurrencySwitcher />
         </div>
 
         {/* Category nav */}
-        <div className="flex flex-wrap justify-center gap-3 mb-20 text-sm font-semibold">
+        <div className="flex flex-wrap justify-center gap-2.5 mb-12 text-xs font-motor">
           {[
             { id: 'websites', label: 'Websites' },
             { id: 'automation', label: 'Automation' },
@@ -112,7 +117,7 @@ export default function PricingModel() {
             <a
               key={cat.id}
               href={`#${cat.id}`}
-              className="px-4 py-2 rounded-full bg-surface-secondary text-body hover:text-primary hover:bg-primary/10 transition-colors"
+              className="px-4 py-2 rounded-full bg-sky-50 border border-sky-200/80 text-heading hover:text-white hover:bg-[#0284C7] transition-colors whitespace-nowrap"
             >
               {cat.label}
             </a>
@@ -120,49 +125,54 @@ export default function PricingModel() {
         </div>
 
         {/* ---------------- WEBSITES ---------------- */}
-        <div className="mb-28">
+        <div className="mb-14">
           <SectionHeader id="websites" eyebrow="Websites" title="Modern Websites, Priced Fairly" />
 
-          {/* Business Website — featured 3-tier */}
-          <motion.div {...fadeUp} transition={{ duration: 0.5 }} className="max-w-5xl mx-auto mb-12">
-            <div className="text-center mb-8">
-              <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wide mb-3">
-                Recommended for new businesses
-              </span>
-              <h3 className="text-2xl font-bold text-heading">Business Website</h3>
+          <motion.div {...fadeUp} transition={{ duration: 0.45 }} className="max-w-5xl mx-auto mb-8">
+            <div className="text-center mb-5">
+              <p className="font-ethno text-[10px] uppercase tracking-[0.18em] text-primary mb-1">
+                Recommended for New Businesses
+              </p>
+              <h3 className="font-motor text-2xl font-bold text-heading">Business Website</h3>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
               {businessWebsiteTiers.map((tier) => (
                 <div
                   key={tier.id}
-                  className={`relative bg-surface rounded-3xl p-6 sm:p-8 border flex flex-col ${
+                  className={`rounded-3xl p-6 border flex flex-col bento-tile ${
                     tier.recommended
-                      ? 'border-primary shadow-[0_8px_30px_rgba(59,91,255,0.12)] md:scale-105 z-10'
-                      : 'border-border shadow-sm'
+                      ? 'bg-gradient-to-br from-[#0284C7] to-[#0EA5E9] border-sky-400/40 text-white shadow-lg'
+                      : 'bg-white border-sky-100 text-[#000000] shadow-sm'
                   }`}
                 >
-                  {tier.recommended && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-primary text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wide">
-                      Recommended
-                    </div>
-                  )}
-                  <h4 className="text-lg font-bold text-heading mb-1">{tier.name}</h4>
-                  <p className="text-sm text-primary font-medium mb-6">{tier.pages}</p>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <h4 className="font-motor text-lg font-bold">{tier.name}</h4>
+                    {tier.recommended && (
+                      <span className="font-ethno text-[10px] uppercase tracking-wider text-[#CEFB3D]">
+                        Popular
+                      </span>
+                    )}
+                  </div>
+                  <p className={`text-sm font-medium mb-4 ${tier.recommended ? 'text-sky-100' : 'text-primary'}`}>
+                    {tier.pages}
+                  </p>
                   <motion.div
                     key={`${tier.id}-${currency}`}
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.25 }}
-                    className="text-2xl font-bold text-heading mb-6 pb-6 border-b border-border"
+                    className={`font-krisha text-3xl font-bold tabular-nums mb-5 pb-5 border-b ${
+                      tier.recommended ? 'border-white/20' : 'border-sky-100'
+                    }`}
                   >
                     {tier.price[currency]}
                   </motion.div>
                   <Link
                     to="/book"
-                    className={`mt-auto block w-full py-3.5 px-6 rounded-full text-center font-semibold transition-all ${
+                    className={`mt-auto block w-full py-3 px-5 rounded-full text-center font-motor text-xs tracking-wide transition-all whitespace-nowrap ${
                       tier.recommended
-                        ? 'bg-primary hover:bg-primary-hover text-white shadow-[0_4px_14px_0_rgba(59,91,255,0.39)]'
-                        : 'bg-surface-secondary hover:bg-gray-200 text-heading'
+                        ? 'bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000]'
+                        : 'bg-sky-100 hover:bg-[#0284C7] text-[#000000] hover:text-white'
                     }`}
                   >
                     Choose {tier.name}
@@ -172,8 +182,7 @@ export default function PricingModel() {
             </div>
           </motion.div>
 
-          {/* Other website services */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {websiteServices.map((service, i) => (
               <ServiceCard key={service.id} service={service} index={i} />
             ))}
@@ -181,80 +190,84 @@ export default function PricingModel() {
         </div>
 
         {/* ---------------- AUTOMATION ---------------- */}
-        <div className="mb-28">
+        <div className="mb-14">
           <SectionHeader id="automation" eyebrow="Automation" title="One Automation System. Multiple Channels." />
-          <motion.p {...fadeUp} transition={{ duration: 0.5 }} className="text-center text-body max-w-2xl mx-auto -mt-6 mb-14">
-            Floraxen Labs automates business communication and workflows across WhatsApp, Instagram, Facebook, LinkedIn, X/Twitter, email, and other supported channels — not WhatsApp alone. Channel availability depends on platform APIs, account permissions, and your business requirements.
+          <motion.p {...fadeUp} transition={{ duration: 0.45 }} className="text-center text-body max-w-2xl mx-auto -mt-3 mb-7 text-sm sm:text-base">
+            Floraxen Labs automates business communication and workflows across WhatsApp, Instagram, Facebook, LinkedIn, X/Twitter, email, and other supported channels.
           </motion.p>
 
-          {/* Omnichannel setup fee banner */}
           <motion.div
             {...fadeUp}
-            transition={{ duration: 0.5 }}
-            className="max-w-4xl mx-auto bg-surface-secondary border border-border rounded-3xl p-6 sm:p-8 mb-12 flex flex-col sm:flex-row items-center justify-between gap-4"
+            transition={{ duration: 0.45 }}
+            className="max-w-4xl mx-auto bg-[#ECFCCB] border border-lime-300/80 rounded-3xl p-5 sm:p-6 mb-8 flex flex-col sm:flex-row items-center justify-between gap-4"
           >
             <div className="text-center sm:text-left">
-              <p className="font-semibold text-heading">{omnichannelSetup.name}</p>
-              <p className="text-sm text-body">{omnichannelSetup.qualifier}</p>
+              <p className="font-motor font-bold text-[#000000]">{omnichannelSetup.name}</p>
+              <p className="text-sm text-[#000000]/80">{omnichannelSetup.qualifier}</p>
             </div>
             <motion.div
               key={`omni-setup-${currency}`}
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25 }}
-              className="text-xl font-bold text-primary whitespace-nowrap"
+              className="font-krisha text-2xl font-bold text-[#0284C7] tabular-nums whitespace-nowrap"
             >
               {omnichannelSetup.price[currency]}
             </motion.div>
           </motion.div>
 
-          {/* Omnichannel monthly tiers */}
-          <div className="text-center mb-8">
-            <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wide mb-3">
-              Recommended for recurring, multi-channel automation
-            </span>
-            <h3 className="text-2xl font-bold text-heading">Omnichannel Social &amp; Communication Automation</h3>
-            <p className="text-sm text-body mt-2">Monthly maintenance plans — pick the coverage level your business needs.</p>
+          <div className="text-center mb-5">
+            <p className="font-ethno text-[10px] uppercase tracking-[0.18em] text-primary mb-1">
+              Multi-Channel Coverage
+            </p>
+            <h3 className="font-motor text-2xl font-bold text-heading">
+              Omnichannel Social &amp; Communication Automation
+            </h3>
+            <p className="text-sm text-body mt-1">Monthly maintenance plans — pick the coverage level your business needs.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 max-w-6xl mx-auto mb-5">
             {omnichannelTiers.map((tier, idx) => (
               <motion.div
                 key={tier.id}
                 {...fadeUp}
-                transition={{ duration: 0.5, delay: idx * 0.08 }}
-                className={`relative bg-surface rounded-3xl p-6 sm:p-8 border flex flex-col ${
+                transition={{ duration: 0.45, delay: idx * 0.06 }}
+                className={`rounded-3xl p-6 border flex flex-col bento-tile ${
                   tier.recommended
-                    ? 'border-primary shadow-[0_8px_30px_rgba(59,91,255,0.12)] md:scale-105 z-10'
-                    : 'border-border shadow-sm'
+                    ? 'bg-gradient-to-br from-[#0284C7] to-[#0EA5E9] border-sky-400/40 text-white shadow-lg'
+                    : 'bg-white border-sky-100 text-[#000000] shadow-sm'
                 }`}
               >
-                {tier.recommended && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-primary text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wide">
-                    Recommended
-                  </div>
-                )}
-                <h4 className="text-lg font-bold text-heading mb-2">{tier.name}</h4>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <h4 className="font-motor text-lg font-bold">{tier.name}</h4>
+                  {tier.recommended && (
+                    <span className="font-ethno text-[10px] uppercase tracking-wider text-[#CEFB3D]">
+                      Recommended
+                    </span>
+                  )}
+                </div>
                 <motion.div
                   key={`${tier.id}-${currency}`}
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.25 }}
-                  className="text-2xl font-bold text-heading mb-4"
+                  className="font-krisha text-3xl font-bold tabular-nums mb-3"
                 >
                   {tier.price[currency]}
                 </motion.div>
-                <p className="text-sm text-body leading-relaxed mb-4">{tier.positioning}</p>
-                <p className="text-xs text-body leading-relaxed mb-6 flex-1">
-                  <span className="font-semibold text-heading">Example channels: </span>
+                <p className={`text-sm leading-relaxed mb-3 ${tier.recommended ? 'text-sky-50' : 'text-body'}`}>
+                  {tier.positioning}
+                </p>
+                <p className={`text-xs leading-relaxed mb-5 flex-1 ${tier.recommended ? 'text-sky-100/90' : 'text-body'}`}>
+                  <span className="font-semibold">Channels: </span>
                   {tier.channelExamples}
                 </p>
                 <Link
                   to="/book"
-                  className={`block w-full py-3.5 px-6 rounded-full text-center font-semibold transition-all ${
+                  className={`block w-full py-3 px-5 rounded-full text-center font-motor text-xs tracking-wide transition-all whitespace-nowrap ${
                     tier.recommended
-                      ? 'bg-primary hover:bg-primary-hover text-white shadow-[0_4px_14px_0_rgba(59,91,255,0.39)]'
-                      : 'bg-surface-secondary hover:bg-gray-200 text-heading'
+                      ? 'bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000]'
+                      : 'bg-sky-100 hover:bg-[#0284C7] text-[#000000] hover:text-white'
                   }`}
                 >
                   Choose Plan
@@ -265,50 +278,46 @@ export default function PricingModel() {
 
           <FeatureComparison />
 
-          {/* Sales Automation + Full Business Automation */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-16">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 mt-8">
             <ServiceCard service={salesAutomation} index={0} />
 
-            {/* Full Business Automation — premium featured card */}
+            {/* Full Business Automation — Ocean Cobalt Hero Card (No Black, No Violet) */}
             <motion.div
               {...fadeUp}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="relative bg-heading text-white rounded-3xl p-6 sm:p-8 overflow-hidden flex flex-col"
+              transition={{ duration: 0.45, delay: 0.08 }}
+              className="relative bg-gradient-to-br from-[#075985] to-[#075985] text-white rounded-3xl p-6 sm:p-8 overflow-hidden flex flex-col bento-tile border border-sky-400/25 shadow-md"
             >
-              <div className="absolute -top-10 -right-10 w-48 h-48 bg-primary/40 rounded-full blur-[80px]" />
-              <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-violet/30 rounded-full blur-[80px]" />
-              <div className="relative z-10 flex flex-col h-full">
-                <span className="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-white/10 text-xs font-bold uppercase tracking-wide mb-5">
-                  <Sparkles className="w-3.5 h-3.5" /> Highest-Value Transformation
-                </span>
-                <h3 className="text-xl font-bold mb-1.5">{fullBusinessAutomation.name}</h3>
-                <p className="text-sm text-white/90 leading-relaxed mb-6 flex-1">
-                  Build a business that can operate with AI-powered employees. A high-value, custom implementation — scoped to your operations.
-                </p>
-                <motion.div
-                  key={`fba-${currency}`}
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="text-2xl font-bold mb-6 pb-6 border-b border-white/15"
-                >
-                  {fullBusinessAutomation.price[currency]}
-                </motion.div>
-                <Link
-                  to="/book"
-                  className="inline-flex items-center justify-center gap-2 bg-white text-heading px-6 py-3.5 rounded-full font-semibold hover:bg-white/90 transition-all"
-                >
-                  Talk to Floraxen <ArrowRight className="w-4 h-4" />
-                </Link>
+              <div className="flex items-center gap-2 text-[#CEFB3D] font-ethno text-[10px] uppercase tracking-widest mb-3">
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
+                Highest-Value Transformation
               </div>
+              <h3 className="font-motor text-2xl font-bold mb-2">{fullBusinessAutomation.name}</h3>
+              <p className="text-sm text-sky-100 leading-relaxed mb-5 flex-1">
+                Build a business that operates with AI-powered digital employees. A high-value, custom implementation scoped cleanly to your operations.
+              </p>
+              <motion.div
+                key={`fba-${currency}`}
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25 }}
+                className="font-krisha text-3xl font-bold tabular-nums mb-5 pb-5 border-b border-white/15"
+              >
+                {fullBusinessAutomation.price[currency]}
+              </motion.div>
+              <Link
+                to="/book"
+                className="inline-flex items-center justify-center gap-2 bg-[#CEFB3D] text-[#000000] px-6 py-3.5 rounded-full font-motor text-xs tracking-wide hover:bg-[#BEF264] transition-all whitespace-nowrap"
+              >
+                Talk to Floraxen <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
             </motion.div>
           </div>
         </div>
 
         {/* ---------------- AI & SOFTWARE ---------------- */}
-        <div className="mb-28">
+        <div className="mb-14">
           <SectionHeader id="ai-software" eyebrow="AI & Software" title="Systems Built Around Your Business" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 max-w-5xl mx-auto">
             {aiSoftwareServices.map((service, i) => (
               <ServiceCard key={service.id} service={service} index={i} />
             ))}
@@ -316,52 +325,53 @@ export default function PricingModel() {
         </div>
 
         {/* ---------------- DOCTOR PORTFOLIO ---------------- */}
-        <motion.div {...fadeUp} transition={{ duration: 0.5 }} id="doctor-portfolio" className="scroll-mt-28 max-w-5xl mx-auto">
-          <div className="relative bg-surface-secondary rounded-3xl border border-border p-6 sm:p-10 overflow-hidden">
-            <div className="absolute top-0 right-0 w-72 h-72 bg-mint/10 rounded-full blur-[100px] -z-0" />
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
+        <motion.div {...fadeUp} transition={{ duration: 0.45 }} id="doctor-portfolio" className="scroll-mt-28 max-w-5xl mx-auto">
+          <div className="bg-sky-50/90 rounded-3xl border border-sky-200 p-6 sm:p-8 shadow-sm">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start">
               <div className="lg:col-span-2">
-                <div className="w-12 h-12 rounded-2xl bg-mint/10 flex items-center justify-center text-mint mb-5">
-                  <Stethoscope className="w-6 h-6" />
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-11 h-11 rounded-2xl bg-emerald-500 text-white flex items-center justify-center">
+                    <Stethoscope className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <span className="font-ethno text-[10px] uppercase tracking-widest text-emerald-700">
+                    {doctorPortfolio.offerLabel}
+                  </span>
                 </div>
-                <span className="inline-block px-3 py-1 rounded-full bg-mint text-white text-xs font-bold uppercase tracking-wide mb-4">
-                  {doctorPortfolio.offerLabel}
-                </span>
-                <h3 className="text-2xl font-bold text-heading mb-2">{doctorPortfolio.name}</h3>
-                <p className="text-primary font-medium mb-6">{doctorPortfolio.tagline}</p>
+                <h3 className="font-motor text-2xl font-bold text-heading mb-1.5">{doctorPortfolio.name}</h3>
+                <p className="text-primary font-medium text-sm mb-4">{doctorPortfolio.tagline}</p>
 
-                <div className="flex items-end gap-3 mb-1">
-                  <span className="text-body line-through text-lg">{doctorPortfolio.standard[currency]}</span>
+                <div className="flex items-end gap-2.5 mb-1">
+                  <span className="text-body line-through text-base tabular-nums">{doctorPortfolio.standard[currency]}</span>
                   <motion.span
                     key={`doc-offer-${currency}`}
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.25 }}
-                    className="text-3xl font-bold text-heading"
+                    className="font-krisha text-3xl font-bold text-heading tabular-nums"
                   >
                     {doctorPortfolio.offer[currency]}
                   </motion.span>
-                  <span className="text-sm text-body mb-1">{doctorPortfolio.offerQualifier}</span>
+                  <span className="text-xs text-body mb-1">{doctorPortfolio.offerQualifier}</span>
                 </div>
-                <p className="text-sm text-body mb-8">
-                  Plus <span className="font-semibold text-heading">{doctorPortfolio.monthly[currency]}</span> for ongoing platform maintenance.
+                <p className="text-xs text-body mb-5">
+                  Plus <span className="font-semibold text-heading">{doctorPortfolio.monthly[currency]}</span> ongoing maintenance.
                 </p>
 
                 <Link
                   to="/book"
-                  className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white px-7 py-3.5 rounded-full font-semibold shadow-[0_4px_14px_0_rgba(59,91,255,0.39)] hover:shadow-[0_6px_20px_rgba(59,91,255,0.23)] transition-all"
+                  className="inline-flex items-center justify-center gap-2 bg-[#0284C7] hover:bg-[#075985] text-white px-6 py-3 rounded-full font-motor text-xs tracking-wide shadow-sm transition-all whitespace-nowrap"
                 >
-                  Get Your Profile <ArrowRight className="w-4 h-4" />
+                  Get Your Profile <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               </div>
 
-              <div className="lg:col-span-3">
-                <p className="text-sm font-semibold text-heading mb-4">What's included</p>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+              <div className="lg:col-span-3 bg-white rounded-3xl p-5 border border-sky-100">
+                <p className="font-motor text-sm font-bold text-heading mb-3">What's Included</p>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5">
                   {doctorPortfolio.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2.5 text-sm text-body">
-                      <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                      {feat}
+                    <li key={feat} className="flex items-start gap-2 text-xs sm:text-sm text-body">
+                      <Check className="w-4 h-4 text-[#0284C7] shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>{feat}</span>
                     </li>
                   ))}
                 </ul>
@@ -369,7 +379,6 @@ export default function PricingModel() {
             </div>
           </div>
         </motion.div>
-
       </div>
     </section>
   );

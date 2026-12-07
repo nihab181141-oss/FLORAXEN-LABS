@@ -2,43 +2,63 @@ import { motion } from 'motion/react';
 import { MessageSquare, Search, Lightbulb, Code2, Beaker, Rocket, Activity } from 'lucide-react';
 
 const steps = [
-  { icon: MessageSquare, title: 'Consultation', desc: 'Understanding your goals.' },
-  { icon: Search, title: 'Business Analysis', desc: 'Identifying bottlenecks.' },
-  { icon: Lightbulb, title: 'Automation Strategy', desc: 'Designing the AI solution.' },
-  { icon: Code2, title: 'Development', desc: 'Building custom workflows.' },
-  { icon: Beaker, title: 'Testing', desc: 'Ensuring absolute reliability.' },
-  { icon: Rocket, title: 'Deployment', desc: 'Going live seamlessly.' },
-  { icon: Activity, title: 'Optimization', desc: 'Continuous improvements.' }
+  { icon: MessageSquare, title: 'Consultation', desc: 'Understanding your goals and bottlenecks.' },
+  { icon: Search, title: 'Business Analysis', desc: 'Auditing channels, tools, and response gaps.' },
+  { icon: Lightbulb, title: 'Automation Strategy', desc: 'Blueprinting your AI & CRM workflow.' },
+  { icon: Code2, title: 'Development', desc: 'Building custom agents, APIs, and pages.' },
+  { icon: Beaker, title: 'Testing', desc: 'Stress-testing every edge case before launch.' },
+  { icon: Rocket, title: 'Deployment', desc: 'Going live seamlessly with zero downtime.' },
+  { icon: Activity, title: 'Optimization', desc: 'Continuous monthly tuning and updates.' },
 ];
 
 export default function OurProcess() {
   return (
-    <section className="py-24 bg-surface">
+    <section className="py-12 sm:py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-heading mb-4">Our Process</h2>
-          <p className="text-lg text-body">How we take you from manual chaos to automated efficiency.</p>
+        <div className="text-center max-w-2xl mx-auto mb-8">
+          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading mb-2 leading-none">
+            Our Delivery Process
+          </h2>
+          <p className="text-sm sm:text-base text-body">
+            How we take your business from manual chaos to predictable automation.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {steps.map((step, idx) => (
             <motion.div
-              key={idx}
-              initial={{ opacity: 0, y: 20 }}
+              key={step.title}
+              initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: idx * 0.1 }}
-              className="bg-surface p-6 rounded-3xl border border-border shadow-sm flex flex-col relative overflow-hidden group"
+              transition={{ duration: 0.35, delay: idx * 0.04 }}
+              className={`bento-tile p-5 sm:p-6 flex flex-col justify-between ${
+                idx === 6
+                  ? 'sm:col-span-2 bg-[#075985] border-sky-900 text-white'
+                  : idx % 3 === 1
+                    ? 'bg-sky-50 border-sky-200/70 text-[#000000]'
+                    : 'bg-slate-50 border-slate-200/80 text-[#000000]'
+              }`}
             >
-              <div className="absolute top-4 right-4 text-6xl font-black text-gray-50 opacity-50 group-hover:scale-110 transition-transform duration-500 z-0 select-none">
-                {idx + 1}
-              </div>
-              <div className="relative z-10">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-6">
-                  <step.icon className="w-6 h-6" />
+              <div className="flex items-center justify-between mb-4">
+                <div
+                  className={`w-10 h-10 rounded-2xl flex items-center justify-center ${
+                    idx === 6 ? 'bg-[#CEFB3D] text-[#000000]' : 'bg-white border border-slate-200 text-primary'
+                  }`}
+                >
+                  <step.icon className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <h3 className="text-lg font-bold text-heading mb-2">{step.title}</h3>
-                <p className="text-sm text-body">{step.desc}</p>
+                <span className={`font-sugo tabular-nums text-2xl font-black ${idx === 6 ? 'text-[#CEFB3D]' : 'text-primary'}`}>
+                  0{idx + 1}
+                </span>
+              </div>
+              <div>
+                <h3 className={`font-motor text-lg font-bold mb-1 ${idx === 6 ? 'text-white' : 'text-heading'}`}>
+                  {step.title}
+                </h3>
+                <p className={`text-sm leading-relaxed ${idx === 6 ? 'text-sky-100' : 'text-body'}`}>
+                  {step.desc}
+                </p>
               </div>
             </motion.div>
           ))}

@@ -1,36 +1,41 @@
 <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="floraxen-grad" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stopColor="#3B5BFF" />
-      <stop offset="100%" stopColor="#22D3EE" />
+    <linearGradient id="floraxen-mark-grad" x1="12%" y1="90%" x2="88%" y2="10%">
+      <stop offset="0%" stop-color="#0052FF" />
+      <stop offset="55%" stop-color="#00A8FF" />
+      <stop offset="100%" stop-color="#10E0A5" />
     </linearGradient>
   </defs>
-  
-  <circle cx="82" cy="18" r="9" fill="url(#floraxen-grad)" />
 
-  <path 
-    d="M 25 15 H 65 A 15 15 0 0 1 80 30 V 65 A 15 15 0 0 1 65 80 H 35 L 15 95 V 80 A 15 15 0 0 1 10 65 V 30 A 15 15 0 0 1 25 15 Z"
-    stroke="url(#floraxen-grad)" 
-    strokeWidth="8"
-    strokeLinejoin="round"
+  <!-- Official Open-Corner Speech Bubble Outline -->
+  <path
+    d="M 52 18 H 25 Q 13 18 13 30 V 64 Q 13 76 23 76 V 90 L 38 76 H 66 Q 78 76 78 64 V 48"
+    stroke="url(#floraxen-mark-grad)"
+    stroke-width="7.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
   />
 
-  <path 
-    d="M 30 65 L 55 40" 
-    stroke="url(#floraxen-grad)" 
-    strokeWidth="8"
-    strokeLinecap="round"
+  <!-- 3 Ascending Diagonal Launch Streaks -->
+  <path
+    d="M 27 56 L 56 27"
+    stroke="url(#floraxen-mark-grad)"
+    stroke-width="7.5"
+    stroke-linecap="round"
   />
-  <path 
-    d="M 45 70 L 70 45" 
-    stroke="url(#floraxen-grad)" 
-    strokeWidth="8"
-    strokeLinecap="round"
+  <path
+    d="M 36 62 L 69 29"
+    stroke="url(#floraxen-mark-grad)"
+    stroke-width="7.5"
+    stroke-linecap="round"
   />
-  <path 
-    d="M 60 75 L 75 60" 
-    stroke="url(#floraxen-grad)" 
-    strokeWidth="8"
-    strokeLinecap="round"
+  <path
+    d="M 54 61 L 66 49"
+    stroke="url(#floraxen-mark-grad)"
+    stroke-width="7.5"
+    stroke-linecap="round"
   />
+
+  <!-- Top-Right Launch Dot -->
+  <circle cx="81" cy="17" r="7.5" fill="#10E0A5" />
 </svg>

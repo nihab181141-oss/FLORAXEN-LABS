@@ -135,74 +135,79 @@ export default function BlogPost() {
       {/* Reading Progress Bar */}
       <motion.div
         aria-hidden="true"
-        className="fixed top-0 left-0 right-0 h-1 bg-primary z-50 origin-left"
+        className="fixed top-0 left-0 right-0 h-1 bg-[#CEFB3D] z-50 origin-left"
         style={{ scaleX }}
       />
 
-      <article className="pt-28 sm:pt-32 pb-24 bg-surface">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-
+      {/* Sky Hero Article Header */}
+      <section className="pt-28 pb-12 sm:pt-32 sm:pb-14 sky-hero-compact text-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <Breadcrumbs
             items={[
               { label: 'Blog', to: '/blog' },
               { label: post.title },
             ]}
-            className="mb-6"
+            light
+            className="mb-5"
           />
 
-          <Link to="/blog" className="inline-flex items-center gap-2 text-sm font-semibold text-body hover:text-primary mb-8 transition-colors">
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          <p className="font-ethno text-[11px] uppercase tracking-[0.2em] text-[#CEFB3D] mb-3">
+            {post.category}
+          </p>
+          <h1 className="font-sugo text-3xl sm:text-5xl font-bold text-white mb-5 leading-tight [text-wrap:balance]">
+            {post.title}
+          </h1>
+
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-sm font-medium text-sky-100 mb-6">
+            <span className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="w-7 h-7 rounded-full bg-[#CEFB3D] text-[#000000] flex items-center justify-center font-bold text-xs"
+              >
+                {post.author.charAt(0)}
+              </span>
+              {post.author}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Calendar className="w-4 h-4 text-[#CEFB3D]" aria-hidden="true" />
+              {post.date}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Clock className="w-4 h-4 text-[#CEFB3D]" aria-hidden="true" />
+              {post.readTime}
+            </span>
+          </div>
+
+          <Link
+            to="/blog"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white font-motor text-xs transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             Back to Blog
           </Link>
+        </div>
+      </section>
 
-          {/* Header */}
-          <div className="mb-12 text-center">
-            <div className="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-bold uppercase tracking-wider mb-6">
-              {post.category}
-            </div>
-            <h1 className="text-3xl md:text-5xl font-bold text-heading mb-6 leading-tight [text-wrap:balance]">
-              {post.title}
-            </h1>
-            <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-sm font-medium text-body">
-              <span className="flex items-center gap-2">
-                <span aria-hidden="true" className="w-8 h-8 rounded-full bg-surface-secondary flex items-center justify-center font-bold text-heading">
-                  {post.author.charAt(0)}
-                </span>
-                {post.author}
-              </span>
-              <span className="flex items-center gap-1">
-                <Calendar className="w-4 h-4" aria-hidden="true" />
-                {post.date}
-              </span>
-              <span className="flex items-center gap-1">
-                <Clock className="w-4 h-4" aria-hidden="true" />
-                {post.readTime}
-              </span>
-            </div>
+      <article className="py-12 sm:py-16 bg-surface">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Typographic Executive Summary Bento Card (Zero Images) */}
+          <div className="rounded-3xl bg-[#ECFCCB] border border-lime-300/80 p-6 sm:p-8 mb-10 text-[#000000]">
+            <p className="font-ethno text-[10px] uppercase tracking-[0.2em] text-[#0284C7] mb-2">
+              Article Summary
+            </p>
+            <p className="font-motor text-base sm:text-lg leading-relaxed">{post.excerpt}</p>
           </div>
 
-          {/* Hero Image */}
-          <div className="aspect-[16/9] md:aspect-[21/9] rounded-3xl overflow-hidden mb-12 shadow-lg bg-surface-secondary">
-            <img
-              src={post.image}
-              alt={post.title}
-              width={1200}
-              height={600}
-              loading="eager"
-              decoding="async"
-              fetchPriority="high"
-              className="w-full h-full object-cover"
-            />
-          </div>
-
-          <div className="flex flex-col lg:flex-row gap-12">
-
+          <div className="flex flex-col lg:flex-row gap-10">
             {/* Share Sidebar (Desktop) */}
-            <div className="hidden lg:block w-12 shrink-0 space-y-4 sticky top-32 h-fit">
-              <p className="text-xs font-bold text-body uppercase tracking-widest rotate-180" style={{ writingMode: 'vertical-rl' }}>
+            <div className="hidden lg:block w-12 shrink-0 space-y-3 sticky top-28 h-fit">
+              <p
+                className="font-ethno text-[10px] font-bold text-body uppercase tracking-widest rotate-180"
+                style={{ writingMode: 'vertical-rl' }}
+              >
                 Share
               </p>
-              <div className="w-px h-12 bg-border mx-auto my-4" />
+              <div className="w-px h-10 bg-sky-200 mx-auto my-3" />
               {shareTargets.map(({ name, href, Icon }) => (
                 <a
                   key={name}
@@ -210,7 +215,7 @@ export default function BlogPost() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Share "${post.title}" on ${name}`}
-                  className="w-10 h-10 rounded-full bg-surface border border-border flex items-center justify-center text-body hover:text-primary hover:border-primary transition-colors"
+                  className="w-10 h-10 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center text-body hover:text-white hover:bg-[#0284C7] hover:border-[#0284C7] transition-colors"
                 >
                   <Icon className="w-4 h-4" aria-hidden="true" />
                 </a>
@@ -220,22 +225,19 @@ export default function BlogPost() {
                 onClick={handleCopyLink}
                 aria-label={copied ? 'Article link copied' : 'Copy article link'}
                 title={copied ? 'Copied!' : 'Copy link'}
-                className="w-10 h-10 rounded-full bg-surface border border-border flex items-center justify-center text-body hover:text-primary hover:border-primary transition-colors"
+                className="w-10 h-10 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center text-body hover:text-white hover:bg-[#0284C7] hover:border-[#0284C7] transition-colors cursor-pointer"
               >
-                {copied ? <Check className="w-4 h-4 text-emerald-700" aria-hidden="true" /> : <Link2 className="w-4 h-4" aria-hidden="true" />}
+                {copied ? <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" /> : <Link2 className="w-4 h-4" aria-hidden="true" />}
               </button>
             </div>
 
-            {/* Structured Content (safe JSX rendering, no innerHTML) */}
+            {/* Structured Content */}
             <div className="flex-1 min-w-0">
-              <div className="prose prose-lg md:prose-xl max-w-none mb-12">
+              <div className="prose prose-lg max-w-none mb-10">
                 {post.sections.map((section, idx) => (
-                  <section key={idx} className="mb-8 last:mb-0">
-                    {section.heading && (section.headingLevel === 3 ? (
-                      <h3>{section.heading}</h3>
-                    ) : (
-                      <h2>{section.heading}</h2>
-                    ))}
+                  <section key={idx} className="mb-7 last:mb-0">
+                    {section.heading &&
+                      (section.headingLevel === 3 ? <h3>{section.heading}</h3> : <h2>{section.heading}</h2>)}
 
                     {section.paragraphs?.map((paragraph, pIdx) => (
                       <p key={pIdx}>{paragraph}</p>
@@ -251,16 +253,14 @@ export default function BlogPost() {
                       </ul>
                     )}
 
-                    {section.quote && (
-                      <blockquote>{section.quote}</blockquote>
-                    )}
+                    {section.quote && <blockquote>{section.quote}</blockquote>}
                   </section>
                 ))}
               </div>
 
               {/* Share (Mobile) */}
-              <div className="lg:hidden flex flex-wrap items-center gap-4 py-6 border-y border-border mb-12">
-                <span className="font-bold text-heading">Share this article:</span>
+              <div className="lg:hidden flex flex-wrap items-center gap-3 py-5 border-y border-sky-100 mb-10">
+                <span className="font-motor text-sm font-bold text-heading">Share this article:</span>
                 <div className="flex items-center gap-2">
                   {shareTargets.map(({ name, href, Icon }) => (
                     <a
@@ -269,7 +269,7 @@ export default function BlogPost() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Share "${post.title}" on ${name}`}
-                      className="w-11 h-11 rounded-full bg-surface border border-border flex items-center justify-center text-body hover:text-primary hover:border-primary transition-colors"
+                      className="w-10 h-10 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center text-body hover:text-white hover:bg-[#0284C7] transition-colors"
                     >
                       <Icon className="w-4 h-4" aria-hidden="true" />
                     </a>
@@ -278,22 +278,23 @@ export default function BlogPost() {
                     type="button"
                     onClick={handleCopyLink}
                     aria-label={copied ? 'Article link copied' : 'Copy article link'}
-                    className="w-11 h-11 rounded-full bg-surface border border-border flex items-center justify-center text-body hover:text-primary hover:border-primary transition-colors"
+                    className="w-10 h-10 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center text-body hover:text-white hover:bg-[#0284C7] transition-colors cursor-pointer"
                   >
-                    {copied ? <Check className="w-4 h-4 text-emerald-700" aria-hidden="true" /> : <Link2 className="w-4 h-4" aria-hidden="true" />}
+                    {copied ? <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" /> : <Link2 className="w-4 h-4" aria-hidden="true" />}
                   </button>
                 </div>
               </div>
 
               {/* Newsletter Sub */}
-              <div className="bg-surface border border-border p-8 md:p-12 rounded-3xl text-heading text-center relative overflow-hidden">
-                <div aria-hidden="true" className="hidden md:block absolute top-0 right-0 w-64 h-64 bg-primary/20 rounded-full blur-[80px] -z-10" />
-                <h2 className="text-2xl font-bold mb-4">Never Miss an Update</h2>
-                <p className="text-body mb-8 max-w-md mx-auto">
-                  Get our latest insights on AI and business automation delivered straight to your inbox.
+              <div className="bg-gradient-to-br from-[#0284C7] to-[#075985] p-7 sm:p-10 rounded-3xl text-white text-center shadow-md">
+                <h2 className="font-sugo text-2xl sm:text-3xl font-bold mb-2">Never Miss an Update</h2>
+                <p className="text-sky-100 text-sm sm:text-base mb-6 max-w-md mx-auto">
+                  Get our latest playbooks on AI and business automation delivered straight to your inbox.
                 </p>
-                <form className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto" onSubmit={handleNewsletterSubmit} noValidate>
-                  <label htmlFor="newsletter-email" className="sr-only">Email address</label>
+                <form className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto" onSubmit={handleNewsletterSubmit} noValidate>
+                  <label htmlFor="newsletter-email" className="sr-only">
+                    Email address
+                  </label>
                   <input
                     id="newsletter-email"
                     type="email"
@@ -301,12 +302,12 @@ export default function BlogPost() {
                     onChange={(e) => setNewsletterEmail(e.target.value)}
                     placeholder="Enter your email"
                     required
-                    className="flex-1 px-4 py-3 rounded-full bg-surface border border-border text-heading placeholder:text-body/60 focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="flex-1 px-4 py-3 rounded-full bg-white text-[#000000] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#CEFB3D]"
                   />
                   <button
                     type="submit"
                     disabled={newsletterState === 'submitting'}
-                    className="bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-full font-semibold transition-colors disabled:opacity-60"
+                    className="bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000] px-6 py-3 rounded-full font-motor text-xs tracking-wide transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap"
                   >
                     {newsletterState === 'submitting' ? 'Subscribing...' : 'Subscribe'}
                   </button>
@@ -314,13 +315,14 @@ export default function BlogPost() {
                 {newsletterMsg && (
                   <p
                     role="status"
-                    className={`mt-4 text-sm font-medium ${newsletterState === 'error' ? 'text-danger' : 'text-success'}`}
+                    className={`mt-4 text-sm font-medium ${
+                      newsletterState === 'error' ? 'text-amber-200' : 'text-[#CEFB3D]'
+                    }`}
                   >
                     {newsletterMsg}
                   </p>
                 )}
               </div>
-
             </div>
           </div>
         </div>

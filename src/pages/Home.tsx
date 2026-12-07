@@ -5,8 +5,6 @@ import TrustSection from '@/components/home/TrustSection';
 import WhyAutomation from '@/components/home/WhyAutomation';
 import ServicesPreview from '@/components/home/ServicesPreview';
 import Industries from '@/components/home/Industries';
-import WhyFloraxen from '@/components/home/WhyFloraxen';
-import Features from '@/components/home/Features';
 import HowItWorks from '@/components/home/HowItWorks';
 import Pricing from '@/components/home/Pricing';
 
@@ -17,7 +15,7 @@ const FinalCTA = lazy(() => import('@/components/home/FinalCTA'));
 const OurCompanies = lazy(() => import('@/components/home/OurCompanies'));
 
 function SectionFallback() {
-  return <div className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[280px]" aria-hidden="true" />;
+  return <div className="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[120px]" aria-hidden="true" />;
 }
 
 export default function Home() {
@@ -32,7 +30,6 @@ export default function Home() {
 
       <Hero />
       <TrustSection />
-      <WhyAutomation />
       <ServicesPreview />
       <div className="cv-auto">
         <Suspense fallback={<SectionFallback />}>
@@ -40,13 +37,10 @@ export default function Home() {
         </Suspense>
       </div>
       <div className="cv-auto">
+        <WhyAutomation />
+      </div>
+      <div className="cv-auto">
         <Industries />
-      </div>
-      <div className="cv-auto">
-        <WhyFloraxen />
-      </div>
-      <div className="cv-auto">
-        <Features />
       </div>
       <div className="cv-auto">
         <HowItWorks />

@@ -23,90 +23,104 @@ export default function SocialConnect() {
       icon: Mail,
       link: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Contact Floraxen Labs')}`,
       isMailto: true,
-      glow: 'group-hover:shadow-[0_8px_30px_rgba(59,91,255,0.2)] group-hover:border-primary/30 group-hover:bg-primary/5',
-      iconColor: 'text-primary',
+      cardStyle: 'bg-gradient-to-br from-[#0284C7] to-[#0EA5E9] border-sky-400/40 text-white',
+      iconBox: 'bg-white/20 text-[#CEFB3D]',
       isComingSoon: false,
     },
     {
       title: 'Facebook',
-      description: 'Follow Floraxen Labs for AI updates, automation insights, company news and announcements.',
+      description: 'Follow Floraxen Labs for AI updates, automation insights, and announcements.',
       icon: Facebook,
       link: 'https://www.facebook.com/floraxenlabs',
       isMailto: false,
-      glow: 'group-hover:shadow-[0_8px_30px_rgba(24,119,242,0.2)] group-hover:border-blue-200 group-hover:bg-blue-50/50',
-      iconColor: 'text-[#1877F2]',
+      cardStyle: 'bg-white border-sky-100 text-[#000000]',
+      iconBox: 'bg-blue-50 text-[#1877F2]',
       isComingSoon: false,
     },
     {
       title: 'Instagram',
-      description: 'Follow Floraxen Labs for AI content and behind-the-scenes updates.',
+      description: 'Follow Floraxen Labs for AI content and behind-the-scenes builds.',
       icon: Instagram,
       link: 'https://www.instagram.com/floraxenlabs/',
       isMailto: false,
-      glow: 'group-hover:shadow-[0_8px_30px_rgba(225,48,108,0.2)] group-hover:border-pink-200 group-hover:bg-pink-50/50',
-      iconColor: 'text-[#E1306C]',
+      cardStyle: 'bg-[#ECFCCB] border-lime-300/70 text-[#000000]',
+      iconBox: 'bg-white text-[#E1306C]',
       isComingSoon: false,
     },
     {
       title: 'WhatsApp',
-      description: 'Chat instantly with our automation experts.',
+      description: 'Direct WhatsApp concierge for fast project questions.',
       icon: MessageSquare,
       modalMessage: 'Official WhatsApp support is coming soon.',
       isMailto: false,
-      glow: 'group-hover:shadow-[0_8px_30px_rgba(37,211,102,0.2)] group-hover:border-green-200 group-hover:bg-green-50/50',
-      iconColor: 'text-[#15803D]',
+      cardStyle: 'bg-[#075985] border-sky-800/40 text-white',
+      iconBox: 'bg-white/15 text-[#CEFB3D]',
       isComingSoon: true,
     },
   ];
 
   return (
-    <section className="py-24 bg-surface-secondary relative overflow-hidden border-t border-border">
-      <div aria-hidden="true" className="hidden md:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-5xl h-[500px] bg-primary/5 blur-[120px] rounded-full -z-10 pointer-events-none" />
-
+    <section className="py-12 sm:py-16 bg-surface relative overflow-hidden border-t border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-heading mb-4">Connect With Floraxen Labs</h2>
-          <p className="text-lg text-body max-w-2xl mx-auto">Join our community and stay updated with the latest in AI automation.</p>
+        <div className="text-center mb-9">
+          <p className="font-ethno text-[11px] uppercase tracking-[0.2em] text-primary mb-2">
+            Channels
+          </p>
+          <h2 className="font-sugo text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-heading mb-2">
+            Connect With <span className="font-kage text-primary">Floraxen Labs</span>
+          </h2>
+          <p className="text-base text-body max-w-2xl mx-auto">
+            Stay connected with our engineering studio and product releases across channels.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {socials.map((social, idx) => {
             const Icon = social.icon;
+            const isLightText = social.cardStyle.includes('text-white');
 
             const CardContent = (
               <>
-                <div className="flex items-start justify-between mb-6">
-                  <div className={`w-14 h-14 rounded-2xl bg-surface border border-border shadow-sm flex items-center justify-center ${social.iconColor} group-hover:scale-110 transition-transform duration-500`}>
-                    <Icon className="w-7 h-7" aria-hidden="true" />
+                <div className="flex items-start justify-between mb-5">
+                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${social.iconBox}`}>
+                    <Icon className="w-6 h-6" aria-hidden="true" />
                   </div>
                   {!social.isComingSoon ? (
-                    <div className="w-8 h-8 rounded-full bg-surface-secondary flex items-center justify-center text-body group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+                    <div
+                      className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                        isLightText
+                          ? 'bg-white/15 text-white group-hover:bg-[#CEFB3D] group-hover:text-[#000000]'
+                          : 'bg-sky-50 text-heading group-hover:bg-[#0284C7] group-hover:text-white'
+                      }`}
+                    >
                       <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                     </div>
                   ) : (
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-heading bg-surface-secondary px-2.5 py-1 rounded-full border border-border">
+                    <span className="font-ethno text-[10px] uppercase tracking-wider text-[#CEFB3D]">
                       Coming Soon
                     </span>
                   )}
                 </div>
 
-                <h3 className="text-xl font-bold text-heading mb-3">{social.title}</h3>
-                <p className="text-body text-sm leading-relaxed">{social.description}</p>
+                <h3 className="font-motor text-xl font-bold mb-2">{social.title}</h3>
+                <p className={`text-sm leading-relaxed ${isLightText ? 'text-sky-100/90' : 'text-body'}`}>
+                  {social.description}
+                </p>
               </>
             );
 
-            const cardClasses = `group relative block text-left w-full h-full bg-surface/90 md:backdrop-blur-md border border-border rounded-[24px] p-8 transition-all duration-500 hover:-translate-y-2 cursor-pointer overflow-hidden ${social.glow}`;
+            const cardClasses = `group block text-left w-full h-full border rounded-3xl p-6 shadow-sm bento-tile cursor-pointer ${social.cardStyle}`;
 
             if (!social.isComingSoon && social.link) {
               return (
                 <motion.a
-                  key={idx}
+                  key={social.title}
                   href={social.link}
                   {...(social.isMailto ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: idx * 0.1 }}
+                  transition={{ duration: 0.35, delay: idx * 0.06 }}
                   className={cardClasses}
                 >
                   {CardContent}
@@ -117,12 +131,12 @@ export default function SocialConnect() {
             return (
               <motion.button
                 type="button"
-                key={idx}
+                key={social.title}
                 onClick={() => setModalContent(social.modalMessage || '')}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: idx * 0.1 }}
+                transition={{ duration: 0.35, delay: idx * 0.06 }}
                 className={cardClasses}
               >
                 {CardContent}
@@ -144,34 +158,36 @@ export default function SocialConnect() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-heading/40 backdrop-blur-sm"
+              className="absolute inset-0 bg-sky-950/40 backdrop-blur-sm"
               onClick={() => setModalContent(null)}
             />
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              initial={{ opacity: 0, scale: 0.95, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-surface rounded-3xl p-8 max-w-sm w-full relative z-10 shadow-2xl border border-border"
+              exit={{ opacity: 0, scale: 0.95, y: 16 }}
+              className="bg-white rounded-3xl p-7 max-w-sm w-full relative z-10 shadow-2xl border border-sky-100"
             >
               <button
                 type="button"
                 onClick={() => setModalContent(null)}
                 aria-label="Close announcement dialog"
-                className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full bg-surface-secondary text-body hover:text-heading hover:bg-gray-200 transition-colors"
+                className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center rounded-full bg-sky-50 text-body hover:text-heading hover:bg-sky-100 transition-colors cursor-pointer"
               >
-                <X className="w-5 h-5" aria-hidden="true" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
 
-              <div className="w-12 h-12 rounded-full bg-blue-50 text-primary flex items-center justify-center mb-6">
+              <div className="w-12 h-12 rounded-2xl bg-sky-100 text-[#0284C7] flex items-center justify-center mb-4">
                 <MessageSquare className="w-6 h-6" aria-hidden="true" />
               </div>
-              <h3 id="social-modal-title" className="text-xl font-bold text-heading mb-3">Coming Soon</h3>
-              <p className="text-body leading-relaxed">{modalContent}</p>
+              <h3 id="social-modal-title" className="font-motor text-xl font-bold text-heading mb-2">
+                Coming Soon
+              </h3>
+              <p className="text-body text-sm leading-relaxed">{modalContent}</p>
 
               <button
                 type="button"
                 onClick={() => setModalContent(null)}
-                className="mt-8 w-full py-3 bg-primary hover:bg-primary-hover text-white rounded-xl font-semibold transition-colors"
+                className="mt-6 w-full py-3 bg-[#0284C7] hover:bg-[#075985] text-white rounded-full font-motor text-xs tracking-wide transition-colors cursor-pointer"
               >
                 Got it
               </button>

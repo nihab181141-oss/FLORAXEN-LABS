@@ -1,45 +1,51 @@
 import { motion } from 'motion/react';
+import { Headphones, TrendingUp, Building2 } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
+
+const pillars = [
+  { icon: Headphones, title: 'Customer Support AI', stat: '80% fewer tickets', bg: 'bg-white/95 text-[#000000]' },
+  { icon: TrendingUp, title: 'Sales & CRM Pipelines', stat: '< 2s response', bg: 'bg-[#CEFB3D] text-[#000000]' },
+  { icon: Building2, title: 'Enterprise Workflows', stat: 'Full-stack orchestration', bg: 'bg-[#075985] text-white border border-sky-300/25' },
+];
 
 export default function SolutionsHero() {
   return (
-    <section className="relative pt-28 pb-20 lg:pt-40 lg:pb-28 overflow-hidden bg-surface-secondary text-heading border-b border-border">
-      <div aria-hidden="true" className="hidden md:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-[600px] bg-primary/20 rounded-full blur-[140px] -z-10" />
+    <section className="relative pt-28 pb-12 sm:pt-32 sm:pb-14 overflow-hidden sky-hero-compact text-white">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+        <Breadcrumbs items={[{ label: 'Solutions' }]} light className="mb-5" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <Breadcrumbs items={[{ label: 'Solutions' }]} className="mb-8" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-7 text-center lg:text-left"
-          >
-            <p className="text-primary font-semibold tracking-wider uppercase mb-4">Custom Systems</p>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight mb-6 [text-wrap:balance]">
-              AI Solutions Tailored to Your Business
-            </h1>
-            <p className="text-lg md:text-xl text-body leading-relaxed max-w-2xl mx-auto lg:mx-0">
-              Every business is unique. We design custom AI systems that fit seamlessly into your existing workflows and accelerate your goals.
-            </p>
-          </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <p className="font-ethno text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#CEFB3D] mb-3">
+            Custom Systems
+          </p>
+          <h1 className="font-sugo text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.02] tracking-tight mb-4 [text-wrap:balance] text-white">
+            AI Solutions Tailored{' '}
+            <span className="font-kage text-[#CEFB3D]">to Your Business</span>
+          </h1>
+          <p className="text-base sm:text-lg text-sky-50/90 leading-relaxed max-w-2xl mx-auto mb-8">
+            Every business operates differently. We engineer custom AI architectures that plug cleanly into your existing tools and accelerate measurable outcomes.
+          </p>
+        </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="lg:col-span-5 flex justify-center"
-          >
-            <img
-              src="/assets/aistudio/Data_extraction-amico_f5b1d9f2.svg"
-              alt="Isometric server stack, laptop dashboard, and analytics charts"
-              width={500}
-              height={400}
-              loading="eager"
-              decoding="async"
-              className="w-full max-w-md h-auto"
-            />
-          </motion.div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-4xl mx-auto">
+          {pillars.map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <div key={pillar.title} className={`rounded-3xl p-4 flex items-center gap-3 text-left shadow-sm ${pillar.bg}`}>
+                <div className="w-10 h-10 rounded-2xl bg-sky-500/15 flex items-center justify-center flex-shrink-0">
+                  <Icon className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <div className="font-motor text-sm font-bold leading-tight">{pillar.title}</div>
+                  <div className="text-xs opacity-80">{pillar.stat}</div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

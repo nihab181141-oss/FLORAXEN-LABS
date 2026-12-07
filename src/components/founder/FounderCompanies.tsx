@@ -1,46 +1,75 @@
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Layers, Sparkles, Stethoscope } from 'lucide-react';
 import { companies } from '@/data/companies';
+import Logo from '../Logo';
+
+const companyStyles = [
+  {
+    icon: Layers,
+    card: 'bg-gradient-to-br from-[#0284C7] to-[#0EA5E9] border-sky-400/40 text-white',
+    iconBg: 'bg-white/20 text-[#CEFB3D]',
+  },
+  {
+    icon: Sparkles,
+    card: 'bg-[#ECFCCB] border-lime-300/70 text-[#000000]',
+    iconBg: 'bg-[#CEFB3D] text-[#000000]',
+  },
+  {
+    icon: Stethoscope,
+    card: 'bg-[#075985] border-sky-800/40 text-white',
+    iconBg: 'bg-[#CEFB3D] text-[#000000]',
+  },
+];
 
 export default function FounderCompanies() {
   return (
-    <section className="py-24 bg-surface">
+    <section className="py-12 sm:py-16 bg-surface">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-14"
+          transition={{ duration: 0.45 }}
+          className="text-center mb-9"
         >
-          <h2 className="text-3xl md:text-4xl font-bold text-heading tracking-tight">Building Beyond Floraxen</h2>
+          <p className="font-ethno text-[11px] uppercase tracking-[0.2em] text-primary mb-2">
+            Ecosystem
+          </p>
+          <h2 className="font-sugo text-3xl sm:text-4xl font-bold text-heading tracking-tight">
+            Building Beyond <span className="font-kage text-primary">Floraxen</span>
+          </h2>
         </motion.div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
           {companies.map((company, idx) => {
+            const style = companyStyles[idx % companyStyles.length];
+            const Icon = style.icon;
+            const isLightText = style.card.includes('text-white');
+            const isFloraxen = company.name === 'Floraxen Labs';
+
             const CardInner = (
               <>
-                <img
-                  src={company.logoSrc}
-                  alt={company.name}
-                  width={40}
-                  height={40}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-10 h-10 object-contain mb-5 opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
-                />
-                <h3 className="font-bold text-heading mb-1.5 flex items-center gap-1.5">
+                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center mb-4 ${style.iconBg}`}>
+                  {isFloraxen ? (
+                    <Logo className="w-6 h-6" hideText light />
+                  ) : (
+                    <Icon className="w-5 h-5" aria-hidden="true" />
+                  )}
+                </div>
+                <h3 className="font-motor text-lg font-bold mb-1.5 flex items-center gap-1.5">
                   {company.name}
                   {company.external && (
-                    <ArrowUpRight className="w-4 h-4 text-body group-hover:text-primary transition-colors" aria-hidden="true" />
+                    <ArrowUpRight className="w-4 h-4 opacity-80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
                   )}
                 </h3>
-                <p className="text-sm text-body leading-relaxed">{company.shortDescription}</p>
+                <p className={`text-sm leading-relaxed ${isLightText ? 'text-sky-100/90' : 'text-body'}`}>
+                  {company.shortDescription}
+                </p>
               </>
             );
 
-            const className = 'group bg-surface-secondary p-7 rounded-3xl border border-border hover:border-primary/30 hover:shadow-sm transition-all duration-300 block';
+            const className = `group p-6 rounded-3xl border shadow-sm bento-tile block h-full ${style.card}`;
 
             return company.external ? (
               <motion.a
@@ -48,10 +77,10 @@ export default function FounderCompanies() {
                 href={company.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: idx * 0.08 }}
+                transition={{ duration: 0.35, delay: idx * 0.06 }}
                 className={className}
               >
                 {CardInner}
@@ -59,10 +88,10 @@ export default function FounderCompanies() {
             ) : (
               <motion.div
                 key={company.name}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: idx * 0.08 }}
+                transition={{ duration: 0.35, delay: idx * 0.06 }}
               >
                 <Link to={company.href} className={className}>
                   {CardInner}
