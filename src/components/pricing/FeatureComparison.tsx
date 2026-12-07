@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Check, Minus, ChevronDown } from 'lucide-react';
 import { useCurrency } from '@/context/CurrencyContext';
 import { omnichannelTiers } from '@/data/pricingData';
+import { AnimatedPrice } from '@/components/pricing/CurrencySwitcher';
 
 const ROWS: { label: string; key: keyof (typeof omnichannelTiers)[number]['compare'] }[] = [
   { label: 'Core Automation', key: 'coreAutomation' },
@@ -74,7 +75,10 @@ export default function FeatureComparison() {
                         >
                           {tier.name}
                           <div className="mt-0.5 text-xs font-medium text-body tabular-nums">
-                            {tier.price[currency]}
+                            <AnimatedPrice
+                              currencyKey={`compare-${tier.id}-${currency}`}
+                              value={tier.price[currency]}
+                            />
                           </div>
                         </th>
                       ))}

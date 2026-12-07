@@ -8,6 +8,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 import Layout from './components/layout/Layout';
+import { CurrencyProvider } from './context/CurrencyContext';
 
 const Services = lazy(() => import('./pages/Services'));
 const Solutions = lazy(() => import('./pages/Solutions'));
@@ -80,45 +81,47 @@ export default function App() {
   return (
     <AppErrorBoundary>
       <HelmetProvider>
-        <BrowserRouter>
-          <Suspense fallback={<RouteFallback />}>
-            <Routes>
-              {/* Public Routes */}
-              <Route element={<Layout />}>
-                <Route path="/" element={<Home />} />
-                <Route path="/services" element={<Services />} />
-                <Route path="/solutions" element={<Solutions />} />
-                <Route path="/industries" element={<Industries />} />
-                <Route path="/pricing" element={<Pricing />} />
-                <Route path="/portfolio" element={<Portfolio />} />
-                <Route path="/case-study/:id" element={<CaseStudy />} />
-                <Route path="/book" element={<BookConsultation />} />
-                <Route path="/audit" element={<FreeAudit />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/founder" element={<Founder />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/blog" element={<Blog />} />
-                <Route path="/blog/:slug" element={<BlogPost />} />
-                <Route path="/careers" element={<Careers />} />
-                <Route path="/sitemap" element={<Sitemap />} />
-                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-                <Route path="/terms" element={<Terms />} />
-                <Route path="/cookie-policy" element={<CookiePolicy />} />
-                <Route path="*" element={<NotFound />} />
-              </Route>
+        <CurrencyProvider>
+          <BrowserRouter>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                {/* Public Routes */}
+                <Route element={<Layout />}>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/services" element={<Services />} />
+                  <Route path="/solutions" element={<Solutions />} />
+                  <Route path="/industries" element={<Industries />} />
+                  <Route path="/pricing" element={<Pricing />} />
+                  <Route path="/portfolio" element={<Portfolio />} />
+                  <Route path="/case-study/:id" element={<CaseStudy />} />
+                  <Route path="/book" element={<BookConsultation />} />
+                  <Route path="/audit" element={<FreeAudit />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/founder" element={<Founder />} />
+                  <Route path="/contact" element={<Contact />} />
+                  <Route path="/blog" element={<Blog />} />
+                  <Route path="/blog/:slug" element={<BlogPost />} />
+                  <Route path="/careers" element={<Careers />} />
+                  <Route path="/sitemap" element={<Sitemap />} />
+                  <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                  <Route path="/terms" element={<Terms />} />
+                  <Route path="/cookie-policy" element={<CookiePolicy />} />
+                  <Route path="*" element={<NotFound />} />
+                </Route>
 
-              {/* Admin Routes */}
-              <Route path="/admin/login" element={<Login />} />
-              <Route path="/admin" element={<AdminLayout />}>
-                <Route index element={<Dashboard />} />
-                <Route path="leads" element={<Leads />} />
-                <Route path="messages" element={<AdminMessages />} />
-                <Route path="settings" element={<AdminSettings />} />
-                <Route path="*" element={<Dashboard />} />
-              </Route>
-            </Routes>
-          </Suspense>
-        </BrowserRouter>
+                {/* Admin Routes */}
+                <Route path="/admin/login" element={<Login />} />
+                <Route path="/admin" element={<AdminLayout />}>
+                  <Route index element={<Dashboard />} />
+                  <Route path="leads" element={<Leads />} />
+                  <Route path="messages" element={<AdminMessages />} />
+                  <Route path="settings" element={<AdminSettings />} />
+                  <Route path="*" element={<Dashboard />} />
+                </Route>
+              </Routes>
+            </Suspense>
+          </BrowserRouter>
+        </CurrencyProvider>
       </HelmetProvider>
     </AppErrorBoundary>
   );

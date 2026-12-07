@@ -5,7 +5,7 @@ import {
   MessageCircle, Bot, Cpu, Stethoscope, Sparkles,
 } from 'lucide-react';
 import { useCurrency } from '@/context/CurrencyContext';
-import CurrencySwitcher from '@/components/pricing/CurrencySwitcher';
+import CurrencySwitcher, { AnimatedPrice } from '@/components/pricing/CurrencySwitcher';
 import FeatureComparison from '@/components/pricing/FeatureComparison';
 import {
   websiteServices,
@@ -60,7 +60,7 @@ function ServiceCard({ service, index }: { service: SimpleService; index: number
     <motion.div
       {...fadeUp}
       transition={{ duration: 0.4, delay: index * 0.05 }}
-      className={`rounded-3xl p-6 border shadow-sm bento-tile flex flex-col ${tint}`}
+      className={`rounded-3xl p-5 sm:p-6 border shadow-sm bento-tile flex flex-col ${tint}`}
     >
       <div className="w-11 h-11 rounded-2xl bg-sky-100 flex items-center justify-center text-[#0284C7] mb-4">
         <Icon className="w-5 h-5" aria-hidden="true" />
@@ -69,15 +69,12 @@ function ServiceCard({ service, index }: { service: SimpleService; index: number
       <p className="text-sm text-body leading-relaxed mb-4 flex-1">{service.tagline}</p>
 
       <div className="pt-4 border-t border-sky-200/70">
-        <motion.div
-          key={`${service.id}-${currency}`}
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25 }}
-          className="font-sugo text-3xl font-black text-heading tabular-nums mb-1"
-        >
-          {service.price[currency]}
-        </motion.div>
+        <div className="font-sugo text-2xl sm:text-3xl font-black text-heading tabular-nums mb-1 break-words">
+          <AnimatedPrice
+            currencyKey={`${service.id}-${currency}`}
+            value={service.price[currency]}
+          />
+        </div>
         {service.qualifier && <p className="text-xs text-body mb-3">{service.qualifier}</p>}
         <Link
           to="/book"
@@ -156,17 +153,16 @@ export default function PricingModel() {
                   <p className={`text-sm font-medium mb-4 ${tier.recommended ? 'text-sky-100' : 'text-primary'}`}>
                     {tier.pages}
                   </p>
-                  <motion.div
-                    key={`${tier.id}-${currency}`}
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className={`font-sugo text-4xl font-black tabular-nums mb-5 pb-5 border-b ${
+                  <div
+                    className={`font-sugo text-3xl sm:text-4xl font-black tabular-nums mb-5 pb-5 border-b break-words ${
                       tier.recommended ? 'border-white/20' : 'border-sky-100'
                     }`}
                   >
-                    {tier.price[currency]}
-                  </motion.div>
+                    <AnimatedPrice
+                      currencyKey={`${tier.id}-${currency}`}
+                      value={tier.price[currency]}
+                    />
+                  </div>
                   <Link
                     to="/book"
                     className={`mt-auto block w-full py-2.5 px-5 rounded-full text-center text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap min-h-[42px] leading-[22px] ${
@@ -205,15 +201,12 @@ export default function PricingModel() {
               <p className="font-krisha text-xl tracking-wide text-[#000000]">{omnichannelSetup.name}</p>
               <p className="text-sm text-[#000000]/80">{omnichannelSetup.qualifier}</p>
             </div>
-            <motion.div
-              key={`omni-setup-${currency}`}
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
-              className="font-sugo text-3xl font-black text-[#075985] tabular-nums whitespace-nowrap"
-            >
-              {omnichannelSetup.price[currency]}
-            </motion.div>
+            <div className="font-sugo text-2xl sm:text-3xl font-black text-[#075985] tabular-nums">
+              <AnimatedPrice
+                currencyKey={`omni-setup-${currency}`}
+                value={omnichannelSetup.price[currency]}
+              />
+            </div>
           </motion.div>
 
           <div className="text-center mb-5">
@@ -246,15 +239,12 @@ export default function PricingModel() {
                     </span>
                   )}
                 </div>
-                <motion.div
-                  key={`${tier.id}-${currency}`}
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="font-sugo text-4xl font-black tabular-nums mb-3"
-                >
-                  {tier.price[currency]}
-                </motion.div>
+                <div className="font-sugo text-3xl sm:text-4xl font-black tabular-nums mb-3 break-words">
+                  <AnimatedPrice
+                    currencyKey={`${tier.id}-${currency}`}
+                    value={tier.price[currency]}
+                  />
+                </div>
                 <p className={`text-sm leading-relaxed mb-3 ${tier.recommended ? 'text-sky-50' : 'text-body'}`}>
                   {tier.positioning}
                 </p>
@@ -295,15 +285,12 @@ export default function PricingModel() {
               <p className="text-sm text-sky-100 leading-relaxed mb-5 flex-1">
                 Build a business that operates with AI-powered digital employees. A high-value, custom implementation scoped cleanly to your operations.
               </p>
-              <motion.div
-                key={`fba-${currency}`}
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25 }}
-                className="font-sugo text-4xl font-black tabular-nums mb-5 pb-5 border-b border-white/15"
-              >
-                {fullBusinessAutomation.price[currency]}
-              </motion.div>
+              <div className="font-sugo text-3xl sm:text-4xl font-black tabular-nums mb-5 pb-5 border-b border-white/15 break-words">
+                <AnimatedPrice
+                  currencyKey={`fba-${currency}`}
+                  value={fullBusinessAutomation.price[currency]}
+                />
+              </div>
               <Link
                 to="/book"
                 className="inline-flex items-center justify-center gap-2 bg-[#CEFB3D] text-[#000000] px-6 py-3 rounded-full text-xs sm:text-sm font-extrabold hover:bg-[#BEF264] transition-all whitespace-nowrap min-h-[44px]"
@@ -341,20 +328,31 @@ export default function PricingModel() {
                 <p className="text-primary font-medium text-sm mb-4">{doctorPortfolio.tagline}</p>
 
                 <div className="flex items-end gap-2.5 mb-1">
-                  <span className="text-body line-through text-base tabular-nums">{doctorPortfolio.standard[currency]}</span>
-                  <motion.span
-                    key={`doc-offer-${currency}`}
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="font-sugo text-4xl font-black text-heading tabular-nums"
-                  >
-                    {doctorPortfolio.offer[currency]}
-                  </motion.span>
+                  <AnimatedPrice
+                    currencyKey={`doc-std-${currency}`}
+                    value={
+                      <span className="text-body line-through text-base tabular-nums">
+                        {doctorPortfolio.standard[currency]}
+                      </span>
+                    }
+                  />
+                  <AnimatedPrice
+                    currencyKey={`doc-offer-${currency}`}
+                    value={
+                      <span className="font-sugo text-4xl font-black text-heading tabular-nums">
+                        {doctorPortfolio.offer[currency]}
+                      </span>
+                    }
+                  />
                   <span className="text-xs text-body mb-1">{doctorPortfolio.offerQualifier}</span>
                 </div>
                 <p className="text-xs text-body mb-5">
-                  Plus <span className="font-semibold text-heading">{doctorPortfolio.monthly[currency]}</span> ongoing maintenance.
+                  Plus{' '}
+                  <AnimatedPrice
+                    currencyKey={`doc-monthly-${currency}`}
+                    value={<span className="font-semibold text-heading">{doctorPortfolio.monthly[currency]}</span>}
+                  />{' '}
+                  ongoing maintenance.
                 </p>
 
                 <Link

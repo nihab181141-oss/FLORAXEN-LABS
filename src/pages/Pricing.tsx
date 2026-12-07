@@ -4,7 +4,6 @@ import PricingModel from '@/components/pricing/PricingModel';
 import WhySubscribe from '@/components/pricing/WhySubscribe';
 import ROICalculator from '@/components/pricing/ROICalculator';
 import FinalCTA from '@/components/home/FinalCTA';
-import { CurrencyProvider } from '@/context/CurrencyContext';
 
 export default function PricingPage() {
   return (
@@ -16,11 +15,9 @@ export default function PricingPage() {
       />
 
       <PricingHero />
-      <CurrencyProvider>
-        <PricingModel />
-        <WhySubscribe />
-        <ROICalculator />
-      </CurrencyProvider>
+      <PricingModel />
+      <WhySubscribe />
+      <ROICalculator />
       <FinalCTA />
     </>
   );

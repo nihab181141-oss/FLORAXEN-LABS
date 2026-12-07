@@ -2,8 +2,11 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, Check } from 'lucide-react';
 import { omnichannelTiers, omnichannelSetup } from '@/data/pricingData';
+import { useCurrency, type Currency } from '@/context/CurrencyContext';
+import CurrencySwitcher, { AnimatedPrice } from '@/components/pricing/CurrencySwitcher';
+import { cn } from '@/lib/utils';
 
-const CURRENCY: 'BDT' = 'BDT';
+const CURRENCIES: Currency[] = ['BDT', 'USD', 'EUR'];
 
 const previewDesc: Record<string, string> = {
   'starter-essential': 'For businesses starting with multi-channel automation.',
@@ -32,104 +35,165 @@ const previewFeatures: Record<string, string[]> = {
   ],
 };
 
-const plans = omnichannelTiers.map((tier) => {
-  const [price, period] = tier.price[CURRENCY].split('/');
-  return {
-    name: tier.name,
-    price,
-    period: `/${period}`,
-    desc: previewDesc[tier.id],
-    features: previewFeatures[tier.id],
-    popular: Boolean(tier.recommended),
-  };
-});
-
 export default function Pricing() {
+  const { currency, setCurrency } = useCurrency();
+
   return (
     <section id="pricing" className="py-12 sm:py-16 bg-[#FFFFFF]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-8">
-          <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-2 leading-[0.9]">
+          <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-3 leading-[0.9]">
             Simple, Transparent{' '}
             <span className="font-kage lowercase italic text-[#0284C7]">pricing</span>
           </h2>
-          <p className="text-sm sm:text-base text-body font-medium">
-            One-Time Setup: <span className="font-extrabold text-heading tabular-nums">{omnichannelSetup.price[CURRENCY]}</span>{' '}
+          <p className="text-sm sm:text-base text-body font-medium mb-5">
+            One-Time Setup:{' '}
+            <AnimatedPrice
+              currencyKey={`home-setup-${currency}`}
+              value={
+                <span className="font-extrabold text-heading tabular-nums">
+                  {omnichannelSetup.price[currency]}
+                </span>
+              }
+            />{' '}
             <span className="text-xs text-slate-600">({omnichannelSetup.qualifier})</span>
           </p>
+
+          <div className="flex flex-col items-center gap-2">
+            <CurrencySwitcher />
+            <span className="text-[11px] font-bold tracking-wide text-slate-500">
+              Switch or compare BDT, USD &amp; EUR rates live
+            </span>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 max-w-5xl mx-auto items-stretch">
-          {plans.map((plan, idx) => (
-            <motion.div
-              key={plan.name}
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.22, delay: idx * 0.03 }}
-              className={`bento-tile p-6 sm:p-7 flex flex-col ${
-                plan.popular
-                  ? 'bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#075985] text-white border-[#0284C7]/40 shadow-[0_14px_34px_rgba(30,73,99,0.18)]'
-                  : idx === 2
-                    ? 'bg-[#CEFB3D] border-lime-400 text-heading'
-                    : 'bg-white border-slate-200/90 text-heading'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <h3 className={`font-krisha text-3xl tracking-wide ${plan.popular ? 'text-white' : 'text-heading'}`}>
-                  {plan.name}
-                </h3>
-                {plan.popular && (
-                  <span className="text-xs font-extrabold text-[#CEFB3D]">
-                    Recommended
-                  </span>
+          {omnichannelTiers.map((tier, idx) => {
+            const popular = Boolean(tier.recommended);
+            const isLime = idx === 2;
+            const [price, period] = tier.price[currency].split('/');
+
+            return (
+              <motion.div
+                key={tier.id}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.22, delay: idx * 0.03 }}
+                className={cn(
+                  'bento-tile min-w-0 p-5 sm:p-7 flex flex-col',
+                  popular
+                    ? 'bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#075985] text-white border-[#0284C7]/40 shadow-[0_14px_34px_rgba(30,73,99,0.18)]'
+                    : isLime
+                      ? 'bg-[#CEFB3D] border-lime-400 text-heading'
+                      : 'bg-white border-slate-200/90 text-heading'
                 )}
-              </div>
-              <p className={`text-sm mb-5 ${plan.popular ? 'text-sky-100/90' : 'text-body font-medium'}`}>{plan.desc}</p>
-
-              <div className="mb-5 pb-5 border-b border-current/15">
-                <span className={`font-sugo tabular-nums text-6xl font-black leading-[0.86] ${plan.popular ? 'text-[#CEFB3D]' : 'text-heading'}`}>
-                  {plan.price}
-                </span>
-                <span className={`text-sm font-bold ml-1 ${plan.popular ? 'text-sky-100/90' : 'text-body'}`}>
-                  {plan.period}
-                </span>
-              </div>
-
-              <ul className="space-y-2.5 mb-6 flex-1">
-                {plan.features.map((feat) => (
-                  <li key={feat} className="flex items-start gap-2.5">
-                    <Check
-                      className={`w-4 h-4 mt-0.5 shrink-0 ${plan.popular ? 'text-[#CEFB3D]' : 'text-heading'}`}
-                      aria-hidden="true"
-                    />
-                    <span className={`text-sm font-semibold ${plan.popular ? 'text-white' : 'text-heading'}`}>
-                      {feat}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-
-              <Link
-                to="/book"
-                className={`inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-full text-sm font-extrabold transition-all whitespace-nowrap min-h-[44px] ${
-                  plan.popular
-                    ? 'bg-[#CEFB3D] hover:bg-[#BEF264] text-heading'
-                    : idx === 2
-                      ? 'bg-[#075985] hover:bg-[#0284C7] text-[#CEFB3D]'
-                      : 'bg-[#0284C7] hover:bg-[#075985] text-white'
-                }`}
               >
-                <span>Get Started</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-            </motion.div>
-          ))}
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <h3 className={cn('font-krisha text-3xl tracking-wide', popular ? 'text-white' : 'text-heading')}>
+                    {tier.name}
+                  </h3>
+                  {popular && (
+                    <span className="text-xs font-extrabold text-[#CEFB3D]">
+                      Recommended
+                    </span>
+                  )}
+                </div>
+                <p className={cn('text-sm mb-5', popular ? 'text-sky-100/90' : 'text-body font-medium')}>
+                  {previewDesc[tier.id]}
+                </p>
+
+                <div className="mb-5 pb-5 border-b border-current/15">
+                  <div className="flex items-baseline flex-wrap gap-x-1">
+                    <AnimatedPrice
+                      currencyKey={`home-price-${tier.id}-${currency}`}
+                      value={
+                        <span
+                          className={cn(
+                            'font-sugo tabular-nums text-4xl sm:text-6xl font-black leading-[0.86]',
+                            popular ? 'text-[#CEFB3D]' : 'text-heading'
+                          )}
+                        >
+                          {price}
+                        </span>
+                      }
+                    />
+                    <span className={cn('text-sm font-bold', popular ? 'text-sky-100/90' : 'text-body')}>
+                      /{period}
+                    </span>
+                  </div>
+
+                  {/* All 3 currencies visible side-by-side for instant comparison */}
+                  <div
+                    className="mt-3 flex flex-wrap items-center gap-1.5"
+                    aria-label={`${tier.name} prices in BDT, USD, and EUR`}
+                  >
+                    {CURRENCIES.map((code) => {
+                      const [shortAmount] = tier.price[code].split('/');
+                      const isActive = currency === code;
+                      return (
+                        <button
+                          key={code}
+                          type="button"
+                          onClick={() => setCurrency(code)}
+                          className={cn(
+                            'px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums transition-all duration-200 cursor-pointer',
+                            popular
+                              ? isActive
+                                ? 'bg-[#CEFB3D] text-[#000000] shadow-sm'
+                                : 'bg-white/15 text-sky-100 hover:bg-white/25'
+                              : isLime
+                                ? isActive
+                                  ? 'bg-[#075985] text-[#CEFB3D] shadow-sm'
+                                  : 'bg-[#075985]/10 text-[#000000]/80 hover:bg-[#075985]/20'
+                                : isActive
+                                  ? 'bg-[#0284C7] text-white shadow-sm'
+                                  : 'bg-sky-50 text-slate-700 hover:bg-sky-100'
+                          )}
+                        >
+                          {code} {shortAmount}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <ul className="space-y-2.5 mb-6 flex-1">
+                  {previewFeatures[tier.id].map((feat) => (
+                    <li key={feat} className="flex items-start gap-2.5">
+                      <Check
+                        className={cn('w-4 h-4 mt-0.5 shrink-0', popular ? 'text-[#CEFB3D]' : 'text-heading')}
+                        aria-hidden="true"
+                      />
+                      <span className={cn('text-sm font-semibold', popular ? 'text-white' : 'text-heading')}>
+                        {feat}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                <Link
+                  to="/book"
+                  className={cn(
+                    'inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-full text-sm font-extrabold transition-all whitespace-nowrap min-h-[44px]',
+                    popular
+                      ? 'bg-[#CEFB3D] hover:bg-[#BEF264] text-heading'
+                      : isLime
+                        ? 'bg-[#075985] hover:bg-[#0284C7] text-[#CEFB3D]'
+                        : 'bg-[#0284C7] hover:bg-[#075985] text-white'
+                  )}
+                >
+                  <span>Get Started</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              </motion.div>
+            );
+          })}
         </div>
 
         <div className="mt-7 text-center">
           <Link to="/pricing" className="inline-flex items-center gap-1.5 text-sm font-bold text-heading hover:text-[#0284C7] transition-colors">
-            <span>View Full Pricing, USD/EUR Rates &amp; Comparison</span>
+            <span>View Full Service Pricing, ROI Calculator &amp; Plan Comparison</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>

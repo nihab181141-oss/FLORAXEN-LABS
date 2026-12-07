@@ -29,9 +29,9 @@ export default function WhyAutomation() {
               Turn scattered DMs, manual follow-ups, and disconnected spreadsheets into quiet systems that capture every inquiry.
             </p>
 
-            <div className="grid grid-cols-2 gap-3 text-left">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 text-left">
               {metrics.map((m) => (
-                <div key={m.label} className={`rounded-3xl border p-4 sm:p-5 ${m.cls}`}>
+                <div key={m.label} className={`min-w-0 rounded-3xl border p-4 sm:p-5 ${m.cls}`}>
                   <div className="font-sugo tabular-nums text-4xl sm:text-5xl font-black text-heading leading-[0.88] mb-1.5">
                     {m.figure}
                   </div>
@@ -63,18 +63,18 @@ export default function WhyAutomation() {
                   transition={{ duration: 0.22, delay: idx * 0.02 }}
                   className="grid grid-cols-1 sm:grid-cols-2"
                 >
-                  <div className="px-4 py-3.5 sm:p-4 flex items-center gap-3 bg-[#FFFFFF]/70">
+                  <div className="min-w-0 px-4 py-3.5 sm:p-4 flex items-center gap-3 bg-[#FFFFFF]/70">
                     <span className="w-6 h-6 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center shrink-0">
                       <X className="w-3.5 h-3.5" aria-hidden="true" />
                     </span>
-                    <span className="text-xs sm:text-sm text-body font-medium">{item.traditional}</span>
+                    <span className="text-xs sm:text-sm text-body font-medium break-words">{item.traditional}</span>
                   </div>
 
-                  <div className="px-4 py-3.5 sm:p-4 flex items-center gap-3 bg-[#E0F2FE]/65 border-t sm:border-t-0 sm:border-l border-slate-200/70">
+                  <div className="min-w-0 px-4 py-3.5 sm:p-4 flex items-center gap-3 bg-[#E0F2FE]/65 border-t sm:border-t-0 sm:border-l border-slate-200/70">
                     <span className="w-6 h-6 rounded-full bg-[#CEFB3D] text-heading flex items-center justify-center shrink-0">
                       <Check className="w-3.5 h-3.5" aria-hidden="true" />
                     </span>
-                    <span className="text-xs sm:text-sm text-heading font-bold">{item.ai}</span>
+                    <span className="text-xs sm:text-sm text-heading font-bold break-words">{item.ai}</span>
                   </div>
                 </motion.div>
               ))}

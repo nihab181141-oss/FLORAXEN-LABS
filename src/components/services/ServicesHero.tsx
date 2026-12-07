@@ -50,13 +50,13 @@ export default function ServicesHero() {
           </div>
         </motion.div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 max-w-4xl mx-auto">
           {heroHighlights.map((item) => (
-            <div key={item.label} className={`rounded-3xl px-4 py-4 text-center shadow-sm ${item.bg}`}>
-              <div className="font-sugo text-3xl sm:text-4xl font-black tabular-nums leading-[0.9] mb-1">
+            <div key={item.label} className={`min-w-0 rounded-3xl px-3 py-3.5 sm:px-4 sm:py-4 text-center shadow-sm ${item.bg}`}>
+              <div className="font-sugo text-2xl sm:text-4xl font-black tabular-nums leading-[0.9] mb-1">
                 {item.value}
               </div>
-              <div className="text-xs font-bold opacity-85">{item.label}</div>
+              <div className="text-[11px] sm:text-xs font-bold opacity-85 leading-snug">{item.label}</div>
             </div>
           ))}
         </div>

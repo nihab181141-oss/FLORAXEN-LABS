@@ -24,7 +24,7 @@ export default function WhyFloraxen() {
         </div>
 
         <div className="bento-tile bg-white overflow-hidden">
-          <div className="grid grid-cols-2 border-b border-slate-200/80">
+          <div className="hidden sm:grid sm:grid-cols-2 border-b border-slate-200/80">
             <div className="p-4 sm:p-5 bg-slate-100/70 text-center">
               <h3 className="font-krisha text-lg sm:text-xl tracking-wide text-slate-600">Traditional Business</h3>
             </div>
@@ -35,18 +35,18 @@ export default function WhyFloraxen() {
 
           <div className="divide-y divide-slate-200/70">
             {comparisons.map((item, idx) => (
-              <div key={idx} className="grid grid-cols-2">
+              <div key={idx} className="grid grid-cols-1 sm:grid-cols-2">
                 <motion.div
                   initial={{ opacity: 0, x: -12 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.3, delay: idx * 0.05 }}
-                  className="p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-3 bg-slate-50/50 text-center sm:text-left"
+                  className="min-w-0 p-4 sm:p-5 flex items-center gap-3 bg-slate-50/50 text-left"
                 >
                   <div className="w-6 h-6 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </div>
-                  <span className="text-sm text-body font-medium">{item.traditional}</span>
+                  <span className="text-sm text-body font-medium break-words">{item.traditional}</span>
                 </motion.div>
 
                 <motion.div
@@ -54,12 +54,12 @@ export default function WhyFloraxen() {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.3, delay: idx * 0.05 }}
-                  className="p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-3 bg-sky-50/40 text-center sm:text-left"
+                  className="min-w-0 p-4 sm:p-5 flex items-center gap-3 bg-sky-50/40 border-t sm:border-t-0 sm:border-l border-slate-200/70 text-left"
                 >
                   <div className="w-6 h-6 rounded-full bg-[#CEFB3D] text-[#000000] flex items-center justify-center shrink-0">
                     <Check className="w-3.5 h-3.5" aria-hidden="true" />
                   </div>
-                  <span className="text-sm text-heading font-bold">{item.ai}</span>
+                  <span className="text-sm text-heading font-bold break-words">{item.ai}</span>
                 </motion.div>
               </div>
             ))}

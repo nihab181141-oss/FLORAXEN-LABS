@@ -25,14 +25,14 @@ export default function TrustSection() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
 
           {/* Left Coastal Sky Featured Tile */}
-          <div className="md:col-span-4 rounded-3xl border border-[#0284C7]/20 bg-gradient-to-br from-[#0284C7] via-[#0EA5E9] to-[#38BDF8] p-6 text-white flex flex-col justify-between min-h-[230px] sm:min-h-[260px] shadow-[0_12px_30px_rgba(30,73,99,0.14)]">
-            <div className="flex items-center justify-between text-xs font-bold text-sky-100">
+          <div className="md:col-span-4 min-w-0 rounded-3xl border border-[#0284C7]/20 bg-gradient-to-br from-[#0284C7] via-[#0EA5E9] to-[#38BDF8] p-5 sm:p-6 text-white flex flex-col justify-between min-h-[210px] sm:min-h-[260px] shadow-[0_12px_30px_rgba(30,73,99,0.14)]">
+            <div className="flex items-center justify-between gap-2 text-xs font-bold text-sky-100">
               <span>Floraxen Systems</span>
-              <Cpu className="w-4 h-4" aria-hidden="true" />
+              <Cpu className="w-4 h-4 shrink-0" aria-hidden="true" />
             </div>
 
             <div className="mt-6">
-              <div className="font-sugo tabular-nums text-6xl sm:text-7xl font-black text-[#CEFB3D] leading-[0.86] mb-2">
+              <div className="font-sugo tabular-nums text-5xl sm:text-6xl lg:text-7xl font-black text-[#CEFB3D] leading-[0.86] mb-2">
                 <Counter end={50} suffix="+" />
               </div>
               <p className="text-xs sm:text-sm font-medium text-sky-50 leading-relaxed">
@@ -42,12 +42,12 @@ export default function TrustSection() {
           </div>
 
           {/* Center Warm Linen Bento Tile */}
-          <div className="md:col-span-4 rounded-3xl border border-slate-200/90 bg-white p-6 flex flex-col justify-between min-h-[230px] sm:min-h-[260px]">
+          <div className="md:col-span-4 min-w-0 rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-6 flex flex-col justify-between min-h-[210px] sm:min-h-[260px]">
             <div>
               <p className="text-xs font-bold text-slate-500 mb-1.5">
                 Commitment to measurable ROI
               </p>
-              <div className="font-sugo tabular-nums text-6xl sm:text-7xl font-black text-heading leading-[0.86]">
+              <div className="font-sugo tabular-nums text-5xl sm:text-6xl lg:text-7xl font-black text-heading leading-[0.86]">
                 <Counter end={99} suffix="%" />
               </div>
               <p className="text-xs font-bold text-[#0284C7] mt-1.5">Client Satisfaction</p>
@@ -79,11 +79,11 @@ export default function TrustSection() {
           </div>
 
           {/* Right Stacked Bento Column (Soft Sage + Deep Coastal Slate) */}
-          <div className="md:col-span-4 flex flex-col gap-4">
-            <div className="rounded-3xl border border-lime-400 bg-[#CEFB3D] p-6 flex-1 flex flex-col justify-between text-heading">
+          <div className="md:col-span-4 min-w-0 flex flex-col gap-4">
+            <div className="min-w-0 rounded-3xl border border-lime-400 bg-[#CEFB3D] p-5 sm:p-6 flex-1 flex flex-col justify-between text-heading">
               <div>
                 <p className="text-xs font-bold text-heading/75 mb-1">Workflows Built</p>
-                <div className="font-sugo tabular-nums text-6xl font-black text-heading leading-[0.86]">
+                <div className="font-sugo tabular-nums text-5xl sm:text-6xl font-black text-heading leading-[0.86]">
                   <Counter end={200} suffix="+" />
                 </div>
               </div>
@@ -92,12 +92,12 @@ export default function TrustSection() {
               </p>
             </div>
 
-            <div className="rounded-3xl border border-[#075985] bg-[#075985] p-6 text-white flex items-center justify-between gap-4">
-              <div>
+            <div className="min-w-0 rounded-3xl border border-[#075985] bg-[#075985] p-5 sm:p-6 text-white flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 sm:gap-4">
+              <div className="min-w-0">
                 <p className="text-xs font-bold text-sky-100/80">Hours Reclaimed</p>
                 <p className="text-xs text-sky-100/75 mt-0.5">For client operations</p>
               </div>
-              <div className="font-sugo tabular-nums text-5xl sm:text-6xl font-black text-[#CEFB3D] leading-[0.88]">
+              <div className="font-sugo tabular-nums text-4xl sm:text-6xl font-black text-[#CEFB3D] leading-[0.88] shrink-0">
                 <Counter end={10} suffix="k+" />
               </div>
             </div>

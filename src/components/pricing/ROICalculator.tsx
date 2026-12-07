@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { motion } from 'motion/react';
 import { Calculator } from 'lucide-react';
 import { useCurrency, BDT_CONVERSION_RATE } from '@/context/CurrencyContext';
-import CurrencySwitcher from '@/components/pricing/CurrencySwitcher';
+import CurrencySwitcher, { AnimatedPrice } from '@/components/pricing/CurrencySwitcher';
 
 const HOURLY_RATE_BDT_MIN = 100;
 const HOURLY_RATE_BDT_MAX = 5000;
@@ -101,16 +101,15 @@ export default function ROICalculator() {
                 <label htmlFor="roi-hourly-rate" className="text-sm font-extrabold text-heading">
                   Average Hourly Cost ({symbol})
                 </label>
-                <motion.span
-                  key={`hourly-${currency}`}
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="font-sugo text-2xl font-black text-[#0284C7] tabular-nums"
-                >
-                  {symbol}
-                  {hourlyRateDisplay.toLocaleString()}
-                </motion.span>
+                <AnimatedPrice
+                  currencyKey={`hourly-${currency}`}
+                  value={
+                    <span className="font-sugo text-2xl font-black text-[#0284C7] tabular-nums">
+                      {symbol}
+                      {hourlyRateDisplay.toLocaleString()}
+                    </span>
+                  }
+                />
               </div>
               <input
                 id="roi-hourly-rate"
@@ -132,40 +131,42 @@ export default function ROICalculator() {
             viewport={{ once: true }}
             className="grid grid-cols-1 sm:grid-cols-2 gap-4"
           >
-            <div className="bg-gradient-to-br from-[#0284C7] to-[#0EA5E9] text-white p-7 rounded-3xl shadow-md col-span-1 sm:col-span-2 relative overflow-hidden">
+            <div className="min-w-0 bg-gradient-to-br from-[#0284C7] to-[#0EA5E9] text-white p-5 sm:p-7 rounded-3xl shadow-md col-span-1 sm:col-span-2 relative overflow-hidden">
               <Calculator aria-hidden="true" className="absolute -right-3 -bottom-3 w-28 h-28 opacity-15" />
               <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-sky-100 mb-2">
                 Estimated Yearly Savings
               </p>
-              <motion.div
-                key={`yearly-${currency}`}
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2 }}
-                className="font-sugo text-5xl sm:text-6xl font-black tracking-tight tabular-nums leading-none"
-              >
-                {symbol}
-                {yearlySavings.toLocaleString()}
-              </motion.div>
+              <div className="font-sugo text-4xl sm:text-6xl font-black tracking-tight tabular-nums leading-none break-words">
+                <AnimatedPrice
+                  currencyKey={`yearly-${currency}`}
+                  value={
+                    <>
+                      {symbol}
+                      {yearlySavings.toLocaleString()}
+                    </>
+                  }
+                />
+              </div>
             </div>
 
-            <div className="bg-[#CEFB3D] text-[#000000] p-6 rounded-3xl border border-lime-300 shadow-sm">
+            <div className="min-w-0 bg-[#CEFB3D] text-[#000000] p-5 sm:p-6 rounded-3xl border border-lime-300 shadow-sm">
               <p className="text-xs font-extrabold uppercase tracking-[0.12em] opacity-80 mb-1">Hours Saved / Mo</p>
-              <div className="font-sugo text-4xl font-black tabular-nums leading-none">{hoursSaved.toLocaleString()}h</div>
+              <div className="font-sugo text-3xl sm:text-4xl font-black tabular-nums leading-none">{hoursSaved.toLocaleString()}h</div>
             </div>
 
-            <div className="bg-[#075985] text-white p-6 rounded-3xl border border-sky-800/40 shadow-sm">
+            <div className="min-w-0 bg-[#075985] text-white p-5 sm:p-6 rounded-3xl border border-sky-800/40 shadow-sm">
               <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-sky-200 mb-1">Monthly Savings</p>
-              <motion.div
-                key={`monthly-${currency}`}
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2 }}
-                className="font-sugo text-4xl font-black tabular-nums leading-none text-[#CEFB3D]"
-              >
-                {symbol}
-                {monthlySavings.toLocaleString()}
-              </motion.div>
+              <div className="font-sugo text-3xl sm:text-4xl font-black tabular-nums leading-none text-[#CEFB3D] break-words">
+                <AnimatedPrice
+                  currencyKey={`monthly-${currency}`}
+                  value={
+                    <>
+                      {symbol}
+                      {monthlySavings.toLocaleString()}
+                    </>
+                  }
+                />
+              </div>
             </div>
           </motion.div>
         </div>

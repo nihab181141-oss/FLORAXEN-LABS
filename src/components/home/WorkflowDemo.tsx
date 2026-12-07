@@ -96,13 +96,13 @@ export default function WorkflowDemo() {
           </p>
 
           {/* Interactive Scenario Segmented Control */}
-          <div className="inline-flex flex-wrap justify-center gap-1.5 p-1.5 bg-slate-100 rounded-full border border-slate-200/90">
+          <div className="inline-flex max-w-full flex-wrap justify-center gap-1.5 p-1.5 bg-slate-100 rounded-3xl sm:rounded-full border border-slate-200/90">
             {scenarios.map((s, idx) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => handleSelectScenario(idx)}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap min-h-[38px] ${
+                className={`px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap min-h-[38px] ${
                   scenarioIdx === idx
                     ? 'bg-[#0284C7] text-white shadow-sm'
                     : 'text-heading/75 hover:text-heading'
@@ -116,8 +116,8 @@ export default function WorkflowDemo() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
           {/* Left: Interactive Chat Window */}
-          <div className="lg:col-span-5 flex flex-col">
-            <div className="bento-tile bg-[#F4F9FD] overflow-hidden flex flex-col flex-1 min-h-[320px] sm:min-h-[390px]">
+          <div className="lg:col-span-5 min-w-0 flex flex-col">
+            <div className="bento-tile bg-[#F4F9FD] overflow-hidden flex flex-col flex-1 min-h-[300px] sm:min-h-[390px]">
               <div className="bg-white border-b border-slate-200/80 p-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div>
@@ -187,7 +187,7 @@ export default function WorkflowDemo() {
           </div>
 
           {/* Center: Clickable Workflow Pipeline */}
-          <div className="lg:col-span-4 flex flex-col justify-between gap-2.5">
+          <div className="lg:col-span-4 min-w-0 flex flex-col justify-between gap-2.5">
             {pipelineSteps.map((item) => {
               const Icon = item.icon;
               const isActive = step >= item.activeStep;
@@ -196,7 +196,7 @@ export default function WorkflowDemo() {
                   key={item.id}
                   type="button"
                   onClick={() => setStep(item.activeStep)}
-                  className={`w-full text-left flex items-center gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer min-h-[54px] ${
+                  className={`w-full min-w-0 text-left flex items-center gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer min-h-[54px] ${
                     isActive
                       ? 'bg-[#E0F2FE] border-sky-400 text-heading'
                       : 'bg-white border-slate-200/90 text-slate-600 hover:border-sky-400'
@@ -210,9 +210,9 @@ export default function WorkflowDemo() {
                     <Icon size={18} aria-hidden="true" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm sm:text-base font-extrabold text-heading truncate">{item.label}</div>
+                    <div className="text-sm sm:text-base font-extrabold text-heading leading-snug break-words">{item.label}</div>
                     {item.id === 'ai' && step >= 3 && (
-                      <div className="text-[11px] font-bold text-[#0284C7] truncate mt-0.5">
+                      <div className="text-[11px] font-bold text-[#0284C7] leading-snug mt-0.5 break-words">
                         {activeScenario.intentTags.join(' · ')}
                       </div>
                     )}
@@ -224,7 +224,7 @@ export default function WorkflowDemo() {
           </div>
 
           {/* Right: Live Sync Summary Card (Calm Coastal Slate) */}
-          <div className="lg:col-span-3 flex flex-col">
+          <div className="lg:col-span-3 min-w-0 flex flex-col">
             <div className="rounded-3xl bg-[#075985] text-white p-5 sm:p-6 flex-1 flex flex-col justify-between border border-[#075985] shadow-[0_12px_30px_rgba(30,73,99,0.16)]">
               <div>
                 <div className="flex items-center justify-between mb-4">
