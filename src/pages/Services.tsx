@@ -1,9 +1,23 @@
-import Seo from '@/components/Seo';
+import Seo, { SITE_URL } from '@/components/Seo';
 import ServicesHero from '@/components/services/ServicesHero';
 import ServiceGrid from '@/components/services/ServiceGrid';
 import WhyOurServices from '@/components/services/WhyOurServices';
 import TechnologyStack from '@/components/services/TechnologyStack';
 import FinalCTA from '@/components/home/FinalCTA';
+
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'AI Automation, Chatbots & Custom Web Development Services',
+  serviceType: 'AI Automation & Digital Systems Engineering',
+  description:
+    'Custom AI agents, AI chatbots, WhatsApp and social automation, CRM integrations, workflow automation, and modern website development by Floraxen Labs.',
+  url: `${SITE_URL}/services`,
+  provider: {
+    '@id': `${SITE_URL}/#organization`,
+  },
+  areaServed: 'Worldwide',
+};
 
 export default function Services() {
   return (
@@ -12,6 +26,7 @@ export default function Services() {
         title="AI Automation Services | Floraxen Labs"
         description="Explore Floraxen Labs services: AI agents, chatbots, WhatsApp and social automation, CRM integrations, and workflow automation for growing businesses."
         path="/services"
+        jsonLd={serviceSchema}
       />
 
       <ServicesHero />

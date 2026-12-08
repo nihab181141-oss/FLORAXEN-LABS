@@ -1,3 +1,5 @@
+import nodemailer from 'nodemailer';
+
 export const OFFICIAL_EMAIL = 'floraxenlabs@gmail.com';
 export const WHATSAPP_INTL = '8801902646475';
 export const WHATSAPP_DISPLAY = '+8801902646475';
@@ -28,6 +30,7 @@ export interface ContactSubmissionInput {
 export interface EmailDeliveryStatus {
   sent: boolean;
   recipient: string;
+  provider?: 'resend' | 'gmail_smtp';
   reason?: 'delivered' | 'not_configured' | 'provider_error' | 'filtered';
   error?: string;
 }
@@ -132,6 +135,106 @@ function formatInquiryLabel(type: InquiryType): string {
   }
 }
 
+async function dispatchEmailNotification(params: {
+  replyTo: string;
+  subject: string;
+  html: string;
+  text: string;
+}): Promise<EmailDeliveryStatus> {
+  const resendApiKey = process.env.RESEND_API_KEY?.trim();
+  const resendFrom =
+    process.env.RESEND_FROM_EMAIL?.trim() || 'Floraxen Labs <onboarding@resend.dev>';
+
+  if (resendApiKey) {
+    try {
+      const resendResponse = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: resendFrom,
+          to: [OFFICIAL_EMAIL],
+          reply_to: params.replyTo,
+          subject: params.subject,
+          html: params.html,
+          text: params.text,
+        }),
+      });
+
+      if (resendResponse.ok) {
+        return {
+          sent: true,
+          recipient: OFFICIAL_EMAIL,
+          provider: 'resend',
+          reason: 'delivered',
+        };
+      }
+      const errPayload = await resendResponse.text().catch(() => '');
+      console.error('Resend API delivery error:', resendResponse.status, errPayload);
+      return {
+        sent: false,
+        recipient: OFFICIAL_EMAIL,
+        provider: 'resend',
+        reason: 'provider_error',
+        error: 'Email delivery failed on the provider side.',
+      };
+    } catch (err) {
+      console.error('Resend API request exception:', err);
+      return {
+        sent: false,
+        recipient: OFFICIAL_EMAIL,
+        provider: 'resend',
+        reason: 'provider_error',
+        error: 'Unable to reach email service.',
+      };
+    }
+  }
+
+  const gmailUser = process.env.GMAIL_USER?.trim() || OFFICIAL_EMAIL;
+  const gmailPass = process.env.GMAIL_APP_PASSWORD?.trim();
+
+  if (gmailUser && gmailPass) {
+    try {
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: { user: gmailUser, pass: gmailPass },
+      });
+      await transporter.sendMail({
+        from: `Floraxen Labs <${gmailUser}>`,
+        to: OFFICIAL_EMAIL,
+        replyTo: params.replyTo,
+        subject: params.subject,
+        text: params.text,
+        html: params.html,
+      });
+      return {
+        sent: true,
+        recipient: OFFICIAL_EMAIL,
+        provider: 'gmail_smtp',
+        reason: 'delivered',
+      };
+    } catch (err) {
+      console.error('Gmail SMTP delivery error:', err);
+      return {
+        sent: false,
+        recipient: OFFICIAL_EMAIL,
+        provider: 'gmail_smtp',
+        reason: 'provider_error',
+        error: 'Gmail SMTP delivery failed.',
+      };
+    }
+  }
+
+  return {
+    sent: false,
+    recipient: OFFICIAL_EMAIL,
+    reason: 'not_configured',
+    error: 'Transactional email service (RESEND_API_KEY) is not configured yet.',
+  };
+}
+
 export async function handleContactSubmission(
   rawInput: unknown,
   clientIp = 'unknown'
@@ -155,7 +258,6 @@ export async function handleContactSubmission(
 
   const input = rawInput as ContactSubmissionInput;
 
-  // Honeypot spam filter
   if (typeof input.honeypot === 'string' && input.honeypot.trim().length > 0) {
     return {
       statusCode: 200,
@@ -262,8 +364,7 @@ export async function handleContactSubmission(
     ['Submitted At', timestamp],
   ];
 
-  const plainTextLines = detailRows.map(([k, v]) => `${k}: ${v}`);
-  const plainTextBody = plainTextLines.join('\n');
+  const plainTextBody = detailRows.map(([k, v]) => `${k}: ${v}`).join('\n');
 
   const whatsappSummaryLines = [
     `Hello Floraxen Labs! New ${inquiryLabel}`,
@@ -274,7 +375,9 @@ export async function handleContactSubmission(
     ...(phone ? [`Phone: ${phone}`] : []),
     ...(interest ? [`Interest: ${interest}`] : []),
     ...(industry ? [`Industry: ${industry}`] : []),
-    ...(preferredDate ? [`Preferred Slot: ${preferredDate}${preferredTime ? ` at ${preferredTime}` : ''}`] : []),
+    ...(preferredDate
+      ? [`Preferred Slot: ${preferredDate}${preferredTime ? ` at ${preferredTime}` : ''}`]
+      : []),
     ...(budgetRange ? [`Budget: ${budgetRange}`] : []),
     ...(challenges ? [`Challenges: ${challenges}`] : []),
     ...(goals ? [`Goals: ${goals}`] : []),
@@ -307,125 +410,77 @@ export async function handleContactSubmission(
     </div>
   `.trim();
 
-  // 1. Transactional Email Delivery (Resend)
-  const resendApiKey = process.env.RESEND_API_KEY?.trim();
-  const resendFrom =
-    process.env.RESEND_FROM_EMAIL?.trim() || 'Floraxen Labs <onboarding@resend.dev>';
+  const emailPromise = dispatchEmailNotification({
+    replyTo: email,
+    subject: emailSubject,
+    html: htmlBody,
+    text: plainTextBody,
+  });
 
-  let emailStatus: EmailDeliveryStatus;
-  if (resendApiKey) {
-    try {
-      const resendResponse = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${resendApiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: resendFrom,
-          to: [OFFICIAL_EMAIL],
-          reply_to: email,
-          subject: emailSubject,
-          html: htmlBody,
-          text: plainTextBody,
-        }),
-      });
-
-      if (resendResponse.ok) {
-        emailStatus = {
-          sent: true,
-          recipient: OFFICIAL_EMAIL,
-          reason: 'delivered',
-        };
-      } else {
-        const errPayload = await resendResponse.text().catch(() => '');
-        console.error('Resend API delivery error:', resendResponse.status, errPayload);
-        emailStatus = {
-          sent: false,
-          recipient: OFFICIAL_EMAIL,
-          reason: 'provider_error',
-          error: 'Email delivery failed on the provider side.',
-        };
-      }
-    } catch (err) {
-      console.error('Resend API request exception:', err);
-      emailStatus = {
-        sent: false,
-        recipient: OFFICIAL_EMAIL,
-        reason: 'provider_error',
-        error: 'Unable to reach email service.',
-      };
-    }
-  } else {
-    emailStatus = {
-      sent: false,
-      recipient: OFFICIAL_EMAIL,
-      reason: 'not_configured',
-      error: 'Transactional email service (RESEND_API_KEY) is not configured yet.',
-    };
-  }
-
-  // 2. WhatsApp Business Cloud API Delivery (Optional)
   const waAccessToken = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
   const waPhoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
-  const waRecipient = (process.env.WHATSAPP_RECIPIENT_NUMBER?.trim() || WHATSAPP_INTL).replace(/\D/g, '');
+  const waRecipient = (
+    process.env.WHATSAPP_RECIPIENT_NUMBER?.trim() || WHATSAPP_INTL
+  ).replace(/\D/g, '');
 
-  let whatsappStatus: WhatsAppDeliveryStatus;
-  if (waAccessToken && waPhoneNumberId && waRecipient) {
-    try {
-      const waResponse = await fetch(
-        `https://graph.facebook.com/v21.0/${encodeURIComponent(waPhoneNumberId)}/messages`,
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${waAccessToken}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            messaging_product: 'whatsapp',
-            to: waRecipient,
-            type: 'text',
-            text: { body: formattedMessage.slice(0, 4000) },
-          }),
+  const whatsappPromise = (async (): Promise<WhatsAppDeliveryStatus> => {
+    if (waAccessToken && waPhoneNumberId && waRecipient) {
+      try {
+        const waResponse = await fetch(
+          `https://graph.facebook.com/v21.0/${encodeURIComponent(waPhoneNumberId)}/messages`,
+          {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${waAccessToken}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              messaging_product: 'whatsapp',
+              to: waRecipient,
+              type: 'text',
+              text: { body: formattedMessage.slice(0, 4000) },
+            }),
+          }
+        );
+
+        if (waResponse.ok) {
+          return {
+            sent: true,
+            mode: 'cloud_api',
+            recipient: WHATSAPP_DISPLAY,
+            prefillUrl,
+          };
         }
-      );
-
-      if (waResponse.ok) {
-        whatsappStatus = {
-          sent: true,
-          mode: 'cloud_api',
-          recipient: WHATSAPP_DISPLAY,
-          prefillUrl,
-        };
-      } else {
         const waErr = await waResponse.text().catch(() => '');
         console.error('WhatsApp Cloud API error:', waResponse.status, waErr);
-        whatsappStatus = {
+        return {
           sent: false,
           mode: 'fallback',
           recipient: WHATSAPP_DISPLAY,
           prefillUrl,
           error: 'WhatsApp API could not deliver automatically; use the direct pre-filled link.',
         };
+      } catch (err) {
+        console.error('WhatsApp Cloud API request exception:', err);
+        return {
+          sent: false,
+          mode: 'fallback',
+          recipient: WHATSAPP_DISPLAY,
+          prefillUrl,
+          error: 'Unable to reach WhatsApp Cloud API; use the direct pre-filled link.',
+        };
       }
-    } catch (err) {
-      console.error('WhatsApp Cloud API request exception:', err);
-      whatsappStatus = {
-        sent: false,
-        mode: 'fallback',
-        recipient: WHATSAPP_DISPLAY,
-        prefillUrl,
-        error: 'Unable to reach WhatsApp Cloud API; use the direct pre-filled link.',
-      };
     }
-  } else {
-    whatsappStatus = {
+
+    return {
       sent: false,
       mode: 'fallback',
       recipient: WHATSAPP_DISPLAY,
       prefillUrl,
     };
-  }
+  })();
+
+  const [emailStatus, whatsappStatus] = await Promise.all([emailPromise, whatsappPromise]);
 
   return {
     statusCode: 200,

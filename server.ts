@@ -48,9 +48,15 @@ async function startServer() {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
     app.get('*', (req, res) => {
-      const candidate = path.join(distDir, req.path, 'index.html');
-      if (req.path !== '/' && fs.existsSync(candidate)) {
-        return res.sendFile(candidate);
+      if (req.path !== '/') {
+        const cleanHtml = path.join(distDir, `${req.path.replace(/^\/+|\/+$/g, '')}.html`);
+        if (fs.existsSync(cleanHtml)) {
+          return res.sendFile(cleanHtml);
+        }
+        const nestedIndex = path.join(distDir, req.path, 'index.html');
+        if (fs.existsSync(nestedIndex)) {
+          return res.sendFile(nestedIndex);
+        }
       }
       return res.sendFile(path.join(distDir, 'index.html'));
     });

@@ -1,5 +1,32 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { handleContactSubmission } from '../server/contactService';
+import nodemailer from 'nodemailer';
+
+const OFFICIAL_EMAIL = 'floraxenlabs@gmail.com';
+const WHATSAPP_INTL = '8801902646475';
+const WHATSAPP_DISPLAY = '+8801902646475';
+
+type InquiryType = 'contact' | 'consultation' | 'audit' | 'strategy' | 'quote';
+
+interface ContactSubmissionInput {
+  inquiryType?: InquiryType;
+  name?: string;
+  firstName?: string;
+  company?: string;
+  email?: string;
+  phone?: string;
+  country?: string;
+  website?: string;
+  interest?: string;
+  industry?: string;
+  preferredDate?: string;
+  preferredTime?: string;
+  budgetRange?: string;
+  challenges?: string;
+  goals?: string;
+  message?: string;
+  sourcePage?: string;
+  honeypot?: string;
+}
 
 interface VercelRequest extends IncomingMessage {
   body?: unknown;
@@ -8,32 +35,481 @@ interface VercelRequest extends IncomingMessage {
 }
 
 interface VercelResponse extends ServerResponse {
-  status: (code: number) => VercelResponse;
-  json: (payload: unknown) => void;
+  status?: (code: number) => VercelResponse;
+  json?: (payload: unknown) => void;
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
-    return res.status(405).json({ ok: false, error: 'Method not allowed.' });
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ALLOWED_INQUIRY_TYPES: ReadonlySet<string> = new Set([
+  'contact',
+  'consultation',
+  'audit',
+  'strategy',
+  'quote',
+]);
+
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const MAX_REQUESTS_PER_WINDOW = 8;
+const rateBuckets = new Map<string, number[]>();
+
+function isRateLimited(clientIp: string): boolean {
+  const now = Date.now();
+  const key = clientIp || 'unknown';
+  const existing = rateBuckets.get(key) ?? [];
+  const active = existing.filter((ts) => now - ts < RATE_WINDOW_MS);
+
+  if (active.length >= MAX_REQUESTS_PER_WINDOW) {
+    rateBuckets.set(key, active);
+    return true;
   }
 
-  let parsedBody = req.body;
-  if (typeof parsedBody === 'string') {
-    try {
-      parsedBody = JSON.parse(parsedBody);
-    } catch {
-      return res.status(400).json({ ok: false, error: 'Invalid JSON payload.' });
+  active.push(now);
+  rateBuckets.set(key, active);
+
+  if (rateBuckets.size > 500) {
+    for (const [ip, timestamps] of rateBuckets.entries()) {
+      const fresh = timestamps.filter((ts) => now - ts < RATE_WINDOW_MS);
+      if (fresh.length === 0) rateBuckets.delete(ip);
+      else rateBuckets.set(ip, fresh);
     }
   }
 
-  const forwarded = req.headers['x-forwarded-for'];
-  const clientIp = Array.isArray(forwarded)
-    ? forwarded[0]
-    : typeof forwarded === 'string'
-      ? forwarded.split(',')[0].trim()
-      : req.socket?.remoteAddress || 'unknown';
+  return false;
+}
 
-  const result = await handleContactSubmission(parsedBody, clientIp);
-  return res.status(result.statusCode).json(result.body);
+function cleanText(value: unknown, maxLen: number): string {
+  if (typeof value !== 'string') return '';
+  return value.trim().slice(0, maxLen);
+}
+
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function formatInquiryLabel(type: InquiryType): string {
+  switch (type) {
+    case 'consultation':
+      return 'Consultation Request';
+    case 'audit':
+      return 'Free AI Audit Request';
+    case 'strategy':
+      return 'Strategy Call Request';
+    case 'quote':
+      return 'Custom Project Quote Request';
+    default:
+      return 'Contact Inquiry';
+  }
+}
+
+function sendJson(res: VercelResponse, statusCode: number, payload: unknown) {
+  if (typeof res.status === 'function' && typeof res.json === 'function') {
+    return res.status(statusCode).json(payload);
+  }
+  res.statusCode = statusCode;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.end(JSON.stringify(payload));
+}
+
+async function readRequestBody(req: VercelRequest): Promise<unknown> {
+  if (req.body !== undefined) {
+    if (typeof req.body === 'string') {
+      return JSON.parse(req.body);
+    }
+    if (Buffer.isBuffer(req.body)) {
+      return JSON.parse(req.body.toString('utf8'));
+    }
+    return req.body;
+  }
+
+  const chunks: Buffer[] = [];
+  let totalBytes = 0;
+  for await (const chunk of req) {
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk));
+    totalBytes += buf.length;
+    if (totalBytes > 32 * 1024) {
+      throw new Error('PAYLOAD_TOO_LARGE');
+    }
+    chunks.push(buf);
+  }
+  const raw = Buffer.concat(chunks).toString('utf8').trim();
+  return raw ? JSON.parse(raw) : {};
+}
+
+async function dispatchEmailNotification(params: {
+  replyTo: string;
+  subject: string;
+  html: string;
+  text: string;
+}) {
+  const resendApiKey = process.env.RESEND_API_KEY?.trim();
+  const resendFrom =
+    process.env.RESEND_FROM_EMAIL?.trim() || 'Floraxen Labs <onboarding@resend.dev>';
+
+  if (resendApiKey) {
+    try {
+      const resendResponse = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: resendFrom,
+          to: [OFFICIAL_EMAIL],
+          reply_to: params.replyTo,
+          subject: params.subject,
+          html: params.html,
+          text: params.text,
+        }),
+      });
+
+      if (resendResponse.ok) {
+        return { sent: true, recipient: OFFICIAL_EMAIL, provider: 'resend', reason: 'delivered' };
+      }
+      const errPayload = await resendResponse.text().catch(() => '');
+      console.error('Resend API delivery error:', resendResponse.status, errPayload);
+      return {
+        sent: false,
+        recipient: OFFICIAL_EMAIL,
+        provider: 'resend',
+        reason: 'provider_error',
+        error: 'Email delivery failed on the provider side.',
+      };
+    } catch (err) {
+      console.error('Resend API request exception:', err);
+      return {
+        sent: false,
+        recipient: OFFICIAL_EMAIL,
+        provider: 'resend',
+        reason: 'provider_error',
+        error: 'Unable to reach email service.',
+      };
+    }
+  }
+
+  const gmailUser = process.env.GMAIL_USER?.trim() || OFFICIAL_EMAIL;
+  const gmailPass = process.env.GMAIL_APP_PASSWORD?.trim();
+
+  if (gmailUser && gmailPass) {
+    try {
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: { user: gmailUser, pass: gmailPass },
+      });
+      await transporter.sendMail({
+        from: `Floraxen Labs <${gmailUser}>`,
+        to: OFFICIAL_EMAIL,
+        replyTo: params.replyTo,
+        subject: params.subject,
+        text: params.text,
+        html: params.html,
+      });
+      return { sent: true, recipient: OFFICIAL_EMAIL, provider: 'gmail_smtp', reason: 'delivered' };
+    } catch (err) {
+      console.error('Gmail SMTP delivery error:', err);
+      return {
+        sent: false,
+        recipient: OFFICIAL_EMAIL,
+        provider: 'gmail_smtp',
+        reason: 'provider_error',
+        error: 'Gmail SMTP delivery failed.',
+      };
+    }
+  }
+
+  return {
+    sent: false,
+    recipient: OFFICIAL_EMAIL,
+    reason: 'not_configured',
+    error: 'Transactional email service (RESEND_API_KEY) is not configured yet.',
+  };
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  try {
+    if (req.method !== 'POST') {
+      res.setHeader('Allow', 'POST');
+      return sendJson(res, 405, { ok: false, error: 'Method not allowed.' });
+    }
+
+    let rawInput: unknown;
+    try {
+      rawInput = await readRequestBody(req);
+    } catch (err) {
+      if (err instanceof Error && err.message === 'PAYLOAD_TOO_LARGE') {
+        return sendJson(res, 413, { ok: false, error: 'Request payload is too large.' });
+      }
+      return sendJson(res, 400, { ok: false, error: 'Invalid JSON payload.' });
+    }
+
+    if (!rawInput || typeof rawInput !== 'object') {
+      return sendJson(res, 400, { ok: false, error: 'Invalid request body.' });
+    }
+
+    const forwarded = req.headers['x-forwarded-for'];
+    const clientIp = Array.isArray(forwarded)
+      ? forwarded[0]
+      : typeof forwarded === 'string'
+        ? forwarded.split(',')[0].trim()
+        : req.socket?.remoteAddress || 'unknown';
+
+    if (isRateLimited(clientIp)) {
+      return sendJson(res, 429, {
+        ok: false,
+        error: `Too many requests from this network. Please wait a few minutes or message us directly on WhatsApp (${WHATSAPP_DISPLAY}).`,
+      });
+    }
+
+    const input = rawInput as ContactSubmissionInput;
+
+    if (typeof input.honeypot === 'string' && input.honeypot.trim().length > 0) {
+      return sendJson(res, 200, {
+        ok: true,
+        ignored: true,
+        email: { sent: false, recipient: OFFICIAL_EMAIL, reason: 'filtered' },
+        whatsapp: {
+          sent: false,
+          mode: 'fallback',
+          recipient: WHATSAPP_DISPLAY,
+          prefillUrl: `https://wa.me/${WHATSAPP_INTL}`,
+        },
+      });
+    }
+
+    const rawType = typeof input.inquiryType === 'string' ? input.inquiryType.trim() : 'contact';
+    const inquiryType: InquiryType = ALLOWED_INQUIRY_TYPES.has(rawType)
+      ? (rawType as InquiryType)
+      : 'contact';
+
+    const fullName = cleanText(input.name ?? input.firstName, 120);
+    const company = cleanText(input.company, 140);
+    const email = cleanText(input.email, 200);
+    const phone = cleanText(input.phone, 40);
+    const country = cleanText(input.country, 80);
+    const website = cleanText(input.website, 300);
+    const interest = cleanText(input.interest, 120);
+    const industry = cleanText(input.industry, 100);
+    const preferredDate = cleanText(input.preferredDate, 40);
+    const preferredTime = cleanText(input.preferredTime, 40);
+    const budgetRange = cleanText(input.budgetRange, 80);
+    const challenges = cleanText(input.challenges, 2500);
+    const goals = cleanText(input.goals, 2500);
+    const message = cleanText(input.message, 3000);
+    const sourcePage = cleanText(input.sourcePage, 160) || '/';
+
+    if (fullName.length < 2) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'Please enter your full name (at least 2 characters).',
+      });
+    }
+
+    if (!email || !EMAIL_REGEX.test(email)) {
+      return sendJson(res, 400, { ok: false, error: 'Please enter a valid email address.' });
+    }
+
+    if (inquiryType === 'consultation' || inquiryType === 'audit' || inquiryType === 'strategy') {
+      if (phone.replace(/\D/g, '').length < 7) {
+        return sendJson(res, 400, {
+          ok: false,
+          error: 'Please enter a valid phone or WhatsApp number.',
+        });
+      }
+    } else if (phone && phone.replace(/\D/g, '').length < 7) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'Please enter a valid phone number or leave it blank.',
+      });
+    }
+
+    if (website && !isValidHttpUrl(website)) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'Website URL must start with http:// or https://.',
+      });
+    }
+
+    const combinedBodyText = [message, challenges, goals].filter(Boolean).join(' ').trim();
+    if (combinedBodyText.length < 3) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'Please share details about your inquiry or project.',
+      });
+    }
+
+    const inquiryId = `FLX-${Date.now().toString(36).toUpperCase()}`;
+    const timestamp = new Date().toISOString();
+    const inquiryLabel = formatInquiryLabel(inquiryType);
+
+    const detailRows: Array<[string, string]> = [
+      ['Reference ID', inquiryId],
+      ['Inquiry Type', inquiryLabel],
+      ['Full Name', fullName],
+      ['Email', email],
+      ...(company ? [['Company', company] as [string, string]] : []),
+      ...(phone ? [['Phone / WhatsApp', phone] as [string, string]] : []),
+      ...(country ? [['Country', country] as [string, string]] : []),
+      ...(industry ? [['Industry', industry] as [string, string]] : []),
+      ...(interest ? [['Service Interested In', interest] as [string, string]] : []),
+      ...(website ? [['Website', website] as [string, string]] : []),
+      ...(preferredDate ? [['Preferred Date', preferredDate] as [string, string]] : []),
+      ...(preferredTime ? [['Preferred Time', preferredTime] as [string, string]] : []),
+      ...(budgetRange ? [['Budget Range', budgetRange] as [string, string]] : []),
+      ...(challenges ? [['Challenges', challenges] as [string, string]] : []),
+      ...(goals ? [['Goals', goals] as [string, string]] : []),
+      ...(message ? [['Message', message] as [string, string]] : []),
+      ['Source Page', sourcePage],
+      ['Submitted At', timestamp],
+    ];
+
+    const plainTextBody = detailRows.map(([k, v]) => `${k}: ${v}`).join('\n');
+
+    const whatsappSummaryLines = [
+      `Hello Floraxen Labs! New ${inquiryLabel}`,
+      '',
+      `Name: ${fullName}`,
+      ...(company ? [`Company: ${company}`] : []),
+      `Email: ${email}`,
+      ...(phone ? [`Phone: ${phone}`] : []),
+      ...(interest ? [`Interest: ${interest}`] : []),
+      ...(industry ? [`Industry: ${industry}`] : []),
+      ...(preferredDate
+        ? [`Preferred Slot: ${preferredDate}${preferredTime ? ` at ${preferredTime}` : ''}`]
+        : []),
+      ...(budgetRange ? [`Budget: ${budgetRange}`] : []),
+      ...(challenges ? [`Challenges: ${challenges}`] : []),
+      ...(goals ? [`Goals: ${goals}`] : []),
+      ...(message ? [`Message: ${message}`] : []),
+      '',
+      `Ref: ${inquiryId}`,
+    ];
+    const formattedMessage = whatsappSummaryLines.join('\n');
+    const prefillUrl = `https://wa.me/${WHATSAPP_INTL}?text=${encodeURIComponent(formattedMessage)}`;
+
+    const emailSubject = `New ${inquiryLabel} — ${fullName}${company ? ` (${company})` : ''}`;
+    const mailtoFallbackUrl = `mailto:${OFFICIAL_EMAIL}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(plainTextBody)}`;
+
+    const htmlRows = detailRows
+      .map(
+        ([label, val]) =>
+          `<tr><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#0f172a;vertical-align:top;width:180px;">${escapeHtml(label)}</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#334155;white-space:pre-wrap;">${escapeHtml(val)}</td></tr>`
+      )
+      .join('');
+
+    const htmlBody = `
+      <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;">
+        <div style="background:linear-gradient(135deg,#075985,#0284C7);padding:24px;color:#ffffff;">
+          <p style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#CEFB3D;">Floraxen Labs Lead System</p>
+          <h1 style="margin:0;font-size:22px;font-weight:800;">${escapeHtml(inquiryLabel)}</h1>
+        </div>
+        <div style="padding:20px;">
+          <table style="width:100%;border-collapse:collapse;font-size:14px;">${htmlRows}</table>
+        </div>
+      </div>
+    `.trim();
+
+    const waAccessToken = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
+    const waPhoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+    const waRecipient = (
+      process.env.WHATSAPP_RECIPIENT_NUMBER?.trim() || WHATSAPP_INTL
+    ).replace(/\D/g, '');
+
+    const whatsappPromise = (async () => {
+      if (waAccessToken && waPhoneNumberId && waRecipient) {
+        try {
+          const waResponse = await fetch(
+            `https://graph.facebook.com/v21.0/${encodeURIComponent(waPhoneNumberId)}/messages`,
+            {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${waAccessToken}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                messaging_product: 'whatsapp',
+                to: waRecipient,
+                type: 'text',
+                text: { body: formattedMessage.slice(0, 4000) },
+              }),
+            }
+          );
+
+          if (waResponse.ok) {
+            return {
+              sent: true,
+              mode: 'cloud_api',
+              recipient: WHATSAPP_DISPLAY,
+              prefillUrl,
+            };
+          }
+          const waErr = await waResponse.text().catch(() => '');
+          console.error('WhatsApp Cloud API error:', waResponse.status, waErr);
+          return {
+            sent: false,
+            mode: 'fallback',
+            recipient: WHATSAPP_DISPLAY,
+            prefillUrl,
+            error: 'WhatsApp API could not deliver automatically; use the direct pre-filled link.',
+          };
+        } catch (err) {
+          console.error('WhatsApp Cloud API request exception:', err);
+          return {
+            sent: false,
+            mode: 'fallback',
+            recipient: WHATSAPP_DISPLAY,
+            prefillUrl,
+            error: 'Unable to reach WhatsApp Cloud API; use the direct pre-filled link.',
+          };
+        }
+      }
+
+      return {
+        sent: false,
+        mode: 'fallback',
+        recipient: WHATSAPP_DISPLAY,
+        prefillUrl,
+      };
+    })();
+
+    const [emailStatus, whatsappStatus] = await Promise.all([
+      dispatchEmailNotification({
+        replyTo: email,
+        subject: emailSubject,
+        html: htmlBody,
+        text: plainTextBody,
+      }),
+      whatsappPromise,
+    ]);
+
+    return sendJson(res, 200, {
+      ok: true,
+      inquiryId,
+      inquiryLabel,
+      timestamp,
+      email: emailStatus,
+      whatsapp: whatsappStatus,
+      mailtoFallbackUrl,
+      formattedMessage,
+    });
+  } catch (err) {
+    console.error('Unhandled /api/contact error:', err);
+    return sendJson(res, 500, {
+      ok: false,
+      error: 'Unexpected server error while processing your request.',
+    });
+  }
 }

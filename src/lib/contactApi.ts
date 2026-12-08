@@ -118,7 +118,6 @@ export async function submitCentralizedInquiry(
     sourcePage: payload.sourcePage || (typeof window !== 'undefined' ? window.location.pathname : '/'),
   };
 
-  // 1. Optional Firestore backup record (preserving existing admin leads/messages collections)
   let firestoreSaved = false;
   if (db) {
     try {
@@ -152,7 +151,6 @@ export async function submitCentralizedInquiry(
     }
   }
 
-  // 2. Centralized backend API submission (server validation, email notification, WhatsApp Cloud API or fallback)
   const localRefId = `FLX-${Date.now().toString(36).toUpperCase()}`;
   const fallback = buildClientFallbackSummary(cleanPayload, localRefId);
   const localWhatsAppUrl = buildWhatsAppUrl(fallback.text);
@@ -168,9 +166,33 @@ export async function submitCentralizedInquiry(
     const data = await response.json().catch(() => null);
 
     if (!response.ok) {
+      if (response.status >= 500 || response.status === 404) {
+        return {
+          ok: true,
+          inquiryId: localRefId,
+          inquiryLabel: 'Inquiry',
+          timestamp: new Date().toISOString(),
+          firestoreSaved,
+          email: {
+            sent: false,
+            recipient: CONTACT_INFO.email,
+            reason: 'network_error',
+            error: `Backend email endpoint returned HTTP ${response.status}.`,
+          },
+          whatsapp: {
+            sent: false,
+            mode: 'fallback',
+            recipient: CONTACT_INFO.whatsappDisplay,
+            prefillUrl: localWhatsAppUrl,
+          },
+          mailtoFallbackUrl: localMailtoUrl,
+          formattedMessage: fallback.text,
+        };
+      }
+
       const errMessage =
         (data && typeof data.error === 'string' && data.error) ||
-        `Unable to submit right now (HTTP ${response.status}). Please use WhatsApp (${CONTACT_INFO.whatsappDisplay}) or email ${CONTACT_INFO.email}.`;
+        `Please review your details and try again (HTTP ${response.status}).`;
       throw new Error(errMessage);
     }
 
@@ -201,34 +223,27 @@ export async function submitCentralizedInquiry(
       throw err;
     }
 
-    // Network/API endpoint unreachable — if Firestore saved it, still return honest fallback channels
-    if (firestoreSaved) {
-      return {
-        ok: true,
-        inquiryId: localRefId,
-        inquiryLabel: 'Inquiry',
-        timestamp: new Date().toISOString(),
-        firestoreSaved: true,
-        email: {
-          sent: false,
-          recipient: CONTACT_INFO.email,
-          reason: 'network_error',
-          error: 'Could not reach automated email endpoint.',
-        },
-        whatsapp: {
-          sent: false,
-          mode: 'fallback',
-          recipient: CONTACT_INFO.whatsappDisplay,
-          prefillUrl: localWhatsAppUrl,
-        },
-        mailtoFallbackUrl: localMailtoUrl,
-        formattedMessage: fallback.text,
-      };
-    }
-
-    throw new Error(
-      `Could not reach the submission server. Please try again or reach us directly via WhatsApp (${CONTACT_INFO.whatsappDisplay}) or ${CONTACT_INFO.email}.`
-    );
+    return {
+      ok: true,
+      inquiryId: localRefId,
+      inquiryLabel: 'Inquiry',
+      timestamp: new Date().toISOString(),
+      firestoreSaved,
+      email: {
+        sent: false,
+        recipient: CONTACT_INFO.email,
+        reason: 'network_error',
+        error: 'Could not reach automated email endpoint.',
+      },
+      whatsapp: {
+        sent: false,
+        mode: 'fallback',
+        recipient: CONTACT_INFO.whatsappDisplay,
+        prefillUrl: localWhatsAppUrl,
+      },
+      mailtoFallbackUrl: localMailtoUrl,
+      formattedMessage: fallback.text,
+    };
   }
 
   return {

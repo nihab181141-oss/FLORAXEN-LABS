@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 
 const SITE_NAME = 'Floraxen Labs';
-const SITE_URL = 'https://floraxenlabs.vercel.app';
+const SITE_URL = 'https://floraxen-labs.vercel.app';
 const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 const DEFAULT_DESCRIPTION =
   'Floraxen Labs is an AI automation and digital solutions studio building AI agents, chatbots, custom websites, and connected business systems for growing businesses.';
@@ -60,6 +60,9 @@ export default function Seo({
     blog: 'Blog',
     careers: 'Careers',
     sitemap: 'Sitemap',
+    'privacy-policy': 'Privacy Policy',
+    terms: 'Terms & Conditions',
+    'cookie-policy': 'Cookie Policy',
     'case-study': 'Portfolio',
   };
   const generatedBreadcrumb = routeSegments.length > 0 && !hasBreadcrumbSchema ? {

@@ -1,4 +1,16 @@
 {
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        { "type": "host", "value": "floraxenlabs.vercel.app" }
+      ],
+      "destination": "https://floraxen-labs.vercel.app/$1",
+      "statusCode": 301
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

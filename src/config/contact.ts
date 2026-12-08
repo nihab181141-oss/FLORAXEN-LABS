@@ -6,7 +6,7 @@ export const CONTACT_INFO = {
   whatsappDisplay: '+8801902646475',
   whatsappIntl: '8801902646475',
   whatsappUrl: 'https://wa.me/8801902646475',
-  websiteUrl: 'https://floraxenlabs.vercel.app',
+  websiteUrl: 'https://floraxen-labs.vercel.app',
 } as const;
 
 export function buildWhatsAppUrl(prefilledMessage?: string): string {

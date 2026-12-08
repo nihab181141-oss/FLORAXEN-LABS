@@ -40,7 +40,7 @@ function downloadIcsEvent(dateStr: string, timeStr: string, company: string) {
     'VERSION:2.0',
     'PRODID:-//Floraxen Labs//Consultation//EN',
     'BEGIN:VEVENT',
-    `UID:floraxen-${Date.now()}@floraxenlabs.vercel.app`,
+    `UID:floraxen-${Date.now()}@floraxen-labs.vercel.app`,
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
     `DTSTART:${start}`,
     'DURATION:PT30M',
