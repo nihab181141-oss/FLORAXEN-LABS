@@ -5,28 +5,28 @@ import { cn } from '@/lib/utils';
 
 const faqs = [
   {
-    q: 'What is AI Automation?',
-    a: 'AI Automation uses intelligent workflows and software to handle repetitive tasks like answering customer queries, qualifying leads, organizing CRM data, and booking appointments.',
+    q: 'What is AI Automation, and how does it help my business?',
+    a: 'AI Automation uses dependable software workflows and trained assistants to handle repetitive tasks — replying to inquiries in seconds, qualifying leads, updating your CRM, and booking calls so your team stays focused on high-value client work.',
   },
   {
     q: 'How long does setup take?',
-    a: 'Most standard automations, custom websites, and AI chatbots launch within 7 to 14 days depending on required integrations.',
+    a: 'Most custom websites, AI chatbots, and omnichannel automation workflows launch within 7 to 14 days — engineered cleanly around your tools with zero disruption to ongoing operations.',
   },
   {
     q: 'Do you provide support after launch?',
-    a: 'Yes, our monthly plans include ongoing monitoring, prompt optimization, API updates, and priority technical support.',
+    a: 'Yes. Every ongoing plan includes active 24/7 workflow monitoring, model updates, prompt tuning based on real conversations, and priority technical support so your systems keep improving.',
   },
   {
-    q: 'Can you integrate WhatsApp and Instagram?',
-    a: 'Absolutely. We specialize in omnichannel automation connecting WhatsApp, Instagram, Facebook, Email, and your CRM into one unified flow.',
+    q: 'Can you integrate WhatsApp, Instagram, and Facebook together?',
+    a: 'Yes. We unify WhatsApp, Instagram DMs, Facebook Messenger, Email, and your CRM into one reliable omnichannel system so no inquiry ever slips through the cracks.',
   },
   {
-    q: 'Can you automate existing websites?',
-    a: 'Yes, we integrate AI chat, lead capture, and CRM webhooks directly into almost any existing website or CMS.',
+    q: 'Can you upgrade or automate our existing website?',
+    a: 'Yes — without rebuilding from scratch. We plug AI chat, instant lead capture, calendar scheduling, and CRM webhooks directly into your current website or CMS.',
   },
   {
-    q: 'Can you build custom AI agents?',
-    a: 'Yes. Beyond standard chat, we engineer task-specific AI agents capable of multi-step workflows, research, and deep system integrations.',
+    q: 'Can you build custom AI agents around our exact workflow?',
+    a: 'Yes. Beyond standard chat, we design tailor-made AI agents and custom business software built specifically around your sales pipeline, booking rules, and internal processes.',
   },
 ];
 

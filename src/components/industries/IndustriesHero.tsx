@@ -25,7 +25,7 @@ export default function IndustriesHero() {
             </span>
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-8">
-            From healthcare to real estate and SaaS, Floraxen Labs engineers intelligent automation systems tuned to your sector.
+            From healthcare clinics to real estate and e-commerce, Floraxen Labs builds custom automation tuned to convert your industry&apos;s inquiries faster.
           </p>
         </motion.div>
 

@@ -7,7 +7,7 @@ const services = [
     num: '01',
     icon: Bot,
     title: 'AI Chatbots & Concierges',
-    desc: 'Custom conversational assistants trained on your offers, bookings, and FAQs across web and social channels.',
+    desc: 'Turn website visitors into qualified leads and booked calls around the clock — trained directly on your offers and FAQs.',
     span: 'lg:col-span-6',
     tileCls: 'bg-gradient-to-br from-[#0284C7] to-[#0EA5E9] border-[#0284C7]/30 text-white',
     iconCls: 'bg-[#CEFB3D] text-heading',
@@ -17,7 +17,7 @@ const services = [
     num: '02',
     icon: MessageCircle,
     title: 'WhatsApp & Social DMs',
-    desc: 'Instant auto-replies, lead qualification, and appointment booking inside the channels customers already use.',
+    desc: 'Never leave a buyer waiting. Automate instant replies, lead qualification, and bookings right inside WhatsApp, IG, and Messenger.',
     span: 'lg:col-span-3',
     tileCls: 'bg-[#CEFB3D] border-lime-400 text-heading',
     iconCls: 'bg-[#075985] text-[#CEFB3D]',
@@ -27,7 +27,7 @@ const services = [
     num: '03',
     icon: Users,
     title: 'CRM & Pipeline Sync',
-    desc: 'Zero lost leads. Contacts, deal stages, and follow-up reminders stay cleanly organized automatically.',
+    desc: 'Eliminate lost deals and manual data entry. Every inquiry, stage update, and team reminder stays cleanly organized.',
     span: 'lg:col-span-3',
     tileCls: 'bg-white border-slate-200/90 text-heading',
     iconCls: 'bg-[#E0F2FE] text-[#0284C7]',
@@ -37,7 +37,7 @@ const services = [
     num: '04',
     icon: Workflow,
     title: 'Workflow Automation',
-    desc: 'Connect existing tools and forms so internal approvals and updates happen without copy-pasting.',
+    desc: 'Reclaim hours every week by connecting your forms, spreadsheets, and internal tools so handoffs happen automatically.',
     span: 'lg:col-span-4',
     tileCls: 'bg-white border-slate-200/90 text-heading',
     iconCls: 'bg-[#E0F2FE] text-[#0284C7]',
@@ -47,7 +47,7 @@ const services = [
     num: '05',
     icon: Mail,
     title: 'Email & Lead Nurturing',
-    desc: 'Timely behavior-triggered follow-ups that keep every warm prospect moving toward a booked call.',
+    desc: 'Convert hesitant prospects into paying clients with timely, automated follow-ups triggered by real customer actions.',
     span: 'lg:col-span-4',
     tileCls: 'bg-[#E0F2FE] border-sky-200 text-heading',
     iconCls: 'bg-[#0284C7] text-white',
@@ -57,7 +57,7 @@ const services = [
     num: '06',
     icon: Calendar,
     title: 'Custom Web & Booking',
-    desc: 'Modern, fast conversion websites integrated directly with calendar scheduling and CRM routing.',
+    desc: 'Elevate your brand with a fast, high-converting website built to showcase authority and book appointments effortlessly.',
     span: 'lg:col-span-4',
     tileCls: 'bg-[#075985] border-[#075985] text-white',
     iconCls: 'bg-[#CEFB3D] text-heading',
@@ -67,8 +67,8 @@ const services = [
 
 const foundationNotes = [
   { icon: Zap, label: '7–14 day live deployment' },
-  { icon: ShieldCheck, label: 'Role-scoped API security' },
-  { icon: Workflow, label: 'Works with your existing stack' },
+  { icon: ShieldCheck, label: 'Enterprise-grade data security' },
+  { icon: Workflow, label: 'Integrates cleanly with your current tools' },
 ];
 
 export default function ServicesPreview() {
@@ -82,14 +82,14 @@ export default function ServicesPreview() {
               <span className="font-kage lowercase italic text-[#0284C7]">capabilities</span>
             </h2>
             <p className="text-sm sm:text-base text-body font-medium">
-              Focused automation systems designed around your actual customer journey.
+              Practical digital systems engineered to save hours, elevate customer trust, and grow revenue without extra overhead.
             </p>
           </div>
           <Link
             to="/services"
             className="mx-auto md:mx-0 inline-flex items-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap shrink-0 min-h-[44px]"
           >
-            <span>Explore All 25+ Services</span>
+            <span>Explore Our Services</span>
             <span className="w-7 h-7 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </span>

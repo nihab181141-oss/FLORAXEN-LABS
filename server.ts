@@ -1,0 +1,67 @@
+import express from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createServer as createViteServer } from 'vite';
+import { handleContactSubmission } from './server/contactService';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PORT = Number(process.env.PORT) || 3000;
+const isProduction = process.env.NODE_ENV === 'production';
+
+async function startServer() {
+  const app = express();
+  app.set('trust proxy', 1);
+  app.use(express.json({ limit: '32kb' }));
+
+  app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok' });
+  });
+
+  app.post('/api/contact', async (req, res) => {
+    try {
+      const forwarded = req.headers['x-forwarded-for'];
+      const clientIp = Array.isArray(forwarded)
+        ? forwarded[0]
+        : typeof forwarded === 'string'
+          ? forwarded.split(',')[0].trim()
+          : req.ip || 'unknown';
+
+      const result = await handleContactSubmission(req.body, clientIp);
+      res.status(result.statusCode).json(result.body);
+    } catch (error) {
+      console.error('Unhandled /api/contact error:', error);
+      res.status(500).json({
+        ok: false,
+        error: 'Internal server error while processing your request.',
+      });
+    }
+  });
+
+  if (!isProduction) {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.resolve(__dirname, 'dist');
+    app.use(express.static(distDir));
+    app.get('*', (req, res) => {
+      const candidate = path.join(distDir, req.path, 'index.html');
+      if (req.path !== '/' && fs.existsSync(candidate)) {
+        return res.sendFile(candidate);
+      }
+      return res.sendFile(path.join(distDir, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Floraxen Labs server running on http://0.0.0.0:${PORT}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start Floraxen Labs server:', err);
+  process.exit(1);
+});

@@ -45,7 +45,7 @@ export default function ROICalculator() {
             Calculate Your <span className="font-kage lowercase italic text-[#0284C7]">roi</span>
           </h2>
           <p className="text-sm sm:text-base text-body mb-5">
-            See how much time and operational budget AI automation returns to your team.
+            See how much payroll budget and staff time your business loses each year to manual tasks — and reclaim with automation.
           </p>
           <div className="flex justify-center">
             <CurrencySwitcher />

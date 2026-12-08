@@ -17,7 +17,7 @@ export default function BookingHero() {
             <span className="font-kage lowercase italic text-[#CEFB3D]">consultation</span>
           </h1>
           <p className="text-sm sm:text-base md:text-lg text-sky-50/95 leading-relaxed max-w-2xl mx-auto">
-            Ready to scale your operations with AI? Pick a time with our team to map out your automation roadmap.
+            Ready to reclaim hours and capture every lead? Pick a convenient slot to discuss your business and map a clear, practical execution roadmap.
           </p>
         </motion.div>
       </div>

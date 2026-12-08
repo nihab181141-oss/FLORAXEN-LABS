@@ -3,14 +3,14 @@ import { motion } from 'motion/react';
 import { ArrowRight, Building2, Briefcase, GraduationCap, HeartPulse, Scale, ShoppingBag, Utensils, Hotel } from 'lucide-react';
 
 const industries = [
-  { icon: HeartPulse, name: 'Healthcare', desc: 'Patient onboarding, clinic bookings, and instant FAQs.', bg: 'bg-[#E0F2FE] border-sky-200', iconCls: 'bg-[#0284C7] text-white' },
-  { icon: Building2, name: 'Real Estate', desc: 'Lead qualification, property matching, and viewings.', bg: 'bg-[#CEFB3D] border-lime-400', iconCls: 'bg-[#075985] text-[#CEFB3D]' },
-  { icon: ShoppingBag, name: 'E-commerce', desc: 'Order tracking, recommendations, and cart recovery.', bg: 'bg-white border-slate-200/90', iconCls: 'bg-[#E0F2FE] text-[#0284C7]' },
-  { icon: Scale, name: 'Law Firms', desc: 'Client intake forms, case updates, and document prep.', bg: 'bg-[#075985] border-[#075985] text-white', iconCls: 'bg-[#CEFB3D] text-heading', dark: true },
-  { icon: Briefcase, name: 'Agencies', desc: 'Client reporting, lead scoring, and onboarding sync.', bg: 'bg-[#F4F9FD] border-slate-200/90', iconCls: 'bg-white text-[#0284C7]' },
-  { icon: Utensils, name: 'Restaurants', desc: 'Table reservations, menu chat, and order updates.', bg: 'bg-white border-slate-200/90', iconCls: 'bg-[#0284C7] text-white' },
-  { icon: Hotel, name: 'Hotels', desc: 'Room booking, guest concierge, and instant support.', bg: 'bg-[#E0F2FE] border-sky-200', iconCls: 'bg-[#075985] text-[#CEFB3D]' },
-  { icon: GraduationCap, name: 'Education', desc: 'Admissions inquiries, enrollment, and schedules.', bg: 'bg-[#CEFB3D] border-lime-400', iconCls: 'bg-[#075985] text-[#CEFB3D]' },
+  { icon: HeartPulse, name: 'Healthcare', desc: 'Eliminate front-desk backlogs with instant patient booking and FAQs.', bg: 'bg-[#E0F2FE] border-sky-200', iconCls: 'bg-[#0284C7] text-white' },
+  { icon: Building2, name: 'Real Estate', desc: 'Qualify buyer intent fast and book property viewings automatically.', bg: 'bg-[#CEFB3D] border-lime-400', iconCls: 'bg-[#075985] text-[#CEFB3D]' },
+  { icon: ShoppingBag, name: 'E-commerce', desc: 'Recover abandoned carts and resolve order questions without delay.', bg: 'bg-white border-slate-200/90', iconCls: 'bg-[#E0F2FE] text-[#0284C7]' },
+  { icon: Scale, name: 'Law Firms', desc: 'Streamline client intake, consultation scheduling, and case updates.', bg: 'bg-[#075985] border-[#075985] text-white', iconCls: 'bg-[#CEFB3D] text-heading', dark: true },
+  { icon: Briefcase, name: 'Agencies', desc: 'Speed up client onboarding, lead scoring, and weekly reporting.', bg: 'bg-[#F4F9FD] border-slate-200/90', iconCls: 'bg-white text-[#0284C7]' },
+  { icon: Utensils, name: 'Restaurants', desc: 'Capture every table reservation and menu inquiry even during rush hours.', bg: 'bg-white border-slate-200/90', iconCls: 'bg-[#0284C7] text-white' },
+  { icon: Hotel, name: 'Hotels', desc: 'Assist guests 24/7 with room availability, concierge help, and bookings.', bg: 'bg-[#E0F2FE] border-sky-200', iconCls: 'bg-[#075985] text-[#CEFB3D]' },
+  { icon: GraduationCap, name: 'Education', desc: 'Respond to student admissions inquiries and book campus tours faster.', bg: 'bg-[#CEFB3D] border-lime-400', iconCls: 'bg-[#075985] text-[#CEFB3D]' },
 ];
 
 export default function Industries() {
@@ -24,7 +24,7 @@ export default function Industries() {
               <span className="font-kage lowercase italic text-[#0284C7]">transform</span>
             </h2>
             <p className="text-sm sm:text-base text-body font-medium">
-              Workflows tailored to how your sector actually qualifies clients and fulfills orders.
+              Custom-built workflows shaped around how your industry captures leads, serves clients, and drives repeat business.
             </p>
           </div>
           <Link

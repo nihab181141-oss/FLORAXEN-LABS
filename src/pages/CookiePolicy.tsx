@@ -50,7 +50,7 @@ export default function CookiePolicy() {
             <p>You can prevent the setting of cookies by adjusting the settings on your browser (see your browser Help for how to do this). Be aware that disabling cookies will affect the functionality of this and many other websites that you visit.</p>
 
             <h2>More Information</h2>
-            <p>If you are looking for more information, you can contact us via email at <a href="mailto:floraxen27@gmail.com">floraxen27@gmail.com</a>.</p>
+            <p>If you are looking for more information, you can contact us via email at <a href="mailto:floraxenlabs@gmail.com">floraxenlabs@gmail.com</a>.</p>
           </div>
         </div>
       </div>

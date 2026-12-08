@@ -17,7 +17,7 @@ export default function ContactHero() {
             <span className="font-kage lowercase italic text-[#CEFB3D]">intelligent together</span>
           </h1>
           <p className="text-sm sm:text-base md:text-lg text-sky-50/95 leading-relaxed max-w-2xl mx-auto">
-            Whether you need AI automation, a custom web system, or practical advice, our team is ready to help you scale cleanly.
+            Have questions about websites, custom AI workflows, or early client availability? Message us directly for honest guidance and clear next steps.
           </p>
         </motion.div>
       </div>

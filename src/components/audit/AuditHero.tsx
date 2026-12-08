@@ -24,7 +24,7 @@ export default function AuditHero() {
             <span className="font-kage lowercase italic text-[#CEFB3D]">automation audit</span>
           </h1>
           <p className="text-sm sm:text-base md:text-lg text-sky-50/95 leading-relaxed max-w-2xl mx-auto mb-7">
-            We review your current workflows, pinpoint manual bottlenecks, and highlight the exact automations that save hours and increase conversions.
+            Uncover where your team loses hours and warm leads every week — and receive a tailored, actionable automation roadmap at zero cost or obligation.
           </p>
         </motion.div>
 

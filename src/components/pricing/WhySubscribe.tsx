@@ -20,7 +20,7 @@ export default function WhySubscribe() {
             <span className="font-kage lowercase italic text-[#0284C7]">active care</span>
           </h2>
           <p className="text-sm sm:text-base text-body">
-            Reliable AI is never set-and-forget. Ongoing monitoring, model updates, and prompt tuning keep accuracy consistently high.
+            Reliable AI is never set-and-forget. Continuous monitoring, model updates, and real-conversation tuning protect uptime and compound your ROI every month.
           </p>
         </div>
 

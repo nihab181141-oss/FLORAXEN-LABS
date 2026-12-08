@@ -1,4 +1,5 @@
 import { Mail, MessageCircle, MapPin, Clock } from 'lucide-react';
+import { CONTACT_INFO } from '@/config/contact';
 
 export default function ContactCards() {
   return (
@@ -9,27 +10,37 @@ export default function ContactCards() {
         <div className="w-11 h-11 bg-[#0284C7] rounded-2xl flex items-center justify-center text-white shrink-0">
           <Mail className="w-5 h-5" aria-hidden="true" />
         </div>
-        <div>
+        <div className="min-w-0">
           <h3 className="font-krisha text-lg tracking-wide text-heading mb-1">Email Us</h3>
           <p className="text-xs sm:text-sm text-body mb-1.5">For general inquiries and project scoping.</p>
-          <a href="mailto:floraxen27@gmail.com" className="text-sm text-primary font-bold hover:text-primary-hover">
-            floraxen27@gmail.com
+          <a
+            href={`mailto:${CONTACT_INFO.email}`}
+            className="text-sm text-primary font-bold hover:text-primary-hover break-all"
+          >
+            {CONTACT_INFO.email}
           </a>
         </div>
       </div>
 
-      <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 flex items-start gap-4">
+      <a
+        href={CONTACT_INFO.whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 hover:border-[#0284C7] transition-colors flex items-start gap-4 group"
+      >
         <div className="w-11 h-11 bg-[#ECFCCB] rounded-2xl flex items-center justify-center text-[#000000] shrink-0">
           <MessageCircle className="w-5 h-5" aria-hidden="true" />
         </div>
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <h3 className="font-krisha text-lg tracking-wide text-heading">WhatsApp</h3>
-            <span className="text-xs font-semibold text-primary">· Coming Soon</span>
-          </div>
-          <p className="text-xs sm:text-sm text-body">Official WhatsApp desk is launching soon — reach us via email anytime.</p>
+          <h3 className="font-krisha text-lg tracking-wide text-heading mb-1 group-hover:text-primary transition-colors">
+            WhatsApp Direct
+          </h3>
+          <p className="text-xs sm:text-sm text-body mb-1">
+            Fast answers and live project chat with our team.
+          </p>
+          <span className="text-sm text-primary font-bold">{CONTACT_INFO.whatsappDisplay}</span>
         </div>
-      </div>
+      </a>
 
       <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 flex items-start gap-4">
         <div className="w-11 h-11 bg-sky-100 rounded-2xl flex items-center justify-center text-primary shrink-0">

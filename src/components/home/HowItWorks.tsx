@@ -4,24 +4,24 @@ const phases = [
   {
     num: '01',
     title: 'Discovery & Audit',
-    desc: 'We review your current inquiries, manual bottlenecks, and CRM stack in one focused call.',
-    items: ['Free Consultation', 'Channel & Stack Audit'],
+    desc: 'We pinpoint where leads leak and where hours are wasted across your channels, then map a clear ROI-first plan.',
+    items: ['Free Strategy Call', 'Workflow & Stack Audit'],
     cls: 'bg-white border-slate-200/90 text-heading',
     numCls: 'text-[#0284C7]',
   },
   {
     num: '02',
     title: 'Design & Build',
-    desc: 'We architect your AI agents, booking flows, and custom site — tested edge-to-edge.',
-    items: ['Workflow Architecture', 'Custom Engineering & QA'],
+    desc: 'We engineer your website, AI agents, and CRM integrations from start to finish — rigorously tested before launch.',
+    items: ['Custom Architecture', 'End-to-End QA Testing'],
     cls: 'bg-[#CEFB3D] border-lime-400 text-heading',
     numCls: 'text-heading',
   },
   {
     num: '03',
     title: 'Launch & Care',
-    desc: 'Your system goes live in 7–14 days with ongoing monitoring and monthly prompt tuning.',
-    items: ['Seamless Deployment', 'Ongoing Optimization'],
+    desc: 'Go live within 7–14 days with zero disruption, backed by continuous monitoring and proactive optimization.',
+    items: ['Seamless Deployment', 'Dedicated Ongoing Care'],
     cls: 'bg-[#075985] border-[#075985] text-white',
     numCls: 'text-[#CEFB3D]',
     dark: true,
@@ -38,7 +38,7 @@ export default function HowItWorks() {
             <span className="font-kage lowercase italic text-[#0284C7]">live system</span>
           </h2>
           <p className="text-sm sm:text-base text-body font-medium">
-            A clear, done-for-you three-stage rollout without operational disruption.
+            A transparent, done-for-you three-stage rollout engineered to deliver reliable results without disrupting daily work.
           </p>
         </div>
 

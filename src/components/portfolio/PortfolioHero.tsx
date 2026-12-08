@@ -25,7 +25,7 @@ export default function PortfolioHero() {
             </span>
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-8">
-            Explore how Floraxen Labs helps businesses automate operations, scale faster, and elevate customer experiences.
+            Explore verified systems built for real businesses — designed to eliminate manual busywork, reply to leads faster, and elevate customer trust.
           </p>
         </motion.div>
 

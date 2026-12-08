@@ -59,7 +59,7 @@ export default function PrivacyPolicy() {
             <p>When you place a request through the Site, we will maintain your Information for our records unless and until you ask us to delete this information.</p>
 
             <h2>Contact Us</h2>
-            <p>For more information about our privacy practices, if you have questions, or if you would like to make a complaint, please contact us by email at <a href="mailto:floraxen27@gmail.com">floraxen27@gmail.com</a>.</p>
+            <p>For more information about our privacy practices, if you have questions, or if you would like to make a complaint, please contact us by email at <a href="mailto:floraxenlabs@gmail.com">floraxenlabs@gmail.com</a>.</p>
           </div>
         </div>
       </div>

@@ -121,7 +121,7 @@ export default function Careers() {
             </p>
             <div className="flex flex-wrap justify-center items-center gap-3">
               <a
-                href="mailto:floraxen27@gmail.com?subject=General%20Application%20%E2%80%94%20Floraxen%20Labs"
+                href="mailto:floraxenlabs@gmail.com?subject=General%20Application%20%E2%80%94%20Floraxen%20Labs"
                 className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000] pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold transition-all shadow-md whitespace-nowrap min-h-[44px]"
               >
                 <span>Send General Application</span>

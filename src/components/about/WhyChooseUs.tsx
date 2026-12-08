@@ -33,7 +33,7 @@ export default function WhyChooseUs() {
               <span className="font-kage lowercase italic text-[#0284C7]">floraxen labs</span>
             </h2>
             <p className="text-sm sm:text-base text-body mb-6 leading-relaxed">
-              We don&apos;t just ship disconnected templates — we architect scalable AI ecosystems that turn operational bottlenecks into calm, reliable output.
+              We don&apos;t sell generic templates. We engineer customized digital systems with transparent pricing, reliable execution, and long-term technical support.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

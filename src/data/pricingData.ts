@@ -226,7 +226,11 @@ export const doctorPortfolio = {
   offer: { BDT: '৳10,000', USD: '$699', EUR: '€649' } as CurrencyText,
   offerQualifier: 'one-time',
   monthly: { BDT: '৳5,000/month', USD: '$149/month', EUR: '€139/month' } as CurrencyText,
-  offerLabel: '30% OFFER',
+  offerLabel: {
+    BDT: 'EXCLUSIVE LAUNCH OFFER · SAVE 33%',
+    USD: 'EXCLUSIVE LAUNCH OFFER · SAVE 30%',
+    EUR: 'EXCLUSIVE LAUNCH OFFER · SAVE 32%',
+  } as CurrencyText,
   features: [
     'Doctor Profile & Professional Bio',
     'Qualifications & Degrees',

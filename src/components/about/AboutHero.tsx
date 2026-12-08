@@ -22,7 +22,7 @@ export default function AboutHero() {
             </span>
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium mb-6 leading-relaxed max-w-2xl mx-auto">
-            Floraxen Labs helps businesses eliminate repetitive work, deliver instant customer experiences, and scale faster with dependable systems.
+            Floraxen Labs partners with growth-focused businesses to replace manual busywork, deliver instant customer experiences, and scale reliably with custom digital systems.
           </p>
 
           <div className="flex flex-wrap justify-center items-center gap-3">
@@ -30,7 +30,7 @@ export default function AboutHero() {
               to="/book"
               className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
             >
-              <span>Book Consultation</span>
+              <span>Book Free Consultation</span>
               <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </span>

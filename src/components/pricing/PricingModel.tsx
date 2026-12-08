@@ -80,7 +80,7 @@ function ServiceCard({ service, index }: { service: SimpleService; index: number
           to="/book"
           className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sky-100 hover:bg-[#0284C7] text-[#000000] hover:text-white text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap min-h-[38px]"
         >
-          Get Started <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          Start Your Project <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
         </Link>
       </div>
     </motion.div>
@@ -95,8 +95,11 @@ export default function PricingModel() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Intro + Currency Switcher */}
         <motion.div {...fadeUp} transition={{ duration: 0.45 }} className="text-center max-w-2xl mx-auto mb-5">
+          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-2">
+            Exclusive Early Client Program · First 50 Qualified Clients
+          </p>
           <p className="text-body leading-relaxed">
-            International-quality websites, AI automation, and business systems — priced clearly for your market. Choose your currency below.
+            Special launch pricing with transparent deliverables and zero hidden charges. Select your preferred market currency below.
           </p>
         </motion.div>
         <div className="flex justify-center mb-6">
@@ -128,7 +131,7 @@ export default function PricingModel() {
           <motion.div {...fadeUp} transition={{ duration: 0.45 }} className="max-w-5xl mx-auto mb-8">
             <div className="text-center mb-5">
               <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-1">
-                Recommended for New Businesses
+                Special Launch Pricing · Best for Growing Teams
               </p>
               <h3 className="font-krisha text-2xl sm:text-3xl tracking-wide text-heading">Business Website</h3>
             </div>
@@ -211,12 +214,12 @@ export default function PricingModel() {
 
           <div className="text-center mb-5">
             <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-1">
-              Multi-Channel Coverage
+              Priority Project Access · Multi-Channel Coverage
             </p>
             <h3 className="font-krisha text-2xl sm:text-3xl tracking-wide text-heading">
               Omnichannel Social &amp; Communication Automation
             </h3>
-            <p className="text-sm text-body mt-1">Monthly maintenance plans — pick the coverage level your business needs.</p>
+            <p className="text-sm text-body mt-1">Monthly optimization and monitoring plans — pick the coverage level aligned with your daily lead volume.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 max-w-6xl mx-auto mb-5">
@@ -260,7 +263,7 @@ export default function PricingModel() {
                       : 'bg-sky-100 hover:bg-[#0284C7] text-[#000000] hover:text-white'
                   }`}
                 >
-                  Choose Plan
+                  Choose {tier.name}
                 </Link>
               </motion.div>
             ))}
@@ -295,7 +298,7 @@ export default function PricingModel() {
                 to="/book"
                 className="inline-flex items-center justify-center gap-2 bg-[#CEFB3D] text-[#000000] px-6 py-3 rounded-full text-xs sm:text-sm font-extrabold hover:bg-[#BEF264] transition-all whitespace-nowrap min-h-[44px]"
               >
-                Talk to Floraxen <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                Request a Custom Quote <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </motion.div>
           </div>
@@ -321,7 +324,7 @@ export default function PricingModel() {
                     <Stethoscope className="w-5 h-5" aria-hidden="true" />
                   </div>
                   <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-emerald-700">
-                    {doctorPortfolio.offerLabel}
+                    {doctorPortfolio.offerLabel[currency]}
                   </span>
                 </div>
                 <h3 className="font-krisha text-2xl sm:text-3xl tracking-wide text-heading mb-1.5">{doctorPortfolio.name}</h3>
@@ -347,19 +350,19 @@ export default function PricingModel() {
                   <span className="text-xs text-body mb-1">{doctorPortfolio.offerQualifier}</span>
                 </div>
                 <p className="text-xs text-body mb-5">
-                  Plus{' '}
+                  Standard rate {doctorPortfolio.standard[currency]} — claim early client launch rate plus{' '}
                   <AnimatedPrice
                     currencyKey={`doc-monthly-${currency}`}
                     value={<span className="font-semibold text-heading">{doctorPortfolio.monthly[currency]}</span>}
                   />{' '}
-                  ongoing maintenance.
+                  ongoing care.
                 </p>
 
                 <Link
                   to="/book"
                   className="inline-flex items-center justify-center gap-2 bg-[#0284C7] hover:bg-[#075985] text-white px-6 py-3 rounded-full text-xs sm:text-sm font-extrabold shadow-sm transition-all whitespace-nowrap min-h-[44px]"
                 >
-                  Get Your Profile <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  Claim Early Client Offer <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               </div>
 

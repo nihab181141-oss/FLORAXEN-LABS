@@ -28,7 +28,7 @@ export default function ServicesHero() {
             </span>
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium mb-6 leading-relaxed max-w-2xl mx-auto">
-            We design, engineer, and deploy intelligent systems across operations, customer support, sales, websites, and internal workflows.
+            Stop losing leads and payroll hours to manual tasks. We design, engineer, and deploy reliable websites and AI systems built for measurable business growth.
           </p>
 
           <div className="flex flex-wrap justify-center items-center gap-3 mb-8">
@@ -36,7 +36,7 @@ export default function ServicesHero() {
               to="/book"
               className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
             >
-              <span>Book Consultation</span>
+              <span>Book Free Consultation</span>
               <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </span>
@@ -45,7 +45,7 @@ export default function ServicesHero() {
               to="/solutions"
               className="inline-flex items-center justify-center bg-[#FFFFFF] hover:bg-white text-heading px-6 py-3 rounded-full text-sm font-bold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
             >
-              Explore Solutions
+              Explore Our Solutions
             </Link>
           </div>
         </motion.div>

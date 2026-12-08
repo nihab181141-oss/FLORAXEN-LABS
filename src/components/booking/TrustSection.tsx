@@ -9,7 +9,7 @@ export default function TrustSection() {
       transition={{ delay: 0.2 }}
       className="bg-sky-50/80 border border-sky-200/80 rounded-3xl p-6 sm:p-7 text-heading mt-6 relative overflow-hidden"
     >
-      <h3 className="font-krisha text-2xl tracking-wide mb-5">Why Clients Choose Us</h3>
+      <h3 className="font-krisha text-2xl tracking-wide mb-5">Why Clients Trust Us</h3>
       
       <ul className="space-y-5">
         <li className="flex items-start gap-3">
@@ -17,8 +17,8 @@ export default function TrustSection() {
             <Zap className="w-4 h-4" aria-hidden="true" />
           </div>
           <div>
-            <div className="font-extrabold text-sm">Fast Response</div>
-            <div className="text-body text-xs mt-1">We aim to respond to all inquiries within 2 hours.</div>
+            <div className="font-extrabold text-sm">Fast, Direct Communication</div>
+            <div className="text-body text-xs mt-1">Clear timelines and direct responses — we aim to reply within 2 business hours.</div>
           </div>
         </li>
         <li className="flex items-start gap-3">
@@ -26,8 +26,8 @@ export default function TrustSection() {
             <ShieldCheck className="w-4 h-4" aria-hidden="true" />
           </div>
           <div>
-            <div className="font-extrabold text-sm">Secure Systems</div>
-            <div className="text-body text-xs mt-1">Your business data is handled with enterprise-grade security.</div>
+            <div className="font-extrabold text-sm">Reliable, Secure Engineering</div>
+            <div className="text-body text-xs mt-1">Built with clean architecture, role-scoped permissions, and tested before launch.</div>
           </div>
         </li>
         <li className="flex items-start gap-3">
@@ -35,8 +35,8 @@ export default function TrustSection() {
             <HeartHandshake className="w-4 h-4" aria-hidden="true" />
           </div>
           <div>
-            <div className="font-extrabold text-sm">Dedicated Support</div>
-            <div className="text-body text-xs mt-1">We partner with you for the long term, ensuring ongoing success.</div>
+            <div className="font-extrabold text-sm">Long-Term Business Partnership</div>
+            <div className="text-body text-xs mt-1">We stay by your side post-launch to monitor, refine, and scale as your needs grow.</div>
           </div>
         </li>
       </ul>

@@ -6,12 +6,15 @@ export default function FinalCTA() {
     <section id="contact" className="py-10 sm:py-14 bg-[#FFFFFF]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-[32px] bg-gradient-to-br from-[#075985] via-[#0284C7] to-[#0EA5E9] p-7 sm:p-12 text-center text-white shadow-[0_18px_42px_rgba(30,73,99,0.18)]">
+          <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#CEFB3D] mb-2.5">
+            Exclusive Early Client Program · First 50 Qualified Clients
+          </p>
           <h2 className="font-sugo text-4xl sm:text-6xl lg:text-7xl font-black uppercase tracking-tight mb-3 max-w-4xl mx-auto [text-wrap:balance] leading-[0.88]">
             Ready to Automate{' '}
             <span className="font-kage lowercase italic text-[#CEFB3D]">your operations?</span>
           </h2>
           <p className="text-sm sm:text-base lg:text-lg text-sky-50/90 mb-6 max-w-2xl mx-auto leading-relaxed">
-            Book a free consultation or request an audit to discover how custom workflows can save hours and convert more leads.
+            Stop losing hours and qualified leads to manual follow-ups. Book a free strategy consultation or request a custom audit to map your high-ROI roadmap.
           </p>
 
           <div className="flex flex-wrap justify-center items-center gap-3">
@@ -19,7 +22,7 @@ export default function FinalCTA() {
               to="/book"
               className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
             >
-              <span>Book Consultation</span>
+              <span>Book Free Consultation</span>
               <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </span>
@@ -28,7 +31,7 @@ export default function FinalCTA() {
               to="/audit"
               className="inline-flex items-center justify-center bg-[#FFFFFF] hover:bg-white text-heading px-6 py-3 rounded-full text-sm font-bold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
             >
-              Get Free Audit
+              Claim Free AI Audit
             </Link>
           </div>
         </div>

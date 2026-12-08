@@ -2,16 +2,16 @@ import { motion } from 'motion/react';
 import { Check, X } from 'lucide-react';
 
 const metrics = [
-  { figure: '< 2S', label: 'Lead response speed', note: 'Instead of hours waiting in an inbox', cls: 'bg-[#E0F2FE] border-sky-200 text-heading' },
-  { figure: '10X', label: 'Capacity without hiring', note: 'Handle peak inquiries seamlessly', cls: 'bg-[#CEFB3D] border-lime-400 text-heading' },
+  { figure: '< 2S', label: 'First response speed', note: 'Capture warm leads before competitors reply', cls: 'bg-[#E0F2FE] border-sky-200 text-heading' },
+  { figure: '10X', label: 'Output without extra payroll', note: 'Scale inquiry volume without hiring bottlenecks', cls: 'bg-[#CEFB3D] border-lime-400 text-heading' },
 ];
 
 const comparisons = [
-  { traditional: 'Manual replies taking hours', ai: 'Instant 24/7 AI replies in under 2 seconds' },
-  { traditional: 'Scattered spreadsheets & notes', ai: 'Auto-synced CRM records and follow-ups' },
-  { traditional: 'Missed after-hours & weekend leads', ai: 'Always-on capture and calendar booking' },
-  { traditional: 'Error-prone manual data entry', ai: 'Validated multi-step workflow execution' },
-  { traditional: 'Rising support overhead as you grow', ai: 'Predictable monthly automation coverage' },
+  { traditional: 'Hours of delay while warm prospects move on', ai: 'Instant <2s responses that qualify & book 24/7' },
+  { traditional: 'Scattered spreadsheets and forgotten follow-ups', ai: 'Auto-synced CRM records and zero dropped leads' },
+  { traditional: 'Lost revenue from after-hours & weekend DMs', ai: 'Always-on capture and live calendar scheduling' },
+  { traditional: 'Costly manual data entry and human errors', ai: 'Validated workflows that execute cleanly every time' },
+  { traditional: 'Rising staff overhead every time volume grows', ai: 'Predictable monthly coverage that scales effortlessly' },
 ];
 
 export default function WhyAutomation() {
@@ -26,7 +26,7 @@ export default function WhyAutomation() {
               <span className="font-kage lowercase italic text-[#0284C7]">automation</span>
             </h2>
             <p className="text-sm sm:text-base text-body font-medium leading-relaxed mb-6">
-              Turn scattered DMs, manual follow-ups, and disconnected spreadsheets into quiet systems that capture every inquiry.
+              Every missed message and delayed follow-up silently costs revenue. We replace manual busywork with dependable systems that convert inquiries automatically.
             </p>
 
             <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 text-left">

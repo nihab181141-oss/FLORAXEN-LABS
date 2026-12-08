@@ -1,11 +1,33 @@
-import { Facebook, Instagram, Mail } from 'lucide-react';
+import { Facebook, Instagram, Mail, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Logo from '../Logo';
+import { CONTACT_INFO } from '@/config/contact';
 
 const socialLinks = [
-  { name: 'Floraxen Labs on Facebook', icon: Facebook, href: 'https://www.facebook.com/floraxenlabs', cls: 'bg-white text-[#0284C7] hover:bg-[#0284C7] hover:text-white' },
-  { name: 'Floraxen Labs on Instagram', icon: Instagram, href: 'https://www.instagram.com/floraxenlabs/', cls: 'bg-white text-rose-700 hover:bg-rose-700 hover:text-white' },
-  { name: 'Email Floraxen Labs', icon: Mail, href: 'mailto:floraxen27@gmail.com', cls: 'bg-[#CEFB3D] text-heading hover:bg-[#BEF264]' },
+  {
+    name: 'Floraxen Labs on Facebook',
+    icon: Facebook,
+    href: CONTACT_INFO.facebookUrl,
+    cls: 'bg-white text-[#0284C7] hover:bg-[#0284C7] hover:text-white',
+  },
+  {
+    name: 'Floraxen Labs on Instagram',
+    icon: Instagram,
+    href: CONTACT_INFO.instagramUrl,
+    cls: 'bg-white text-rose-700 hover:bg-rose-700 hover:text-white',
+  },
+  {
+    name: 'Chat with Floraxen Labs on WhatsApp',
+    icon: MessageCircle,
+    href: CONTACT_INFO.whatsappUrl,
+    cls: 'bg-white text-emerald-700 hover:bg-emerald-600 hover:text-white',
+  },
+  {
+    name: 'Email Floraxen Labs',
+    icon: Mail,
+    href: `mailto:${CONTACT_INFO.email}`,
+    cls: 'bg-[#CEFB3D] text-heading hover:bg-[#BEF264]',
+  },
 ];
 
 export default function Footer() {
@@ -18,7 +40,7 @@ export default function Footer() {
               <Logo className="w-9 h-9" />
             </Link>
             <p className="text-body text-sm mb-5 max-w-sm leading-relaxed">
-              Practical AI agents, custom websites, and connected business workflows designed to eliminate manual busywork.
+              Floraxen Labs builds custom websites, AI agents, and automated business workflows designed to save hours and accelerate client conversion.
             </p>
             <div className="flex items-center gap-2.5">
               {socialLinks.map((social) => {
@@ -78,8 +100,21 @@ export default function Footer() {
 
         <div className="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-body text-center sm:text-left">
           <p>© {new Date().getFullYear()} Floraxen Labs. All rights reserved.</p>
-          <p>
-            Remote-First Studio · <a href="mailto:floraxen27@gmail.com" className="hover:text-primary transition-colors font-medium">floraxen27@gmail.com</a>
+          <p className="flex flex-wrap items-center justify-center sm:justify-end gap-x-2 gap-y-1">
+            <span>Remote-First Studio</span>
+            <span>·</span>
+            <a href={`mailto:${CONTACT_INFO.email}`} className="hover:text-primary transition-colors font-medium">
+              {CONTACT_INFO.email}
+            </a>
+            <span>·</span>
+            <a
+              href={CONTACT_INFO.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-primary transition-colors font-medium"
+            >
+              WhatsApp {CONTACT_INFO.whatsappDisplay}
+            </a>
           </p>
         </div>
       </div>

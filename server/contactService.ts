@@ -1,0 +1,443 @@
+export const OFFICIAL_EMAIL = 'floraxenlabs@gmail.com';
+export const WHATSAPP_INTL = '8801902646475';
+export const WHATSAPP_DISPLAY = '+8801902646475';
+
+export type InquiryType = 'contact' | 'consultation' | 'audit' | 'strategy' | 'quote';
+
+export interface ContactSubmissionInput {
+  inquiryType?: InquiryType;
+  name?: string;
+  firstName?: string;
+  company?: string;
+  email?: string;
+  phone?: string;
+  country?: string;
+  website?: string;
+  interest?: string;
+  industry?: string;
+  preferredDate?: string;
+  preferredTime?: string;
+  budgetRange?: string;
+  challenges?: string;
+  goals?: string;
+  message?: string;
+  sourcePage?: string;
+  honeypot?: string;
+}
+
+export interface EmailDeliveryStatus {
+  sent: boolean;
+  recipient: string;
+  reason?: 'delivered' | 'not_configured' | 'provider_error' | 'filtered';
+  error?: string;
+}
+
+export interface WhatsAppDeliveryStatus {
+  sent: boolean;
+  mode: 'cloud_api' | 'fallback';
+  recipient: string;
+  prefillUrl: string;
+  error?: string;
+}
+
+export interface ContactServiceResult {
+  statusCode: number;
+  body: {
+    ok: boolean;
+    error?: string;
+    ignored?: boolean;
+    inquiryId?: string;
+    inquiryLabel?: string;
+    timestamp?: string;
+    email?: EmailDeliveryStatus;
+    whatsapp?: WhatsAppDeliveryStatus;
+    mailtoFallbackUrl?: string;
+    formattedMessage?: string;
+  };
+}
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ALLOWED_INQUIRY_TYPES: ReadonlySet<string> = new Set([
+  'contact',
+  'consultation',
+  'audit',
+  'strategy',
+  'quote',
+]);
+
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const MAX_REQUESTS_PER_WINDOW = 8;
+const rateBuckets = new Map<string, number[]>();
+
+function isRateLimited(clientIp: string): boolean {
+  const now = Date.now();
+  const key = clientIp || 'unknown';
+  const existing = rateBuckets.get(key) ?? [];
+  const active = existing.filter((ts) => now - ts < RATE_WINDOW_MS);
+
+  if (active.length >= MAX_REQUESTS_PER_WINDOW) {
+    rateBuckets.set(key, active);
+    return true;
+  }
+
+  active.push(now);
+  rateBuckets.set(key, active);
+
+  if (rateBuckets.size > 500) {
+    for (const [ip, timestamps] of rateBuckets.entries()) {
+      const fresh = timestamps.filter((ts) => now - ts < RATE_WINDOW_MS);
+      if (fresh.length === 0) rateBuckets.delete(ip);
+      else rateBuckets.set(ip, fresh);
+    }
+  }
+
+  return false;
+}
+
+function cleanText(value: unknown, maxLen: number): string {
+  if (typeof value !== 'string') return '';
+  return value.trim().slice(0, maxLen);
+}
+
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function formatInquiryLabel(type: InquiryType): string {
+  switch (type) {
+    case 'consultation':
+      return 'Consultation Request';
+    case 'audit':
+      return 'Free AI Audit Request';
+    case 'strategy':
+      return 'Strategy Call Request';
+    case 'quote':
+      return 'Custom Project Quote Request';
+    default:
+      return 'Contact Inquiry';
+  }
+}
+
+export async function handleContactSubmission(
+  rawInput: unknown,
+  clientIp = 'unknown'
+): Promise<ContactServiceResult> {
+  if (!rawInput || typeof rawInput !== 'object') {
+    return {
+      statusCode: 400,
+      body: { ok: false, error: 'Invalid request body.' },
+    };
+  }
+
+  if (isRateLimited(clientIp)) {
+    return {
+      statusCode: 429,
+      body: {
+        ok: false,
+        error: `Too many requests from this network. Please wait a few minutes or message us directly on WhatsApp (${WHATSAPP_DISPLAY}).`,
+      },
+    };
+  }
+
+  const input = rawInput as ContactSubmissionInput;
+
+  // Honeypot spam filter
+  if (typeof input.honeypot === 'string' && input.honeypot.trim().length > 0) {
+    return {
+      statusCode: 200,
+      body: {
+        ok: true,
+        ignored: true,
+        email: { sent: false, recipient: OFFICIAL_EMAIL, reason: 'filtered' },
+        whatsapp: {
+          sent: false,
+          mode: 'fallback',
+          recipient: WHATSAPP_DISPLAY,
+          prefillUrl: `https://wa.me/${WHATSAPP_INTL}`,
+        },
+      },
+    };
+  }
+
+  const rawType = typeof input.inquiryType === 'string' ? input.inquiryType.trim() : 'contact';
+  const inquiryType: InquiryType = ALLOWED_INQUIRY_TYPES.has(rawType)
+    ? (rawType as InquiryType)
+    : 'contact';
+
+  const fullName = cleanText(input.name ?? input.firstName, 120);
+  const company = cleanText(input.company, 140);
+  const email = cleanText(input.email, 200);
+  const phone = cleanText(input.phone, 40);
+  const country = cleanText(input.country, 80);
+  const website = cleanText(input.website, 300);
+  const interest = cleanText(input.interest, 120);
+  const industry = cleanText(input.industry, 100);
+  const preferredDate = cleanText(input.preferredDate, 40);
+  const preferredTime = cleanText(input.preferredTime, 40);
+  const budgetRange = cleanText(input.budgetRange, 80);
+  const challenges = cleanText(input.challenges, 2500);
+  const goals = cleanText(input.goals, 2500);
+  const message = cleanText(input.message, 3000);
+  const sourcePage = cleanText(input.sourcePage, 160) || '/';
+
+  if (fullName.length < 2) {
+    return {
+      statusCode: 400,
+      body: { ok: false, error: 'Please enter your full name (at least 2 characters).' },
+    };
+  }
+
+  if (!email || !EMAIL_REGEX.test(email)) {
+    return {
+      statusCode: 400,
+      body: { ok: false, error: 'Please enter a valid email address.' },
+    };
+  }
+
+  if (inquiryType === 'consultation' || inquiryType === 'audit' || inquiryType === 'strategy') {
+    if (phone.replace(/\D/g, '').length < 7) {
+      return {
+        statusCode: 400,
+        body: { ok: false, error: 'Please enter a valid phone or WhatsApp number.' },
+      };
+    }
+  } else if (phone && phone.replace(/\D/g, '').length < 7) {
+    return {
+      statusCode: 400,
+      body: { ok: false, error: 'Please enter a valid phone number or leave it blank.' },
+    };
+  }
+
+  if (website && !isValidHttpUrl(website)) {
+    return {
+      statusCode: 400,
+      body: { ok: false, error: 'Website URL must start with http:// or https://.' },
+    };
+  }
+
+  const combinedBodyText = [message, challenges, goals].filter(Boolean).join(' ').trim();
+  if (combinedBodyText.length < 3) {
+    return {
+      statusCode: 400,
+      body: { ok: false, error: 'Please share details about your inquiry or project.' },
+    };
+  }
+
+  const inquiryId = `FLX-${Date.now().toString(36).toUpperCase()}`;
+  const timestamp = new Date().toISOString();
+  const inquiryLabel = formatInquiryLabel(inquiryType);
+
+  const detailRows: Array<[string, string]> = [
+    ['Reference ID', inquiryId],
+    ['Inquiry Type', inquiryLabel],
+    ['Full Name', fullName],
+    ['Email', email],
+    ...(company ? [['Company', company] as [string, string]] : []),
+    ...(phone ? [['Phone / WhatsApp', phone] as [string, string]] : []),
+    ...(country ? [['Country', country] as [string, string]] : []),
+    ...(industry ? [['Industry', industry] as [string, string]] : []),
+    ...(interest ? [['Service Interested In', interest] as [string, string]] : []),
+    ...(website ? [['Website', website] as [string, string]] : []),
+    ...(preferredDate ? [['Preferred Date', preferredDate] as [string, string]] : []),
+    ...(preferredTime ? [['Preferred Time', preferredTime] as [string, string]] : []),
+    ...(budgetRange ? [['Budget Range', budgetRange] as [string, string]] : []),
+    ...(challenges ? [['Challenges', challenges] as [string, string]] : []),
+    ...(goals ? [['Goals', goals] as [string, string]] : []),
+    ...(message ? [['Message', message] as [string, string]] : []),
+    ['Source Page', sourcePage],
+    ['Submitted At', timestamp],
+  ];
+
+  const plainTextLines = detailRows.map(([k, v]) => `${k}: ${v}`);
+  const plainTextBody = plainTextLines.join('\n');
+
+  const whatsappSummaryLines = [
+    `Hello Floraxen Labs! New ${inquiryLabel}`,
+    '',
+    `Name: ${fullName}`,
+    ...(company ? [`Company: ${company}`] : []),
+    `Email: ${email}`,
+    ...(phone ? [`Phone: ${phone}`] : []),
+    ...(interest ? [`Interest: ${interest}`] : []),
+    ...(industry ? [`Industry: ${industry}`] : []),
+    ...(preferredDate ? [`Preferred Slot: ${preferredDate}${preferredTime ? ` at ${preferredTime}` : ''}`] : []),
+    ...(budgetRange ? [`Budget: ${budgetRange}`] : []),
+    ...(challenges ? [`Challenges: ${challenges}`] : []),
+    ...(goals ? [`Goals: ${goals}`] : []),
+    ...(message ? [`Message: ${message}`] : []),
+    '',
+    `Ref: ${inquiryId}`,
+  ];
+  const formattedMessage = whatsappSummaryLines.join('\n');
+  const prefillUrl = `https://wa.me/${WHATSAPP_INTL}?text=${encodeURIComponent(formattedMessage)}`;
+
+  const emailSubject = `New ${inquiryLabel} — ${fullName}${company ? ` (${company})` : ''}`;
+  const mailtoFallbackUrl = `mailto:${OFFICIAL_EMAIL}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(plainTextBody)}`;
+
+  const htmlRows = detailRows
+    .map(
+      ([label, val]) =>
+        `<tr><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#0f172a;vertical-align:top;width:180px;">${escapeHtml(label)}</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#334155;white-space:pre-wrap;">${escapeHtml(val)}</td></tr>`
+    )
+    .join('');
+
+  const htmlBody = `
+    <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;">
+      <div style="background:linear-gradient(135deg,#075985,#0284C7);padding:24px;color:#ffffff;">
+        <p style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#CEFB3D;">Floraxen Labs Lead System</p>
+        <h1 style="margin:0;font-size:22px;font-weight:800;">${escapeHtml(inquiryLabel)}</h1>
+      </div>
+      <div style="padding:20px;">
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">${htmlRows}</table>
+      </div>
+    </div>
+  `.trim();
+
+  // 1. Transactional Email Delivery (Resend)
+  const resendApiKey = process.env.RESEND_API_KEY?.trim();
+  const resendFrom =
+    process.env.RESEND_FROM_EMAIL?.trim() || 'Floraxen Labs <onboarding@resend.dev>';
+
+  let emailStatus: EmailDeliveryStatus;
+  if (resendApiKey) {
+    try {
+      const resendResponse = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: resendFrom,
+          to: [OFFICIAL_EMAIL],
+          reply_to: email,
+          subject: emailSubject,
+          html: htmlBody,
+          text: plainTextBody,
+        }),
+      });
+
+      if (resendResponse.ok) {
+        emailStatus = {
+          sent: true,
+          recipient: OFFICIAL_EMAIL,
+          reason: 'delivered',
+        };
+      } else {
+        const errPayload = await resendResponse.text().catch(() => '');
+        console.error('Resend API delivery error:', resendResponse.status, errPayload);
+        emailStatus = {
+          sent: false,
+          recipient: OFFICIAL_EMAIL,
+          reason: 'provider_error',
+          error: 'Email delivery failed on the provider side.',
+        };
+      }
+    } catch (err) {
+      console.error('Resend API request exception:', err);
+      emailStatus = {
+        sent: false,
+        recipient: OFFICIAL_EMAIL,
+        reason: 'provider_error',
+        error: 'Unable to reach email service.',
+      };
+    }
+  } else {
+    emailStatus = {
+      sent: false,
+      recipient: OFFICIAL_EMAIL,
+      reason: 'not_configured',
+      error: 'Transactional email service (RESEND_API_KEY) is not configured yet.',
+    };
+  }
+
+  // 2. WhatsApp Business Cloud API Delivery (Optional)
+  const waAccessToken = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
+  const waPhoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+  const waRecipient = (process.env.WHATSAPP_RECIPIENT_NUMBER?.trim() || WHATSAPP_INTL).replace(/\D/g, '');
+
+  let whatsappStatus: WhatsAppDeliveryStatus;
+  if (waAccessToken && waPhoneNumberId && waRecipient) {
+    try {
+      const waResponse = await fetch(
+        `https://graph.facebook.com/v21.0/${encodeURIComponent(waPhoneNumberId)}/messages`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${waAccessToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            messaging_product: 'whatsapp',
+            to: waRecipient,
+            type: 'text',
+            text: { body: formattedMessage.slice(0, 4000) },
+          }),
+        }
+      );
+
+      if (waResponse.ok) {
+        whatsappStatus = {
+          sent: true,
+          mode: 'cloud_api',
+          recipient: WHATSAPP_DISPLAY,
+          prefillUrl,
+        };
+      } else {
+        const waErr = await waResponse.text().catch(() => '');
+        console.error('WhatsApp Cloud API error:', waResponse.status, waErr);
+        whatsappStatus = {
+          sent: false,
+          mode: 'fallback',
+          recipient: WHATSAPP_DISPLAY,
+          prefillUrl,
+          error: 'WhatsApp API could not deliver automatically; use the direct pre-filled link.',
+        };
+      }
+    } catch (err) {
+      console.error('WhatsApp Cloud API request exception:', err);
+      whatsappStatus = {
+        sent: false,
+        mode: 'fallback',
+        recipient: WHATSAPP_DISPLAY,
+        prefillUrl,
+        error: 'Unable to reach WhatsApp Cloud API; use the direct pre-filled link.',
+      };
+    }
+  } else {
+    whatsappStatus = {
+      sent: false,
+      mode: 'fallback',
+      recipient: WHATSAPP_DISPLAY,
+      prefillUrl,
+    };
+  }
+
+  return {
+    statusCode: 200,
+    body: {
+      ok: true,
+      inquiryId,
+      inquiryLabel,
+      timestamp,
+      email: emailStatus,
+      whatsapp: whatsappStatus,
+      mailtoFallbackUrl,
+      formattedMessage,
+    },
+  };
+}

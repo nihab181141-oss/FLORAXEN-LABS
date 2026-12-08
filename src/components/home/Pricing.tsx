@@ -9,9 +9,9 @@ import { cn } from '@/lib/utils';
 const CURRENCIES: Currency[] = ['BDT', 'USD', 'EUR'];
 
 const previewDesc: Record<string, string> = {
-  'starter-essential': 'For businesses starting with multi-channel automation.',
-  'growth-pro': 'For growing businesses that need full automation power.',
-  'scale-elite': 'For teams scaling high-volume, multi-channel workflows.',
+  'starter-essential': 'Best for teams launching dependable multi-channel AI replies without extra hires.',
+  'growth-pro': 'Best for growing businesses turning WhatsApp, social DMs, and email into booked calls.',
+  'scale-elite': 'Best for high-volume teams scaling complex, multi-channel workflows reliably.',
 };
 
 const previewFeatures: Record<string, string[]> = {
@@ -42,6 +42,9 @@ export default function Pricing() {
     <section id="pricing" className="py-12 sm:py-16 bg-[#FFFFFF]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-8">
+          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-2">
+            Special Launch Pricing · First 50 Qualified Clients
+          </p>
           <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-3 leading-[0.9]">
             Simple, Transparent{' '}
             <span className="font-kage lowercase italic text-[#0284C7]">pricing</span>
@@ -62,7 +65,7 @@ export default function Pricing() {
           <div className="flex flex-col items-center gap-2">
             <CurrencySwitcher />
             <span className="text-[11px] font-bold tracking-wide text-slate-500">
-              Switch or compare BDT, USD &amp; EUR rates live
+              Switch or compare BDT, USD &amp; EUR introductory rates live — zero hidden fees
             </span>
           </div>
         </div>
@@ -183,7 +186,7 @@ export default function Pricing() {
                         : 'bg-[#0284C7] hover:bg-[#075985] text-white'
                   )}
                 >
-                  <span>Get Started</span>
+                  <span>Start Your Project</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               </motion.div>
@@ -193,7 +196,7 @@ export default function Pricing() {
 
         <div className="mt-7 text-center">
           <Link to="/pricing" className="inline-flex items-center gap-1.5 text-sm font-bold text-heading hover:text-[#0284C7] transition-colors">
-            <span>View Full Service Pricing, ROI Calculator &amp; Plan Comparison</span>
+            <span>Compare Websites, AI Automation &amp; Early Client Offers</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>

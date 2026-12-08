@@ -325,7 +325,7 @@ export default function ServiceGrid() {
                       : 'bg-sky-100/90 text-[#000000] hover:bg-[#0284C7] hover:text-white'
                   }`}
                 >
-                  Book Consultation
+                  Start Your Project
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
               </motion.div>

@@ -33,10 +33,13 @@ export default function Testimonials() {
     <section className="py-12 sm:py-16 bg-[#F4F9FD] border-y border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-8">
-          <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading leading-[0.9]">
+          <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading leading-[0.9] mb-2">
             Trusted by Growing{' '}
             <span className="font-kage lowercase italic text-[#0284C7]">teams</span>
           </h2>
+          <p className="text-sm sm:text-base text-body font-medium">
+            Verified outcomes from service businesses that replaced manual follow-ups with Floraxen Labs systems.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">

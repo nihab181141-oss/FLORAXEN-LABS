@@ -27,7 +27,7 @@ export default function PricingHero() {
             </span>
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-6">
-            Clear setup pricing paired with ongoing optimization so your websites and AI automation stay fast, reliable, and profitable.
+            Exclusive Early Client launch rates with clear project scope — engineered so your websites and AI workflows pay for themselves in reclaimed hours and captured leads.
           </p>
 
           <div className="flex flex-wrap justify-center items-center gap-3 mb-8">
@@ -35,7 +35,7 @@ export default function PricingHero() {
               to="/book"
               className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
             >
-              <span>Book Consultation</span>
+              <span>Book Free Consultation</span>
               <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </span>
@@ -44,7 +44,7 @@ export default function PricingHero() {
               to="/contact"
               className="inline-flex items-center justify-center bg-[#FFFFFF] hover:bg-white text-heading px-6 py-3 rounded-full text-sm font-bold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
             >
-              Talk to an Expert
+              Request a Custom Quote
             </Link>
           </div>
         </motion.div>

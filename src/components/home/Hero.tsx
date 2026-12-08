@@ -206,7 +206,7 @@ export default function Hero() {
         </h1>
 
         <p className="text-sm sm:text-base lg:text-lg text-[#FFFFFF]/92 font-medium max-w-xl mx-auto mb-6 leading-relaxed">
-          Autonomous AI agents, omnichannel workflows, and fast custom websites engineered to capture leads and run operations around the clock.
+          Stop losing leads to slow manual replies. We build conversion-ready websites, custom AI agents, and automated workflows for growth-focused businesses — running 24/7.
         </p>
 
         {/* Centered Dual Rounded Pill Actions */}
@@ -215,13 +215,13 @@ export default function Hero() {
             href="#demo"
             className="inline-flex items-center justify-center bg-[#FFFFFF] hover:bg-white text-heading px-6 py-3 rounded-full text-sm font-bold shadow-[0_8px_22px_rgba(30,73,99,0.16)] hover:-translate-y-0.5 transition-all whitespace-nowrap shrink-0 min-h-[44px]"
           >
-            View Live Demo
+            See Live System
           </a>
           <Link
             to="/book"
             className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-[0_8px_22px_rgba(30,73,99,0.18)] hover:-translate-y-0.5 transition-all whitespace-nowrap shrink-0 min-h-[44px]"
           >
-            <span>Get Started</span>
+            <span>Start Your Project</span>
             <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </span>

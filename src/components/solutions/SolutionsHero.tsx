@@ -26,7 +26,7 @@ export default function SolutionsHero() {
             </span>
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-8">
-            Every business operates differently. We engineer custom AI architectures that plug cleanly into your existing tools and accelerate measurable outcomes.
+            Generic software forces your team to adapt. We architect custom AI workflows that connect cleanly into your current stack and deliver fast, measurable ROI.
           </p>
         </motion.div>
 
