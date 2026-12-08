@@ -2,11 +2,28 @@ import { Helmet } from 'react-helmet-async';
 
 const SITE_NAME = 'Floraxen Labs';
 const SITE_URL = 'https://floraxen-labs.vercel.app';
-const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
+const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg`;
+const DEFAULT_IMAGE_ALT = 'Floraxen Labs — AI Automation, Chatbots & Digital Business Systems';
 const DEFAULT_DESCRIPTION =
   'Floraxen Labs is an AI automation and digital solutions studio building AI agents, chatbots, custom websites, and connected business systems for growing businesses.';
 const DEFAULT_KEYWORDS =
   'Floraxen Labs, AI automation agency, business automation, AI agents, AI chatbots, custom website development, web development, CRM automation, workflow automation, digital solutions';
+
+function resolveSocialImage(rawImage: string, width: number, height: number) {
+  const absolute = rawImage.startsWith('http')
+    ? rawImage
+    : `${SITE_URL}${rawImage.startsWith('/') ? rawImage : `/${rawImage}`}`;
+
+  // Messaging & social crawlers (WhatsApp, Telegram, Facebook, Instagram, X) drop SVGs and often reject WebP.
+  if (/\.svg(\?.*)?$/i.test(absolute)) {
+    return { url: DEFAULT_OG_IMAGE, type: 'image/jpeg', width: 1200, height: 630 };
+  }
+  if (/\.webp(\?.*)?$/i.test(absolute)) {
+    return { url: absolute.replace(/\.webp(\?.*)?$/i, '.jpg$1'), type: 'image/jpeg', width, height };
+  }
+  const type = /\.png(\?.*)?$/i.test(absolute) ? 'image/png' : 'image/jpeg';
+  return { url: absolute, type, width, height };
+}
 
 interface SeoProps {
   title: string;
@@ -29,7 +46,7 @@ export default function Seo({
   description,
   path,
   image = DEFAULT_OG_IMAGE,
-  imageAlt = 'Floraxen Labs — AI automation and digital solutions',
+  imageAlt = DEFAULT_IMAGE_ALT,
   imageWidth = 1200,
   imageHeight = 630,
   type = 'website',
@@ -39,9 +56,8 @@ export default function Seo({
 }: SeoProps) {
   const normalizedPath = path === '/' ? '/' : `/${path.replace(/^\/+|\/+$/g, '')}`;
   const url = `${SITE_URL}${normalizedPath}`;
-  const resolvedImage = image.startsWith('http')
-    ? image
-    : `${SITE_URL}${image.startsWith('/') ? image : `/${image}`}`;
+  const socialImage = resolveSocialImage(image, imageWidth, imageHeight);
+  const resolvedImage = socialImage.url;
   const keywordContent = Array.isArray(keywords) ? keywords.join(', ') : keywords;
   const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
   const hasBreadcrumbSchema = schemas.some((schema) => schema['@type'] === 'BreadcrumbList');
@@ -114,17 +130,23 @@ export default function Seo({
       <meta property="og:url" content={url} />
       <meta property="og:image" content={resolvedImage} />
       <meta property="og:image:secure_url" content={resolvedImage} />
-      <meta property="og:image:width" content={String(imageWidth)} />
-      <meta property="og:image:height" content={String(imageHeight)} />
+      <meta property="og:image:type" content={socialImage.type} />
+      <meta property="og:image:width" content={String(socialImage.width)} />
+      <meta property="og:image:height" content={String(socialImage.height)} />
       <meta property="og:image:alt" content={imageAlt} />
       <meta property="og:locale" content="en_US" />
 
       {/* X / Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:domain" content="floraxen-labs.vercel.app" />
+      <meta name="twitter:url" content={url} />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description || DEFAULT_DESCRIPTION} />
       <meta name="twitter:image" content={resolvedImage} />
+      <meta name="twitter:image:src" content={resolvedImage} />
       <meta name="twitter:image:alt" content={imageAlt} />
+      <meta itemProp="image" content={resolvedImage} />
+      <link rel="image_src" href={resolvedImage} />
 
       <script type="application/ld+json">{JSON.stringify(pageSchema)}</script>
       {generatedBreadcrumb && (

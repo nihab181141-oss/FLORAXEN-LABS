@@ -6,8 +6,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const siteUrl = 'https://floraxen-labs.vercel.app';
 const siteName = 'Floraxen Labs';
-const defaultImage = `${siteUrl}/og-image.png`;
-const defaultImageAlt = 'Floraxen Labs — AI automation and digital solutions';
+const defaultImage = `${siteUrl}/og-image.jpg`;
+const defaultImageAlt = 'Floraxen Labs — AI Automation, Chatbots & Digital Business Systems';
 const defaultKeywords = 'Floraxen Labs, AI automation agency, business automation, AI agents, AI chatbots, custom website development, web development, CRM automation, workflow automation, digital solutions';
 
 const staticPages = [
@@ -92,6 +92,12 @@ function upsertMeta(html, attribute, key, value) {
   return pattern.test(html) ? html.replace(pattern, tag) : html.replace('</head>', `  ${tag}\n  </head>`);
 }
 
+function upsertLink(html, rel, href) {
+  const tag = `<link data-rh="true" rel="${escapeHtml(rel)}" href="${escapeHtml(href)}" />`;
+  const pattern = new RegExp(`<link\\s+[^>]*rel=["']${escapeRegex(rel)}["'][^>]*>`, 'i');
+  return pattern.test(html) ? html.replace(pattern, tag) : html.replace('</head>', `  ${tag}\n  </head>`);
+}
+
 function schemaScript(value) {
   return `<script type="application/ld+json" data-rh="true">${safeJson(value)}</script>`;
 }
@@ -134,7 +140,7 @@ function breadcrumbSchema(route, title, breadcrumbName = title) {
 }
 
 async function writeRoutePage(page) {
-  const { path: route, title, description, keywords = defaultKeywords, image = defaultImage, imageAlt = defaultImageAlt, imageWidth = 1200, imageHeight = 630, type = 'website', noindex = false, breadcrumbName = title, extraSchemas = [] } = page;
+  const { path: route, title, description, keywords = defaultKeywords, image = defaultImage, imageAlt = defaultImageAlt, imageWidth = 1200, imageHeight = 630, imageType = 'image/jpeg', type = 'website', noindex = false, breadcrumbName = title, extraSchemas = [] } = page;
   const canonical = `${siteUrl}${route === '/' ? '/' : route}`;
   const htmlTitle = `<title data-rh="true">${escapeHtml(title)}</title>`;
   let html = template.replace(/<title[^>]*>[\s\S]*?<\/title>/i, htmlTitle);
@@ -149,16 +155,22 @@ async function writeRoutePage(page) {
   html = upsertMeta(html, 'property', 'og:url', canonical);
   html = upsertMeta(html, 'property', 'og:image', image);
   html = upsertMeta(html, 'property', 'og:image:secure_url', image);
+  html = upsertMeta(html, 'property', 'og:image:type', imageType);
   html = upsertMeta(html, 'property', 'og:image:width', String(imageWidth));
   html = upsertMeta(html, 'property', 'og:image:height', String(imageHeight));
   html = upsertMeta(html, 'property', 'og:image:alt', imageAlt);
   html = upsertMeta(html, 'property', 'og:locale', 'en_US');
   html = upsertMeta(html, 'name', 'twitter:card', 'summary_large_image');
+  html = upsertMeta(html, 'name', 'twitter:domain', 'floraxen-labs.vercel.app');
+  html = upsertMeta(html, 'name', 'twitter:url', canonical);
   html = upsertMeta(html, 'name', 'twitter:title', title);
   html = upsertMeta(html, 'name', 'twitter:description', description);
   html = upsertMeta(html, 'name', 'twitter:image', image);
+  html = upsertMeta(html, 'name', 'twitter:image:src', image);
   html = upsertMeta(html, 'name', 'twitter:image:alt', imageAlt);
-  html = html.replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>/i, `<link data-rh="true" rel="canonical" href="${escapeHtml(canonical)}" />`);
+  html = upsertMeta(html, 'itemprop', 'image', image);
+  html = upsertLink(html, 'image_src', image);
+  html = upsertLink(html, 'canonical', canonical);
 
   const pageSchema = {
     '@context': 'https://schema.org',
@@ -184,27 +196,42 @@ async function writeRoutePage(page) {
 
 const pages = [...staticPages, ...nonIndexablePages.map((page) => ({ ...page, noindex: true }))];
 
-const resolveImageUrl = (img) => (!img ? defaultImage : img.startsWith('http') ? img : `${siteUrl}${img.startsWith('/') ? img : `/${img}`}`);
+const resolveSocialImage = (img, width = 1200, height = 630) => {
+  if (!img) return { url: defaultImage, type: 'image/jpeg', width: 1200, height: 630 };
+  const absolute = img.startsWith('http') ? img : `${siteUrl}${img.startsWith('/') ? img : `/${img}`}`;
+  if (/\.svg(\?.*)?$/i.test(absolute)) {
+    return { url: defaultImage, type: 'image/jpeg', width: 1200, height: 630 };
+  }
+  if (/\.webp(\?.*)?$/i.test(absolute)) {
+    return { url: absolute.replace(/\.webp(\?.*)?$/i, '.jpg$1'), type: 'image/jpeg', width, height };
+  }
+  return {
+    url: absolute,
+    type: /\.png(\?.*)?$/i.test(absolute) ? 'image/png' : 'image/jpeg',
+    width,
+    height,
+  };
+};
 
 const blogPattern = /\{\s*slug:\s*['"]([^'"]+)['"],\s*title:\s*['"]([^'"]+)['"],\s*excerpt:\s*['"]([^'"]+)['"],\s*category:\s*['"]([^'"]+)['"],[\s\S]*?date:\s*['"]([^'"]+)['"],[\s\S]*?image:\s*['"]([^'"]+)['"]/g;
 for (const match of blogSource.matchAll(blogPattern)) {
   const [, slug, title, excerpt, category, date, image] = match;
-  const resolvedImage = resolveImageUrl(image);
+  const socialImg = resolveSocialImage(image, 1200, 630);
   const datePublished = new Date(date);
   const extraSchemas = [{
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: title,
     description: excerpt,
-    image: [resolvedImage],
+    image: [socialImg.url],
     datePublished: Number.isNaN(datePublished.valueOf()) ? undefined : datePublished.toISOString().slice(0, 10),
     articleSection: category,
     mainEntityOfPage: `${siteUrl}/blog/${slug}`,
     author: { '@type': 'Organization', name: siteName, url: siteUrl },
-    publisher: { '@type': 'Organization', name: siteName, logo: { '@type': 'ImageObject', url: `${siteUrl}/brand/floraxen-mark.webp` } },
+    publisher: { '@type': 'Organization', name: siteName, logo: { '@type': 'ImageObject', url: `${siteUrl}/brand/floraxen-mark.png` } },
     inLanguage: 'en',
   }];
-  pages.push({ path: `/blog/${slug}`, title: `${title} | Floraxen Labs Blog`, breadcrumbName: title, description: excerpt, image: resolvedImage, imageAlt: title, imageWidth: 1200, imageHeight: 600, type: 'article', extraSchemas });
+  pages.push({ path: `/blog/${slug}`, title: `${title} | Floraxen Labs Blog`, breadcrumbName: title, description: excerpt, image: socialImg.url, imageAlt: title, imageWidth: socialImg.width, imageHeight: socialImg.height, imageType: socialImg.type, type: 'article', extraSchemas });
 }
 
 const projectBlocks = projectsSource.split(/(?=\{\s*\n\s*id:\s*\d+,)/);
@@ -223,16 +250,17 @@ for (const block of projectBlocks) {
   const tech = techMatch?.[1] || 'AI Automation';
   const duration = durationMatch?.[1] || 'weeks';
   const result = resultMatch[1];
-  const resolvedImage = resolveImageUrl(imageMatch?.[1] || '');
+  const socialImg = resolveSocialImage(imageMatch?.[1] || '', 800, 600);
   pages.push({
     path: `/case-study/${id}`,
     title: `${title} | Floraxen Labs Case Study`,
     description: `Discover how Floraxen Labs engineered a ${industry.toLowerCase()} automation solution using ${tech}, achieving ${result.toLowerCase()} in ${duration}.`,
     breadcrumbName: title,
-    image: resolvedImage,
+    image: socialImg.url,
     imageAlt: title,
-    imageWidth: 800,
-    imageHeight: 600,
+    imageWidth: socialImg.width,
+    imageHeight: socialImg.height,
+    imageType: socialImg.type,
     type: 'article',
   });
 }

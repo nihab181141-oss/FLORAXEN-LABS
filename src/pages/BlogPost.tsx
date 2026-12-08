@@ -6,7 +6,7 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import FinalCTA from '@/components/home/FinalCTA';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import Seo, { SITE_URL } from '@/components/Seo';
+import Seo, { DEFAULT_OG_IMAGE, SITE_URL } from '@/components/Seo';
 import { posts } from '@/data/blogPosts';
 import NotFound from './NotFound';
 
@@ -30,7 +30,8 @@ export default function BlogPost() {
   if (!post) return <NotFound />;
 
   const canonicalUrl = `${SITE_URL}/blog/${post.slug}`;
-  const absoluteImage = post.image.startsWith('http') ? post.image : `${SITE_URL}${post.image}`;
+  const rawImage = post.image.startsWith('http') ? post.image : `${SITE_URL}${post.image}`;
+  const absoluteImage = /\.svg(\?.*)?$/i.test(rawImage) ? DEFAULT_OG_IMAGE : rawImage;
   const encodedUrl = encodeURIComponent(canonicalUrl);
   const encodedTitle = encodeURIComponent(post.title);
 
@@ -113,7 +114,7 @@ export default function BlogPost() {
     publisher: {
       '@type': 'Organization',
       name: 'Floraxen Labs',
-      logo: { '@type': 'ImageObject', url: `${SITE_URL}/brand/floraxen-mark.webp` },
+      logo: { '@type': 'ImageObject', url: `${SITE_URL}/brand/floraxen-mark.png` },
     },
     inLanguage: 'en',
   };
@@ -124,10 +125,10 @@ export default function BlogPost() {
         title={`${post.title} | Floraxen Labs Blog`}
         description={post.excerpt}
         path={`/blog/${post.slug}`}
-        image={post.image}
+        image={absoluteImage}
         imageAlt={post.title}
         imageWidth={1200}
-        imageHeight={600}
+        imageHeight={630}
         type="article"
         jsonLd={[breadcrumbSchema, blogPostingSchema]}
       />
