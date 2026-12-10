@@ -1,0 +1,27 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAllowlistedAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email.lower() == 'floraxenlabs@gmail.com'
+          || request.auth.token.email.lower() == 'nihabalmahjabin@gmail.com'
+        );
+    }
+
+    // Public read of published CMS images; strict admin-only upload & delete with raster image MIME + 5MB cap.
+    match /cms-media/{mediaId} {
+      allow read: if true;
+      allow create, update: if isAllowlistedAdmin()
+        && request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|jpg|webp|gif|avif)');
+      allow delete: if isAllowlistedAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

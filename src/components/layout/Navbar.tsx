@@ -4,20 +4,19 @@ import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import MobileNav from './MobileNav';
 import Logo from '../Logo';
-
-const navLinks = [
-  { name: 'Services', href: '/services' },
-  { name: 'Solutions', href: '/solutions' },
-  { name: 'Portfolio', href: '/portfolio' },
-  { name: 'Pricing', href: '/pricing' },
-  { name: 'About', href: '/about' },
-];
+import { useCms } from '@/context/CmsContext';
+import { sanitizeUrl } from '@/lib/sanitize';
 
 const lightPagePrefixes = ['/admin'];
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const { globalSettings } = useCms();
+
+  const navLinks = globalSettings.navigation.links;
+  const ctaLabel = globalSettings.navigation.ctaLabel || 'Get Started';
+  const ctaHref = sanitizeUrl(globalSettings.navigation.ctaHref, '/book');
 
   const isLightStart = lightPagePrefixes.some((prefix) => location.pathname.startsWith(prefix));
   const useLightText = !isLightStart;
@@ -40,11 +39,12 @@ export default function Navbar() {
             {/* Zone 2: Centered Readable Single-Line Desktop Links */}
             <nav aria-label="Primary" className="hidden lg:flex justify-self-center items-center gap-7">
               {navLinks.map((link) => {
-                const active = location.pathname === link.href;
+                const safeHref = sanitizeUrl(link.href, '/');
+                const active = location.pathname === safeHref;
                 return (
                   <Link
-                    key={link.href}
-                    to={link.href}
+                    key={`${safeHref}-${link.name}`}
+                    to={safeHref}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
                       'relative text-sm font-bold transition-colors whitespace-nowrap shrink-0 py-1.5',
@@ -66,10 +66,10 @@ export default function Navbar() {
             {/* Zone 3: Single Acid-Lime Pill CTA */}
             <div className="hidden lg:flex justify-self-end items-center shrink-0">
               <Link
-                to="/book"
+                to={ctaHref}
                 className="inline-flex items-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-black pl-4 pr-1.5 py-1.5 rounded-full text-sm font-extrabold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap shrink-0"
               >
-                <span>Get Started</span>
+                <span>{ctaLabel}</span>
                 <span className="w-7 h-7 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </span>
@@ -79,10 +79,10 @@ export default function Navbar() {
             {/* Mobile Controls: Compact Quick CTA + Accessible Menu Button */}
             <div className="lg:hidden justify-self-end flex items-center gap-2 shrink-0">
               <Link
-                to="/book"
+                to={ctaHref}
                 className="inline-flex items-center justify-center bg-[#CEFB3D] text-black px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap min-h-[40px]"
               >
-                Get Started
+                {ctaLabel}
               </Link>
               <button
                 type="button"

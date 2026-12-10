@@ -8,7 +8,9 @@ import { HelmetProvider } from 'react-helmet-async';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 import Layout from './components/layout/Layout';
+import CmsRouteWrapper from './components/cms/CmsRouteWrapper';
 import { CurrencyProvider } from './context/CurrencyContext';
+import { CmsProvider } from './context/CmsContext';
 
 const Services = lazy(() => import('./pages/Services'));
 const Solutions = lazy(() => import('./pages/Solutions'));
@@ -30,10 +32,15 @@ const CookiePolicy = lazy(() => import('./pages/CookiePolicy'));
 const Sitemap = lazy(() => import('./pages/Sitemap'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
-// Admin Pages
+// Admin Studio Pages (lazy-loaded so public bundle stays lean)
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 const Login = lazy(() => import('./pages/admin/Login'));
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
+const PagesManager = lazy(() => import('./pages/admin/PagesManager'));
+const VisualEditor = lazy(() => import('./pages/admin/VisualEditor'));
+const MediaManager = lazy(() => import('./pages/admin/MediaManager'));
+const DesignControls = lazy(() => import('./pages/admin/DesignControls'));
+const SeoManager = lazy(() => import('./pages/admin/SeoManager'));
 const Leads = lazy(() => import('./pages/admin/Leads'));
 const AdminMessages = lazy(() => import('./pages/admin/Messages'));
 const AdminSettings = lazy(() => import('./pages/admin/Settings'));
@@ -82,45 +89,54 @@ export default function App() {
     <AppErrorBoundary>
       <HelmetProvider>
         <CurrencyProvider>
-          <BrowserRouter>
-            <Suspense fallback={<RouteFallback />}>
-              <Routes>
-                {/* Public Routes */}
-                <Route element={<Layout />}>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/services" element={<Services />} />
-                  <Route path="/solutions" element={<Solutions />} />
-                  <Route path="/industries" element={<Industries />} />
-                  <Route path="/pricing" element={<Pricing />} />
-                  <Route path="/portfolio" element={<Portfolio />} />
-                  <Route path="/case-study/:id" element={<CaseStudy />} />
-                  <Route path="/book" element={<BookConsultation />} />
-                  <Route path="/audit" element={<FreeAudit />} />
-                  <Route path="/about" element={<About />} />
-                  <Route path="/founder" element={<Founder />} />
-                  <Route path="/contact" element={<Contact />} />
-                  <Route path="/blog" element={<Blog />} />
-                  <Route path="/blog/:slug" element={<BlogPost />} />
-                  <Route path="/careers" element={<Careers />} />
-                  <Route path="/sitemap" element={<Sitemap />} />
-                  <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-                  <Route path="/terms" element={<Terms />} />
-                  <Route path="/cookie-policy" element={<CookiePolicy />} />
-                  <Route path="*" element={<NotFound />} />
-                </Route>
+          <CmsProvider>
+            <BrowserRouter>
+              <Suspense fallback={<RouteFallback />}>
+                <Routes>
+                  {/* Public Routes with Live CMS Override Support */}
+                  <Route element={<Layout />}>
+                    <Route path="/" element={<CmsRouteWrapper slug="/" fallback={<Home />} />} />
+                    <Route path="/services" element={<CmsRouteWrapper slug="/services" fallback={<Services />} />} />
+                    <Route path="/solutions" element={<CmsRouteWrapper slug="/solutions" fallback={<Solutions />} />} />
+                    <Route path="/industries" element={<CmsRouteWrapper slug="/industries" fallback={<Industries />} />} />
+                    <Route path="/pricing" element={<CmsRouteWrapper slug="/pricing" fallback={<Pricing />} />} />
+                    <Route path="/portfolio" element={<CmsRouteWrapper slug="/portfolio" fallback={<Portfolio />} />} />
+                    <Route path="/case-study/:id" element={<CaseStudy />} />
+                    <Route path="/book" element={<CmsRouteWrapper slug="/book" fallback={<BookConsultation />} />} />
+                    <Route path="/audit" element={<CmsRouteWrapper slug="/audit" fallback={<FreeAudit />} />} />
+                    <Route path="/about" element={<CmsRouteWrapper slug="/about" fallback={<About />} />} />
+                    <Route path="/founder" element={<CmsRouteWrapper slug="/founder" fallback={<Founder />} />} />
+                    <Route path="/contact" element={<CmsRouteWrapper slug="/contact" fallback={<Contact />} />} />
+                    <Route path="/blog" element={<Blog />} />
+                    <Route path="/blog/:slug" element={<BlogPost />} />
+                    <Route path="/careers" element={<Careers />} />
+                    <Route path="/sitemap" element={<Sitemap />} />
+                    <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                    <Route path="/terms" element={<Terms />} />
+                    <Route path="/cookie-policy" element={<CookiePolicy />} />
+                    {/* Custom CMS pages resolve before 404 */}
+                    <Route path="*" element={<CmsRouteWrapper fallback={<NotFound />} />} />
+                  </Route>
 
-                {/* Admin Routes */}
-                <Route path="/admin/login" element={<Login />} />
-                <Route path="/admin" element={<AdminLayout />}>
-                  <Route index element={<Dashboard />} />
-                  <Route path="leads" element={<Leads />} />
-                  <Route path="messages" element={<AdminMessages />} />
-                  <Route path="settings" element={<AdminSettings />} />
-                  <Route path="*" element={<Dashboard />} />
-                </Route>
-              </Routes>
-            </Suspense>
-          </BrowserRouter>
+                  {/* Protected Admin Routes */}
+                  <Route path="/admin/login" element={<Login />} />
+                  <Route path="/admin" element={<AdminLayout />}>
+                    <Route index element={<Dashboard />} />
+                    <Route path="pages" element={<PagesManager />} />
+                    <Route path="editor" element={<VisualEditor />} />
+                    <Route path="editor/:pageId" element={<VisualEditor />} />
+                    <Route path="media" element={<MediaManager />} />
+                    <Route path="design" element={<DesignControls />} />
+                    <Route path="seo" element={<SeoManager />} />
+                    <Route path="leads" element={<Leads />} />
+                    <Route path="messages" element={<AdminMessages />} />
+                    <Route path="settings" element={<AdminSettings />} />
+                    <Route path="*" element={<Dashboard />} />
+                  </Route>
+                </Routes>
+              </Suspense>
+            </BrowserRouter>
+          </CmsProvider>
         </CurrencyProvider>
       </HelmetProvider>
     </AppErrorBoundary>

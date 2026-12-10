@@ -2,6 +2,8 @@ import { Facebook, Instagram, Mail, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Logo from '../Logo';
 import { CONTACT_INFO } from '@/config/contact';
+import { useCms } from '@/context/CmsContext';
+import { sanitizeUrl } from '@/lib/sanitize';
 
 const socialLinks = [
   {
@@ -31,6 +33,10 @@ const socialLinks = [
 ];
 
 export default function Footer() {
+  const { globalSettings } = useCms();
+  const columns = globalSettings.navigation.footerColumns;
+  const description = globalSettings.navigation.footerDescription;
+
   return (
     <footer className="bg-[#F4F9FD] border-t border-slate-200/90 pt-12 pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -39,9 +45,7 @@ export default function Footer() {
             <Link to="/" className="inline-flex items-center mb-3" aria-label="Floraxen Labs Home">
               <Logo className="w-9 h-9" />
             </Link>
-            <p className="text-body text-sm mb-5 max-w-sm leading-relaxed">
-              Floraxen Labs builds custom websites, AI agents, and automated business workflows designed to save hours and accelerate client conversion.
-            </p>
+            <p className="text-body text-sm mb-5 max-w-sm leading-relaxed">{description}</p>
             <div className="flex items-center gap-2.5">
               {socialLinks.map((social) => {
                 const Icon = social.icon;
@@ -62,40 +66,30 @@ export default function Footer() {
             </div>
           </div>
 
-          <div>
-            <h2 className="font-krisha text-xl text-black mb-3 tracking-wide">Company</h2>
-            <ul className="space-y-2 text-sm">
-              <li><Link to="/about" className="text-slate-700 hover:text-primary font-medium transition-colors">About</Link></li>
-              <li><Link to="/founder" className="text-slate-700 hover:text-primary font-medium transition-colors">Meet the Founder</Link></li>
-              <li><Link to="/portfolio" className="text-slate-700 hover:text-primary font-medium transition-colors">Portfolio &amp; Case Studies</Link></li>
-              <li><Link to="/blog" className="text-slate-700 hover:text-primary font-medium transition-colors">Blog &amp; Insights</Link></li>
-              <li><Link to="/careers" className="text-slate-700 hover:text-primary font-medium transition-colors">Careers</Link></li>
-              <li><Link to="/contact" className="text-slate-700 hover:text-primary font-medium transition-colors">Contact</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="font-krisha text-xl text-black mb-3 tracking-wide">Solutions</h2>
-            <ul className="space-y-2 text-sm">
-              <li><Link to="/services" className="text-slate-700 hover:text-primary font-medium transition-colors">All AI Services</Link></li>
-              <li><Link to="/solutions" className="text-slate-700 hover:text-primary font-medium transition-colors">Business AI Solutions</Link></li>
-              <li><Link to="/industries" className="text-slate-700 hover:text-primary font-medium transition-colors">Industries We Serve</Link></li>
-              <li><Link to="/pricing" className="text-slate-700 hover:text-primary font-medium transition-colors">Plans &amp; Pricing</Link></li>
-              <li><Link to="/audit" className="text-slate-700 hover:text-primary font-medium transition-colors">Free AI Audit</Link></li>
-              <li><Link to="/book" className="text-slate-700 hover:text-primary font-medium transition-colors">Book Consultation</Link></li>
-            </ul>
-          </div>
-
-          <div className="col-span-2 md:col-span-1">
-            <h2 className="font-krisha text-xl text-black mb-3 tracking-wide">Resources &amp; Legal</h2>
-            <ul className="space-y-2 text-sm">
-              <li><Link to="/sitemap" className="text-slate-700 hover:text-primary font-medium transition-colors">HTML Sitemap</Link></li>
-              <li><a href="/sitemap.xml" className="text-slate-700 hover:text-primary font-medium transition-colors">XML Sitemap</a></li>
-              <li><Link to="/privacy-policy" className="text-slate-700 hover:text-primary font-medium transition-colors">Privacy Policy</Link></li>
-              <li><Link to="/terms" className="text-slate-700 hover:text-primary font-medium transition-colors">Terms of Service</Link></li>
-              <li><Link to="/cookie-policy" className="text-slate-700 hover:text-primary font-medium transition-colors">Cookie Policy</Link></li>
-            </ul>
-          </div>
+          {columns.map((col, idx) => (
+            <div key={col.title} className={idx === 2 ? 'col-span-2 md:col-span-1' : undefined}>
+              <h2 className="font-krisha text-xl text-black mb-3 tracking-wide">{col.title}</h2>
+              <ul className="space-y-2 text-sm">
+                {col.links.map((item) => {
+                  const safeHref = sanitizeUrl(item.href, '/');
+                  const isXml = safeHref.endsWith('.xml');
+                  return (
+                    <li key={`${item.name}-${safeHref}`}>
+                      {isXml ? (
+                        <a href={safeHref} className="text-slate-700 hover:text-primary font-medium transition-colors">
+                          {item.name}
+                        </a>
+                      ) : (
+                        <Link to={safeHref} className="text-slate-700 hover:text-primary font-medium transition-colors">
+                          {item.name}
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </div>
 
         <div className="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-body text-center sm:text-left">

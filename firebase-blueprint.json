@@ -1,0 +1,174 @@
+{
+  "entities": {
+    "CmsPage": {
+      "title": "Published Website Page",
+      "description": "Published Puck layout, metadata, and SEO configuration for a public Floraxen Labs page.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "isSystemPage": { "type": "boolean" },
+        "publishedVersion": { "type": "number" },
+        "draftVersion": { "type": "number" },
+        "publishedData": { "type": "object" },
+        "seo": { "type": "object" },
+        "updatedBy": { "type": "string", "maxLength": 200 },
+        "publishedBy": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "publishedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "title", "status", "isSystemPage", "publishedVersion", "draftVersion", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "CmsDraft": {
+      "title": "Page Draft Workspace",
+      "description": "Admin-only working Puck layout draft and collaborative lock metadata for real-time two-admin editing.",
+      "type": "object",
+      "properties": {
+        "pageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "draftData": { "type": "object" },
+        "draftSeo": { "type": "object" },
+        "draftVersion": { "type": "number" },
+        "lastSavedBy": { "type": "string", "maxLength": 200 },
+        "activeEditorEmail": { "type": "string", "maxLength": 200 },
+        "activeEditorAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pageId", "slug", "title", "draftData", "draftVersion", "lastSavedBy", "updatedAt"]
+    },
+    "CmsRevision": {
+      "title": "Page Revision Snapshot",
+      "description": "Immutable versioned snapshot saved whenever an administrator saves a milestone or publishes a page.",
+      "type": "object",
+      "properties": {
+        "pageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "version": { "type": "number" },
+        "kind": { "type": "string", "enum": ["draft", "publish", "restore"] },
+        "note": { "type": "string", "maxLength": 240 },
+        "data": { "type": "object" },
+        "seo": { "type": "object" },
+        "authorEmail": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pageId", "version", "kind", "data", "authorEmail", "createdAt"]
+    },
+    "CmsSettings": {
+      "title": "Global Site & Design Settings",
+      "description": "Brand colors, typography pairings, spacing, container width, navbar, footer, announcement bar, and default SEO settings.",
+      "type": "object",
+      "properties": {
+        "theme": { "type": "object" },
+        "navigation": { "type": "object" },
+        "announcement": { "type": "object" },
+        "seoDefaults": { "type": "object" },
+        "updatedBy": { "type": "string", "maxLength": 200 },
+        "version": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["theme", "navigation", "announcement", "seoDefaults", "updatedBy", "version", "updatedAt"]
+    },
+    "CmsMediaItem": {
+      "title": "Uploaded Media Asset",
+      "description": "Metadata and alt text for an image stored in Firebase Storage cms-media/.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "storagePath": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "altText": { "type": "string", "maxLength": 240 },
+        "contentType": { "type": "string", "maxLength": 80 },
+        "sizeBytes": { "type": "number" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "uploadedBy": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "storagePath", "url", "altText", "contentType", "sizeBytes", "uploadedBy", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "Authorized Administrator Profile",
+      "description": "Synced profile for allowlisted Floraxen Labs Google administrators.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "lastLoginAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "lastLoginAt"]
+    },
+    "AdminLog": {
+      "title": "Admin Activity Log",
+      "description": "Audit log tracking page saves, publications, restores, settings updates, and media uploads.",
+      "type": "object",
+      "properties": {
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 160 },
+        "summary": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorEmail", "action", "targetId", "summary", "createdAt"]
+    },
+    "LeadSubmission": {
+      "title": "Public Inbound Lead",
+      "description": "Lead records submitted by public visitors via consultations, free audits, contact messages, or newsletter.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 140 },
+        "email": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/cms_pages/{pageId}": {
+      "schema": { "$ref": "#/entities/CmsPage" },
+      "description": "Published page layouts readable publicly when published; writable only by the two allowlisted verified admins."
+    },
+    "/cms_drafts/{pageId}": {
+      "schema": { "$ref": "#/entities/CmsDraft" },
+      "description": "Private working drafts and active editing metadata restricted strictly to the two allowlisted admins."
+    },
+    "/cms_pages/{pageId}/revisions/{revId}": {
+      "schema": { "$ref": "#/entities/CmsRevision" },
+      "description": "Revision history snapshots under each page, accessible only by the two allowlisted admins."
+    },
+    "/cms_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CmsSettings" },
+      "description": "Global design tokens, navigation links, announcement banner, and default SEO; publicly readable, admin-only writable."
+    },
+    "/cms_media/{mediaId}": {
+      "schema": { "$ref": "#/entities/CmsMediaItem" },
+      "description": "Uploaded Firebase Storage media asset index managed strictly by allowlisted admins."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Allowlisted admin user profiles."
+    },
+    "/admin_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminLog" },
+      "description": "Chronological admin edit and publish activity logs."
+    },
+    "/consultations/{docId}": {
+      "schema": { "$ref": "#/entities/LeadSubmission" },
+      "description": "Public consultation form submissions."
+    },
+    "/contact_messages/{docId}": {
+      "schema": { "$ref": "#/entities/LeadSubmission" },
+      "description": "Public contact message submissions."
+    },
+    "/free_audits/{docId}": {
+      "schema": { "$ref": "#/entities/LeadSubmission" },
+      "description": "Public free AI audit requests."
+    },
+    "/newsletter_subscribers/{docId}": {
+      "schema": { "$ref": "#/entities/LeadSubmission" },
+      "description": "Public newsletter signups."
+    }
+  }
+}

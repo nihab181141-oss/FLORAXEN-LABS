@@ -1,86 +1,390 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Helper Functions
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helper primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
     function isSignedIn() {
       return request.auth != null;
     }
-    
-    function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+
+    function hasVerifiedEmail() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
     }
 
-    // Collections
+    function userEmailLower() {
+      return request.auth.token.email.lower();
+    }
+
+    // Strict two-admin verified Google account allowlist
+    function isAllowlistedAdmin() {
+      return hasVerifiedEmail()
+        && (
+          userEmailLower() == 'floraxenlabs@gmail.com'
+          || userEmailLower() == 'nihabalmahjabin@gmail.com'
+        );
+    }
+
+    // Validators
+    function isValidCmsPage(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'title', 'status', 'isSystemPage',
+          'publishedVersion', 'draftVersion', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'slug', 'title', 'status', 'isSystemPage',
+          'publishedVersion', 'draftVersion', 'publishedData', 'seo',
+          'updatedBy', 'publishedBy', 'createdAt', 'updatedAt', 'publishedAt'
+        ])
+        && isValidId(data.id)
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 160
+        && data.slug.matches('^/([a-z0-9\\-]+(/[a-z0-9\\-]+)*)?$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.status in ['draft', 'published']
+        && data.isSystemPage is bool
+        && data.publishedVersion is int && data.publishedVersion >= 0
+        && data.draftVersion is int && data.draftVersion >= 1
+        && (!('publishedData' in data) || data.publishedData is map)
+        && (!('seo' in data) || data.seo is map)
+        && data.updatedBy is string && data.updatedBy.size() <= 200
+        && (!('publishedBy' in data) || (data.publishedBy is string && data.publishedBy.size() <= 200))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('publishedAt' in data) || data.publishedAt is timestamp);
+    }
+
+    function isValidCmsDraft(data) {
+      return data.keys().hasAll([
+          'pageId', 'slug', 'title', 'draftData', 'draftVersion', 'lastSavedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'pageId', 'slug', 'title', 'draftData', 'draftSeo',
+          'draftVersion', 'lastSavedBy', 'activeEditorEmail', 'activeEditorAt', 'updatedAt'
+        ])
+        && isValidId(data.pageId)
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 160
+        && data.slug.matches('^/([a-z0-9\\-]+(/[a-z0-9\\-]+)*)?$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.draftData is map
+        && (!('draftSeo' in data) || data.draftSeo is map)
+        && data.draftVersion is int && data.draftVersion >= 1
+        && data.lastSavedBy is string && data.lastSavedBy.size() <= 200
+        && (!('activeEditorEmail' in data) || (data.activeEditorEmail is string && data.activeEditorEmail.size() <= 200))
+        && (!('activeEditorAt' in data) || data.activeEditorAt is timestamp)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsRevision(data) {
+      return data.keys().hasAll(['pageId', 'version', 'kind', 'data', 'authorEmail', 'createdAt'])
+        && data.keys().hasOnly(['pageId', 'version', 'kind', 'note', 'data', 'seo', 'authorEmail', 'createdAt'])
+        && isValidId(data.pageId)
+        && data.version is int && data.version >= 1
+        && data.kind in ['draft', 'publish', 'restore']
+        && (!('note' in data) || (data.note is string && data.note.size() <= 240))
+        && data.data is map
+        && (!('seo' in data) || data.seo is map)
+        && data.authorEmail is string && data.authorEmail.size() <= 200
+        && data.authorEmail == userEmailLower()
+        && data.createdAt == request.time;
+    }
+
+    function isValidCmsSettings(data) {
+      return data.keys().hasAll([
+          'theme', 'navigation', 'announcement', 'seoDefaults', 'updatedBy', 'version', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'theme', 'navigation', 'announcement', 'seoDefaults', 'updatedBy', 'version', 'updatedAt'
+        ])
+        && data.theme is map
+        && data.navigation is map
+        && data.announcement is map
+        && data.seoDefaults is map
+        && data.updatedBy is string && data.updatedBy.size() <= 200
+        && data.version is int && data.version >= 1
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCmsMedia(data) {
+      return data.keys().hasAll([
+          'name', 'storagePath', 'url', 'altText', 'contentType', 'sizeBytes', 'uploadedBy', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'storagePath', 'url', 'altText', 'contentType', 'sizeBytes',
+          'width', 'height', 'uploadedBy', 'createdAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 180
+        && data.storagePath is string && data.storagePath.size() >= 1 && data.storagePath.size() <= 300
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 1000
+        && data.url.matches('^https://.*')
+        && data.altText is string && data.altText.size() <= 240
+        && data.contentType is string && data.contentType.size() <= 80
+        && data.contentType.matches('image/(png|jpeg|jpg|webp|gif|avif)')
+        && data.sizeBytes is int && data.sizeBytes > 0 && data.sizeBytes <= 5242880
+        && (!('width' in data) || (data.width is int && data.width >= 0 && data.width <= 20000))
+        && (!('height' in data) || (data.height is int && data.height >= 0 && data.height <= 20000))
+        && data.uploadedBy is string && data.uploadedBy.size() <= 200
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'lastLoginAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'role', 'lastLoginAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 200
+        && data.email.lower() == userEmailLower()
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && data.role == 'admin'
+        && data.lastLoginAt == request.time;
+    }
+
+    function isValidAdminLog(data) {
+      return data.keys().hasAll(['actorEmail', 'action', 'targetId', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['actorEmail', 'action', 'targetId', 'summary', 'createdAt'])
+        && data.actorEmail is string && data.actorEmail.size() <= 200
+        && data.actorEmail == userEmailLower()
+        && data.action is string && data.action.size() >= 1 && data.action.size() <= 80
+        && data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 160
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 300
+        && data.createdAt == request.time;
+    }
+
+    function isValidConsultationLead(data) {
+      return data.keys().hasAll(['name', 'email', 'createdAt'])
+        && data.keys().hasOnly([
+          'firstName', 'name', 'company', 'email', 'phone', 'country', 'website',
+          'preferredDate', 'preferredTime', 'challenges', 'budgetRange', 'inquiryType', 'createdAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && (!('firstName' in data) || (data.firstName is string && data.firstName.size() <= 160))
+        && (!('company' in data) || (data.company is string && data.company.size() <= 160))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 60))
+        && (!('country' in data) || (data.country is string && data.country.size() <= 100))
+        && (!('website' in data) || (data.website is string && data.website.size() <= 300))
+        && (!('preferredDate' in data) || (data.preferredDate is string && data.preferredDate.size() <= 60))
+        && (!('preferredTime' in data) || (data.preferredTime is string && data.preferredTime.size() <= 60))
+        && (!('challenges' in data) || (data.challenges is string && data.challenges.size() <= 4000))
+        && (!('budgetRange' in data) || (data.budgetRange is string && data.budgetRange.size() <= 120))
+        && (!('inquiryType' in data) || (data.inquiryType is string && data.inquiryType.size() <= 40))
+        && data.createdAt == request.time;
+    }
+
+    function isValidInquiryLead(data) {
+      return data.keys().hasAll(['name', 'email', 'createdAt'])
+        && data.keys().hasOnly([
+          'inquiryType', 'name', 'company', 'email', 'phone', 'country', 'website',
+          'interest', 'industry', 'preferredDate', 'preferredTime', 'budgetRange',
+          'challenges', 'goals', 'message', 'sourcePage', 'honeypot', 'createdAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && (!('inquiryType' in data) || (data.inquiryType is string && data.inquiryType.size() <= 40))
+        && (!('company' in data) || (data.company is string && data.company.size() <= 160))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 60))
+        && (!('country' in data) || (data.country is string && data.country.size() <= 100))
+        && (!('website' in data) || (data.website is string && data.website.size() <= 300))
+        && (!('interest' in data) || (data.interest is string && data.interest.size() <= 160))
+        && (!('industry' in data) || (data.industry is string && data.industry.size() <= 160))
+        && (!('preferredDate' in data) || (data.preferredDate is string && data.preferredDate.size() <= 60))
+        && (!('preferredTime' in data) || (data.preferredTime is string && data.preferredTime.size() <= 60))
+        && (!('budgetRange' in data) || (data.budgetRange is string && data.budgetRange.size() <= 120))
+        && (!('challenges' in data) || (data.challenges is string && data.challenges.size() <= 4000))
+        && (!('goals' in data) || (data.goals is string && data.goals.size() <= 4000))
+        && (!('message' in data) || (data.message is string && data.message.size() <= 5000))
+        && (!('sourcePage' in data) || (data.sourcePage is string && data.sourcePage.size() <= 200))
+        && (!('honeypot' in data) || (data.honeypot is string && data.honeypot.size() <= 200))
+        && data.createdAt == request.time;
+    }
+
+    function isValidNewsletterSubscriber(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'source', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && (!('source' in data) || (data.source is string && data.source.size() <= 160))
+        && data.createdAt == request.time;
+    }
+
+    // 1. Published CMS Pages & Revision Subcollection
+    match /cms_pages/{pageId} {
+      allow get: if isValidId(pageId) && (isAllowlistedAdmin() || existing().status == 'published');
+      allow list: if isAllowlistedAdmin() || existing().status == 'published';
+
+      allow create: if isAllowlistedAdmin()
+        && isValidId(pageId)
+        && isValidCmsPage(incoming())
+        && incoming().id == pageId
+        && incoming().updatedBy == userEmailLower()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAllowlistedAdmin()
+        && isValidId(pageId)
+        && isValidCmsPage(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedBy == userEmailLower()
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'title', 'status', 'publishedVersion', 'draftVersion',
+          'publishedData', 'seo', 'updatedBy', 'publishedBy', 'updatedAt', 'publishedAt'
+        ]);
+
+      allow delete: if isAllowlistedAdmin()
+        && isValidId(pageId)
+        && existing().isSystemPage == false;
+
+      match /revisions/{revId} {
+        allow get: if isAllowlistedAdmin() && isValidId(pageId) && isValidId(revId);
+        allow list: if isAllowlistedAdmin() && isValidId(pageId);
+        allow create: if isAllowlistedAdmin()
+          && isValidId(pageId)
+          && isValidId(revId)
+          && exists(/databases/$(database)/documents/cms_pages/$(pageId))
+          && isValidCmsRevision(incoming())
+          && incoming().pageId == pageId;
+        allow update: if false;
+        allow delete: if isAllowlistedAdmin()
+          && isValidId(pageId)
+          && isValidId(revId)
+          && get(/databases/$(database)/documents/cms_pages/$(pageId)).data.isSystemPage == false;
+      }
+    }
+
+    // 2. Private Admin Drafts (Never publicly readable)
+    match /cms_drafts/{pageId} {
+      allow get: if isAllowlistedAdmin() && isValidId(pageId);
+      allow list: if isAllowlistedAdmin();
+
+      allow create: if isAllowlistedAdmin()
+        && isValidId(pageId)
+        && isValidCmsDraft(incoming())
+        && incoming().pageId == pageId
+        && incoming().lastSavedBy == userEmailLower()
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAllowlistedAdmin()
+        && isValidId(pageId)
+        && isValidCmsDraft(incoming())
+        && incoming().pageId == existing().pageId
+        && incoming().lastSavedBy == userEmailLower()
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'title', 'draftData', 'draftSeo', 'draftVersion',
+          'lastSavedBy', 'activeEditorEmail', 'activeEditorAt', 'updatedAt'
+        ]);
+
+      allow delete: if isAllowlistedAdmin() && isValidId(pageId);
+    }
+
+    // 3. Global Design Tokens, Navigation, Announcement Bar & Default SEO
+    match /cms_settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+
+      allow create: if isAllowlistedAdmin()
+        && isValidId(settingId)
+        && isValidCmsSettings(incoming())
+        && incoming().updatedBy == userEmailLower();
+
+      allow update: if isAllowlistedAdmin()
+        && isValidId(settingId)
+        && isValidCmsSettings(incoming())
+        && incoming().updatedBy == userEmailLower()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'theme', 'navigation', 'announcement', 'seoDefaults', 'updatedBy', 'version', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // 4. Uploaded Media Asset Index
+    match /cms_media/{mediaId} {
+      allow get: if isAllowlistedAdmin() && isValidId(mediaId);
+      allow list: if isAllowlistedAdmin();
+
+      allow create: if isAllowlistedAdmin()
+        && isValidId(mediaId)
+        && isValidCmsMedia(incoming())
+        && incoming().uploadedBy == userEmailLower()
+        && incoming().createdAt == request.time;
+
+      allow update: if isAllowlistedAdmin()
+        && isValidId(mediaId)
+        && isValidCmsMedia(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().uploadedBy == existing().uploadedBy
+        && incoming().storagePath == existing().storagePath
+        && incoming().url == existing().url
+        && incoming().diff(existing()).affectedKeys().hasOnly(['altText', 'name']);
+
+      allow delete: if isAllowlistedAdmin() && isValidId(mediaId);
+    }
+
+    // 5. Authorized Admin Profiles
+    match /users/{userId} {
+      allow get: if isAllowlistedAdmin() && isValidId(userId) && userId == request.auth.uid;
+      allow list: if isAllowlistedAdmin();
+      allow create, update: if isAllowlistedAdmin()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidAdminUser(incoming());
+      allow delete: if false;
+    }
+
+    // 6. Immutable Admin Activity Audit Logs
+    match /admin_logs/{logId} {
+      allow get: if isAllowlistedAdmin() && isValidId(logId);
+      allow list: if isAllowlistedAdmin();
+      allow create: if isAllowlistedAdmin()
+        && isValidId(logId)
+        && isValidAdminLog(incoming());
+      allow update, delete: if false;
+    }
+
+    // 7. Existing Public Inbound Leads & Newsletter Submissions
     match /consultations/{docId} {
-      allow read: if isAdmin();
-      allow create: if true; // Public can create
-      allow update, delete: if isAdmin();
+      allow get: if isAllowlistedAdmin() && isValidId(docId);
+      allow list: if isAllowlistedAdmin();
+      allow create: if isValidId(docId) && isValidConsultationLead(incoming());
+      allow update, delete: if isAllowlistedAdmin() && isValidId(docId);
     }
 
     match /contact_messages/{docId} {
-      allow read: if isAdmin();
-      allow create: if true; // Public can create
-      allow update, delete: if isAdmin();
+      allow get: if isAllowlistedAdmin() && isValidId(docId);
+      allow list: if isAllowlistedAdmin();
+      allow create: if isValidId(docId) && isValidInquiryLead(incoming());
+      allow update, delete: if isAllowlistedAdmin() && isValidId(docId);
     }
 
     match /free_audits/{docId} {
-      allow read: if isAdmin();
-      allow create: if true; // Public can create
-      allow update, delete: if isAdmin();
+      allow get: if isAllowlistedAdmin() && isValidId(docId);
+      allow list: if isAllowlistedAdmin();
+      allow create: if isValidId(docId) && isValidInquiryLead(incoming());
+      allow update, delete: if isAllowlistedAdmin() && isValidId(docId);
     }
 
     match /newsletter_subscribers/{docId} {
-      allow read: if isAdmin();
-      allow create: if true; // Public can create
-      allow update, delete: if isAdmin();
-    }
-
-    match /blog_posts/{docId} {
-      allow read: if true; // Public can read
-      allow create, update, delete: if isAdmin();
-    }
-
-    match /portfolio_projects/{docId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
-    }
-
-    match /testimonials/{docId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
-    }
-
-    match /faq/{docId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
-    }
-
-    match /team_members/{docId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
-    }
-
-    match /careers/{docId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
-    }
-
-    match /pricing/{docId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
-    }
-
-    match /settings/{docId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
-    }
-
-    match /users/{userId} {
-      allow read, create, update, delete: if isAdmin();
-    }
-
-    match /admin_logs/{docId} {
-      allow read, create, update, delete: if isAdmin();
+      allow get: if isAllowlistedAdmin() && isValidId(docId);
+      allow list: if isAllowlistedAdmin();
+      allow create: if isValidId(docId) && isValidNewsletterSubscriber(incoming());
+      allow update, delete: if isAllowlistedAdmin() && isValidId(docId);
     }
   }
 }
