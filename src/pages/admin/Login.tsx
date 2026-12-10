@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
-import { signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
+import {
+  getRedirectResult,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  type User,
+} from 'firebase/auth';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Loader2, ArrowLeft, ShieldCheck, AlertTriangle } from 'lucide-react';
@@ -14,6 +21,24 @@ import {
 } from '@/lib/firebase';
 import Logo from '@/components/Logo';
 import Seo from '@/components/Seo';
+
+async function syncVerifiedOwnerProfile(user: User) {
+  if (!db || !user.email) return;
+  try {
+    await setDoc(
+      doc(db, 'users', user.uid),
+      {
+        email: user.email.toLowerCase(),
+        displayName: user.displayName || user.email.split('@')[0],
+        role: 'admin',
+        lastLoginAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, `users/${user.uid}`);
+  }
+}
 
 export default function Login() {
   const [error, setError] = useState('');
@@ -30,18 +55,62 @@ export default function Login() {
       return;
     }
 
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    const authInstance = auth;
+    let active = true;
+
+    async function completeAuthCheck(user: User | null) {
+      if (!active) return;
       if (user) {
-        if (isAuthorizedAdminUser(user)) {
-          navigate(from, { replace: true });
+        if (!user.emailVerified) {
+          await signOut(authInstance);
+          if (active) {
+            setError('Your Google account email is not verified. Access denied.');
+            setCheckingSession(false);
+          }
           return;
         }
-        await signOut(auth);
+        if (!isAuthorizedAdminUser(user)) {
+          const attemptedEmail = user.email || 'unknown account';
+          await signOut(authInstance);
+          if (active) {
+            setError(`Access restricted. "${attemptedEmail}" is not one of the two owner accounts.`);
+            setCheckingSession(false);
+          }
+          return;
+        }
+
+        await syncVerifiedOwnerProfile(user);
+        if (active) {
+          navigate(from, { replace: true });
+        }
+        return;
       }
-      setCheckingSession(false);
+      if (active) {
+        setCheckingSession(false);
+      }
+    }
+
+    getRedirectResult(authInstance)
+      .then((res) => {
+        if (res?.user) {
+          return completeAuthCheck(res.user);
+        }
+        return undefined;
+      })
+      .catch((err: unknown) => {
+        if (active && err instanceof Error) {
+          setError(err.message);
+        }
+      });
+
+    const unsubscribe = onAuthStateChanged(authInstance, (user) => {
+      void completeAuthCheck(user);
     });
 
-    return () => unsubscribe();
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, [from, navigate]);
 
   const handleGoogleSignIn = async () => {
@@ -66,35 +135,26 @@ export default function Login() {
       if (!isAuthorizedAdminUser(signedInUser)) {
         const attemptedEmail = signedInUser.email || 'unknown account';
         await signOut(auth);
-        setError(
-          `Access restricted. "${attemptedEmail}" is not an authorized Floraxen Labs administrator.`
-        );
+        setError(`Access restricted. "${attemptedEmail}" is not one of the two owner accounts.`);
         return;
       }
 
-      try {
-        await setDoc(
-          doc(db, 'users', signedInUser.uid),
-          {
-            email: signedInUser.email!.toLowerCase(),
-            displayName: signedInUser.displayName || signedInUser.email!.split('@')[0],
-            role: 'admin',
-            lastLoginAt: serverTimestamp(),
-          },
-          { merge: true }
-        );
-      } catch (err) {
-        handleFirestoreError(err, OperationType.WRITE, `users/${signedInUser.uid}`);
-      }
-
+      await syncVerifiedOwnerProfile(signedInUser);
       navigate(from, { replace: true });
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code;
-      if (code === 'auth/popup-closed-by-user') {
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectErr: unknown) {
+          setError(redirectErr instanceof Error ? redirectErr.message : 'Unable to redirect to Google sign-in.');
+        }
+      } else if (code === 'auth/popup-closed-by-user') {
         setError('Google sign-in popup was closed before completing login.');
       } else if (code === 'auth/unauthorized-domain') {
         setError(
-          'This domain is not yet listed in Firebase Console > Authentication > Settings > Authorized domains.'
+          'Add this domain under Firebase Console -> Authentication -> Settings -> Authorized domains.'
         );
       } else if (err instanceof Error) {
         setError(err.message);
@@ -110,7 +170,7 @@ export default function Login() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-surface text-body font-medium">
         <Loader2 className="w-5 h-5 animate-spin mr-2 text-primary" />
-        Verifying session...
+        Checking owner session...
       </div>
     );
   }
@@ -118,8 +178,8 @@ export default function Login() {
   return (
     <div className="min-h-screen bg-surface-secondary/50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <Seo
-        title="Admin Login | Floraxen Labs"
-        description="Protected Floraxen Labs visual CMS login."
+        title="Owner Login | Floraxen Labs"
+        description="Protected Floraxen Labs Google-only owner login."
         path="/admin/login"
         noindex
       />
@@ -131,10 +191,10 @@ export default function Login() {
           </Link>
         </div>
         <h1 className="text-center text-3xl font-extrabold text-heading tracking-tight">
-          Floraxen Visual Studio
+          Floraxen Admin Dashboard
         </h1>
         <p className="mt-2 text-center text-sm text-body">
-          Authorized administrator Google sign-in only.
+          Sign in with an authorized Google owner account. No password required.
         </p>
       </div>
 
@@ -142,11 +202,14 @@ export default function Login() {
         <div className="bg-surface py-8 px-6 shadow-sm rounded-3xl sm:px-10 border border-border space-y-6">
           <div className="flex items-start gap-3 p-4 rounded-2xl bg-primary/5 border border-primary/15">
             <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-            <div className="text-xs text-body leading-relaxed">
-              <p className="font-semibold text-heading mb-1">Verified Allowlist Protected</p>
-              <p>
-                Access is restricted server-side to authorized Floraxen Labs Google accounts ({ALLOWED_ADMIN_EMAILS.length} approved administrators). Public registration is disabled.
-              </p>
+            <div className="text-xs text-body leading-relaxed space-y-1.5">
+              <p className="font-semibold text-heading">Authorized Co-Owners Only</p>
+              <p>Equal editing &amp; publishing permissions are enabled exclusively for:</p>
+              <ul className="font-mono text-[11px] text-heading space-y-0.5">
+                {ALLOWED_ADMIN_EMAILS.map((email) => (
+                  <li key={email}>• {email}</li>
+                ))}
+              </ul>
             </div>
           </div>
 
