@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, Check } from 'lucide-react';
-import { omnichannelTiers, omnichannelSetup } from '@/data/pricingData';
+import { DEFAULT_PRICING_CATALOG } from '@/data/pricingData';
 import { useCurrency, type Currency } from '@/context/CurrencyContext';
+import { usePricing } from '@/context/PricingContext';
 import CurrencySwitcher, { AnimatedPrice } from '@/components/pricing/CurrencySwitcher';
 import { cn } from '@/lib/utils';
 
@@ -35,8 +36,15 @@ const previewFeatures: Record<string, string[]> = {
   ],
 };
 
+function splitPricePeriod(rawPrice: string) {
+  const idx = rawPrice.indexOf('/');
+  if (idx < 0) return { price: rawPrice, period: '' };
+  return { price: rawPrice.slice(0, idx).trim(), period: rawPrice.slice(idx + 1).trim() };
+}
+
 export default function Pricing() {
   const { currency, setCurrency } = useCurrency();
+  const { omnichannelTiers, omnichannelSetup } = usePricing();
 
   return (
     <section id="pricing" className="py-12 sm:py-16 bg-[#FFFFFF]">
@@ -74,7 +82,25 @@ export default function Pricing() {
           {omnichannelTiers.map((tier, idx) => {
             const popular = Boolean(tier.recommended);
             const isLime = idx === 2;
-            const [price, period] = tier.price[currency].split('/');
+            const { price, period } = splitPricePeriod(tier.price[currency]);
+            const defaultMatch = DEFAULT_PRICING_CATALOG.omnichannelTiers.find((d) => d.id === tier.id);
+            const summaryText =
+              previewDesc[tier.id] && tier.positioning === defaultMatch?.positioning
+                ? previewDesc[tier.id]
+                : tier.positioning;
+            const bulletFeatures =
+              previewFeatures[tier.id] &&
+              defaultMatch &&
+              tier.compare.supportedChannels === defaultMatch.compare.supportedChannels &&
+              tier.compare.workflowCapacity === defaultMatch.compare.workflowCapacity &&
+              tier.compare.automationDepth === defaultMatch.compare.automationDepth
+                ? previewFeatures[tier.id]
+                : [
+                    tier.compare.supportedChannels,
+                    `${tier.compare.workflowCapacity} Workflow Capacity`,
+                    `${tier.compare.automationDepth} Automation Depth`,
+                    tier.compare.prioritySupport ? 'Priority Support' : 'Email Support',
+                  ].filter(Boolean);
 
             return (
               <motion.div
@@ -103,7 +129,7 @@ export default function Pricing() {
                   )}
                 </div>
                 <p className={cn('text-sm mb-5', popular ? 'text-sky-100/90' : 'text-body font-medium')}>
-                  {previewDesc[tier.id]}
+                  {summaryText}
                 </p>
 
                 <div className="mb-5 pb-5 border-b border-current/15">
@@ -121,9 +147,11 @@ export default function Pricing() {
                         </span>
                       }
                     />
-                    <span className={cn('text-sm font-bold', popular ? 'text-sky-100/90' : 'text-body')}>
-                      /{period}
-                    </span>
+                    {period && (
+                      <span className={cn('text-sm font-bold', popular ? 'text-sky-100/90' : 'text-body')}>
+                        /{period}
+                      </span>
+                    )}
                   </div>
 
                   {/* All 3 currencies visible side-by-side for instant comparison */}
@@ -132,7 +160,7 @@ export default function Pricing() {
                     aria-label={`${tier.name} prices in BDT, USD, and EUR`}
                   >
                     {CURRENCIES.map((code) => {
-                      const [shortAmount] = tier.price[code].split('/');
+                      const { price: shortAmount } = splitPricePeriod(tier.price[code]);
                       const isActive = currency === code;
                       return (
                         <button
@@ -162,7 +190,7 @@ export default function Pricing() {
                 </div>
 
                 <ul className="space-y-2.5 mb-6 flex-1">
-                  {previewFeatures[tier.id].map((feat) => (
+                  {bulletFeatures.map((feat) => (
                     <li key={feat} className="flex items-start gap-2.5">
                       <Check
                         className={cn('w-4 h-4 mt-0.5 shrink-0', popular ? 'text-[#CEFB3D]' : 'text-heading')}

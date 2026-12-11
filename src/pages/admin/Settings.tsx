@@ -30,7 +30,7 @@ export default function Settings() {
         )
       );
     }
-    return logs.filter((l) => ['update_settings', 'update_seo'].includes(l.action));
+    return logs.filter((l) => ['update_settings', 'update_seo', 'update_pricing'].includes(l.action));
   }, [logs, logFilter]);
 
   const handleSyncCms = async () => {

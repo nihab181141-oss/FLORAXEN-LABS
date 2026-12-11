@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Mail, MessageCircle } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useCurrency, type Currency } from '@/context/CurrencyContext';
-import { socialMediaTiers } from '@/data/pricingData';
+import { usePricing } from '@/context/PricingContext';
 import { buildWhatsAppUrl, CONTACT_INFO } from '@/config/contact';
 import { submitCentralizedInquiry, type ContactDeliveryResult } from '@/lib/contactApi';
 import { InquiryConfirmationPanel, serviceFormInputCls } from './InquiryConfirmationPanel';
@@ -30,12 +30,6 @@ const SERVICE_OPTIONS = [
   'Competitor Analysis & Reporting',
 ];
 
-const BUDGET_OPTIONS: Record<Currency, string[]> = {
-  BDT: ['BDT 12,500/month (Social Starter)', 'BDT 25,000/month (Social Growth)', 'BDT 45,000/month (Social Premium)', 'BDT 45,000+/month (Custom Retainer)'],
-  USD: ['USD 99/month (Social Starter)', 'USD 199/month (Social Growth)', 'USD 359/month (Social Premium)', 'USD 359+/month (Custom Retainer)'],
-  EUR: ['EUR 92/month (Social Starter)', 'EUR 185/month (Social Growth)', 'EUR 333/month (Social Premium)', 'EUR 333+/month (Custom Retainer)'],
-};
-
 export default function SocialMediaInquiryForm({
   selectedPackageProp,
 }: {
@@ -43,11 +37,24 @@ export default function SocialMediaInquiryForm({
 }) {
   const location = useLocation();
   const { currency, setCurrency } = useCurrency();
+  const { socialMediaTiers } = usePricing();
   const isSubmittingRef = useRef(false);
 
   const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted'>('idle');
   const [error, setError] = useState('');
   const [result, setResult] = useState<ContactDeliveryResult | null>(null);
+
+  const budgetOptions = useMemo(() => {
+    const tierBudgets = socialMediaTiers.map((t) => `${t.price[currency]} (${t.name})`);
+    const lastPrice = socialMediaTiers[socialMediaTiers.length - 1]?.price[currency] || 'Custom';
+    return [...tierBudgets, `${lastPrice}+ (Custom Retainer)`];
+  }, [socialMediaTiers, currency]);
+
+  const defaultPkg =
+    socialMediaTiers.find((t) => t.recommended)?.name ||
+    socialMediaTiers[1]?.name ||
+    socialMediaTiers[0]?.name ||
+    'Social Growth';
 
   const [formData, setFormData] = useState({
     clientName: '',
@@ -59,8 +66,8 @@ export default function SocialMediaInquiryForm({
     contentRequirements: '',
     advertisingRequirements: 'Organic + Facebook/Instagram Ads',
     monthlyAdBudget: '',
-    selectedPackage: selectedPackageProp || 'Social Growth',
-    monthlyServiceBudget: BUDGET_OPTIONS[currency][1],
+    selectedPackage: selectedPackageProp || defaultPkg,
+    monthlyServiceBudget: budgetOptions[1] || budgetOptions[0] || 'Custom Retainer',
     projectObjectives: '',
     deadline: '',
     email: '',
@@ -83,20 +90,24 @@ export default function SocialMediaInquiryForm({
           ...prev,
           selectedPackage: selectedPackageProp,
           monthlyServiceBudget:
-            tierIdx >= 0 ? BUDGET_OPTIONS[currency][tierIdx] : BUDGET_OPTIONS[currency][3],
+            tierIdx >= 0
+              ? budgetOptions[tierIdx]
+              : budgetOptions[budgetOptions.length - 1],
         };
       });
     }
-  }, [selectedPackageProp, currency]);
+  }, [selectedPackageProp, socialMediaTiers, budgetOptions]);
 
   useEffect(() => {
     const tierIdx = socialMediaTiers.findIndex((t) => t.name === formData.selectedPackage);
     setFormData((prev) => ({
       ...prev,
       monthlyServiceBudget:
-        tierIdx >= 0 ? BUDGET_OPTIONS[currency][tierIdx] : BUDGET_OPTIONS[currency][3],
+        tierIdx >= 0
+          ? budgetOptions[tierIdx]
+          : budgetOptions[budgetOptions.length - 1],
     }));
-  }, [currency, formData.selectedPackage]);
+  }, [currency, formData.selectedPackage, socialMediaTiers, budgetOptions]);
 
   const toggleItem = (list: string[], setter: React.Dispatch<React.SetStateAction<string[]>>, value: string) => {
     setter(list.includes(value) ? list.filter((x) => x !== value) : [...list, value]);
@@ -370,7 +381,7 @@ export default function SocialMediaInquiryForm({
           <div className="space-y-1.5">
             <label htmlFor="sm-budget" className="block text-sm font-semibold text-heading">Monthly Management Budget *</label>
             <select id="sm-budget" name="monthlyServiceBudget" value={formData.monthlyServiceBudget} onChange={handleChange} className={serviceFormInputCls}>
-              {BUDGET_OPTIONS[currency].map((opt) => (
+              {budgetOptions.map((opt) => (
                 <option key={opt} value={opt}>{opt}</option>
               ))}
             </select>

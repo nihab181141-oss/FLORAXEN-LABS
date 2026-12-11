@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Minus, ChevronDown } from 'lucide-react';
 import { useCurrency } from '@/context/CurrencyContext';
-import { omnichannelTiers } from '@/data/pricingData';
+import { usePricing } from '@/context/PricingContext';
+import type { OmnichannelTier } from '@/data/pricingData';
 import { AnimatedPrice } from '@/components/pricing/CurrencySwitcher';
 
-const ROWS: { label: string; key: keyof (typeof omnichannelTiers)[number]['compare'] }[] = [
+const ROWS: { label: string; key: keyof OmnichannelTier['compare'] }[] = [
   { label: 'Core Automation', key: 'coreAutomation' },
   { label: 'Supported Channels', key: 'supportedChannels' },
   { label: 'Workflow Capacity', key: 'workflowCapacity' },
@@ -33,6 +34,7 @@ function Cell({ value }: { value: string | boolean }) {
 export default function FeatureComparison() {
   const [open, setOpen] = useState(false);
   const { currency } = useCurrency();
+  const { omnichannelTiers } = usePricing();
 
   return (
     <div className="max-w-5xl mx-auto mt-6">

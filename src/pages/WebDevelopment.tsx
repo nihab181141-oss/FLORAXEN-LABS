@@ -1,11 +1,11 @@
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import {
   AppWindow,
   ArrowRight,
   BedDouble,
   Check,
-  Code2,
   Cpu,
   Globe,
   Layers,
@@ -23,16 +23,20 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import CurrencySwitcher, { AnimatedPrice } from '@/components/pricing/CurrencySwitcher';
 import ServiceSectionFaq from '@/components/service-pages/ServiceSectionFaq';
 import WebDevInquiryForm from '@/components/forms/WebDevInquiryForm';
-import { useCurrency } from '@/context/CurrencyContext';
-import {
-  aiSoftwareServices,
-  businessWebsiteTiers,
-  doctorPortfolio,
-  webDevelopmentCategories,
-  websiteServices,
-} from '@/data/pricingData';
+import { useCurrency, type Currency } from '@/context/CurrencyContext';
+import { usePricing } from '@/context/PricingContext';
+import type { SimpleService } from '@/data/pricingData';
 import { buildMailtoUrl, buildWhatsAppUrl, CONTACT_INFO } from '@/config/contact';
-import webDevHeroImg from '@/assets/images/service_web_engineering_1796965465324.jpg';
+import { cn } from '@/lib/utils';
+
+const CURRENCIES: Currency[] = ['BDT', 'USD', 'EUR'];
+
+const HERO_HIGHLIGHTS = [
+  { value: '9', label: 'Web Build Categories', bg: 'bg-white text-heading' },
+  { value: 'SEO', label: 'Schema & Speed Built-In', bg: 'bg-[#CEFB3D] text-heading' },
+  { value: 'Mobile', label: 'Responsive By Default', bg: 'bg-[#E0F2FE] text-heading' },
+  { value: 'Custom', label: 'CRMs & Web Apps', bg: 'bg-[#075985] text-white border border-sky-300/25' },
+];
 
 const categoryIcons: Record<string, typeof Globe> = {
   'landing-pages': Layers,
@@ -46,16 +50,34 @@ const categoryIcons: Record<string, typeof Globe> = {
   maintenance: ShieldCheck,
 };
 
-const CATEGORY_TO_PACKAGE: Record<string, string> = {
-  'Landing Pages': websiteServices[1].name,
-  'Business Websites': `Business Website — ${businessWebsiteTiers[1].name} (${businessWebsiteTiers[1].pages})`,
-  'E-commerce': 'Custom E-commerce / Booking / Web App Quote',
-  'Hotel Booking Systems': 'Custom E-commerce / Booking / Web App Quote',
-  'Website Redesign': websiteServices[2].name,
-  'Website Fixes': websiteServices[0].name,
-  'Custom CRM': aiSoftwareServices[0].name,
-  'Web Applications': 'Custom E-commerce / Booking / Web App Quote',
-  Maintenance: 'Custom E-commerce / Booking / Web App Quote',
+const categorySurfaces = [
+  'bg-white border-sky-100 text-heading',
+  'bg-sky-50/90 border-sky-200 text-heading',
+  'bg-[#ECFCCB] border-lime-300/70 text-heading',
+  'bg-gradient-to-br from-[#0284C7] to-[#0EA5E9] border-sky-400/40 text-white',
+  'bg-white border-slate-200 text-heading',
+  'bg-[#075985] border-sky-800/40 text-white',
+];
+
+const WEB_CARD_TINTS = [
+  'bg-white border-sky-100',
+  'bg-sky-50/90 border-sky-200',
+  'bg-[#ECFCCB] border-lime-300/70',
+  'bg-white border-slate-200',
+];
+
+const DEFAULT_WEB_CARD_ORDER: Record<string, number> = {
+  'landing-page': 0,
+  'website-redesign': 1,
+  'website-fix': 2,
+  'custom-crm': 3,
+};
+
+const SERVICE_ID_TO_CATEGORY: Record<string, string> = {
+  'landing-page': 'Landing Pages',
+  'website-redesign': 'Website Redesign',
+  'website-fix': 'Website Fixes',
+  'custom-crm': 'Custom CRM',
 };
 
 const WEB_FAQS = [
@@ -94,11 +116,50 @@ const serviceSchema = {
 };
 
 export default function WebDevelopment() {
-  const { currency } = useCurrency();
+  const { currency, setCurrency } = useCurrency();
+  const {
+    businessWebsiteTiers,
+    websiteServices,
+    aiSoftwareServices,
+    doctorPortfolio,
+    webDevelopmentCategories,
+  } = usePricing();
+
+  const defaultTier = businessWebsiteTiers.find((t) => t.recommended) || businessWebsiteTiers[1] || businessWebsiteTiers[0];
   const [selectedPackage, setSelectedPackage] = useState<string>(
-    `Business Website — ${businessWebsiteTiers[1].name} (${businessWebsiteTiers[1].pages})`
+    defaultTier ? `Business Website — ${defaultTier.name} (${defaultTier.pages})` : 'Custom E-commerce / Booking / Web App Quote'
   );
   const [selectedCategory, setSelectedCategory] = useState<string>('Business Websites');
+
+  const landingSvc = websiteServices.find((s) => s.id === 'landing-page') || websiteServices[1];
+  const redesignSvc = websiteServices.find((s) => s.id === 'website-redesign') || websiteServices[2];
+  const fixSvc = websiteServices.find((s) => s.id === 'website-fix') || websiteServices[0];
+  const crmSvc = aiSoftwareServices.find((s) => s.id === 'custom-crm') || aiSoftwareServices[0];
+
+  const categoryToPackage: Record<string, string> = {
+    'Landing Pages': landingSvc?.name || 'Landing Page / 1-Page Website',
+    'Business Websites': defaultTier
+      ? `Business Website — ${defaultTier.name} (${defaultTier.pages})`
+      : 'Business Website',
+    'E-commerce': 'Custom E-commerce / Booking / Web App Quote',
+    'Hotel Booking Systems': 'Custom E-commerce / Booking / Web App Quote',
+    'Website Redesign': redesignSvc?.name || 'Website Redesign',
+    'Website Fixes': fixSvc?.name || 'Website Fix / Technical Consultation',
+    'Custom CRM': crmSvc?.name || 'Custom CRM',
+    'Web Applications': 'Custom E-commerce / Booking / Web App Quote',
+    Maintenance: 'Custom E-commerce / Booking / Web App Quote',
+  };
+
+  const webPlacedServices: SimpleService[] = [
+    ...websiteServices.filter(
+      (s) => (s.placement || (s.id === 'automation-existing-website' ? 'ai-automation' : 'web-development')) === 'web-development'
+    ),
+    ...aiSoftwareServices.filter(
+      (s) => (s.placement || (s.id === 'custom-crm' ? 'web-development' : 'ai-automation')) === 'web-development'
+    ),
+  ].sort(
+    (a, b) => (DEFAULT_WEB_CARD_ORDER[a.id] ?? 100) - (DEFAULT_WEB_CARD_ORDER[b.id] ?? 100)
+  );
 
   const scrollToForm = (pkgName: string, categoryName?: string) => {
     setSelectedPackage(pkgName);
@@ -121,130 +182,223 @@ export default function WebDevelopment() {
         jsonLd={serviceSchema}
       />
 
-      {/* 1. UNIQUE HERO */}
-      <section className="relative pt-24 pb-12 sm:pt-28 sm:pb-16 overflow-hidden sky-hero-compact text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="flex justify-center lg:justify-start mb-4">
-            <Breadcrumbs items={[{ label: 'Web Development' }]} light />
-          </div>
+      {/* 1. COMPACT SIGNATURE HERO (NO IMAGES) */}
+      <section className="relative pt-24 pb-11 sm:pt-28 sm:pb-14 overflow-hidden sky-hero-compact text-white">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+          <Breadcrumbs items={[{ label: 'Web Development' }]} light className="mb-4" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <div className="lg:col-span-7 text-center lg:text-left">
-              <p className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-extrabold uppercase tracking-[0.14em] text-[#CEFB3D] mb-4">
-                <Code2 className="w-3.5 h-3.5" aria-hidden="true" />
-                Conversion-First Web Engineering
-              </p>
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+          >
+            <h1 className="font-sugo text-[2.75rem] sm:text-6xl lg:text-[4.5rem] font-black uppercase leading-[0.9] tracking-tight mb-3.5 [text-wrap:balance] text-white max-w-4xl mx-auto">
+              Web Development &amp;{' '}
+              <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
+                digital systems
+              </span>
+            </h1>
+            <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-6">
+              Fast, mobile-responsive websites, landing pages, e-commerce storefronts, booking portals, custom CRMs, and technical fixes engineered for real conversion.
+            </p>
 
-              <h1 className="font-sugo text-4xl sm:text-5xl lg:text-6xl font-black uppercase leading-[0.9] tracking-tight text-white mb-4 [text-wrap:balance]">
-                Web Development &amp;{' '}
-                <span className="font-kage lowercase italic text-[#CEFB3D]">digital systems</span>
-              </h1>
-
-              <p className="text-sm sm:text-base lg:text-lg text-sky-50/95 max-w-2xl mx-auto lg:mx-0 leading-relaxed mb-6">
-                Fast, responsive, SEO-ready websites, conversion landing pages, e-commerce stores, booking engines, custom CRMs, and reliable web applications engineered for measurable business growth.
-              </p>
-
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 mb-6">
-                <a
-                  href="#inquiry-form"
-                  className="inline-flex items-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading px-6 py-3.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[46px]"
-                >
-                  <span>Start Website Brief</span>
+            <div className="flex flex-wrap justify-center items-center gap-3 mb-8">
+              <a
+                href="#inquiry-form"
+                className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
+              >
+                <span>Start Website Brief</span>
+                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </a>
-                <a
-                  href={buildWhatsAppUrl('Hello Floraxen Labs, I would like to discuss a Web Development project.')}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/30 text-white px-5 py-3.5 rounded-full text-sm font-bold transition-all whitespace-nowrap min-h-[46px]"
-                >
-                  <MessageCircle className="w-4 h-4 text-[#CEFB3D]" aria-hidden="true" />
-                  <span>Discuss on WhatsApp</span>
-                </a>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-center lg:items-start gap-3">
-                <span className="text-xs font-bold uppercase tracking-[0.12em] text-sky-100/90 mt-2">
-                  Select Pricing Currency:
                 </span>
-                <CurrencySwitcher className="mx-0" />
-              </div>
+              </a>
+              <a
+                href={buildWhatsAppUrl('Hello Floraxen Labs, I would like to discuss a Web Development project.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-white text-heading px-6 py-3 rounded-full text-sm font-bold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
+              >
+                <MessageCircle className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
+                <span>Discuss on WhatsApp</span>
+              </a>
             </div>
+          </motion.div>
 
-            <div className="lg:col-span-5">
-              <div className="rounded-3xl overflow-hidden border border-white/25 bg-white/10 p-2 shadow-2xl">
-                <img
-                  src={webDevHeroImg}
-                  alt="Floraxen Labs modern multi-device web development showcase across desktop SaaS portal, e-commerce, and mobile UI"
-                  className="w-full h-64 sm:h-80 object-cover rounded-2xl"
-                />
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 max-w-4xl mx-auto">
+            {HERO_HIGHLIGHTS.map((item) => (
+              <div key={item.label} className={`min-w-0 rounded-3xl px-3 py-3.5 sm:px-4 sm:py-4 text-center shadow-sm ${item.bg}`}>
+                <div className="font-sugo text-2xl sm:text-4xl font-black tabular-nums leading-[0.9] mb-1">
+                  {item.value}
+                </div>
+                <div className="text-[11px] sm:text-xs font-bold opacity-85 leading-snug">{item.label}</div>
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 2. COMPLETE 9-CATEGORY WEB DEVELOPMENT CAPABILITIES */}
-      <section className="py-12 sm:py-16 bg-[#FFFFFF] border-b border-slate-200/80">
+      {/* 2. PRESERVED WEB DEVELOPMENT PRICING RIGHT AT TOP */}
+      <section id="pricing" className="py-12 sm:py-16 bg-[#FFFFFF] border-b border-slate-200/80 scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-2">
-              9 Specialized Build Categories
+          <div className="text-center max-w-2xl mx-auto mb-8">
+            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-2">
+              Special Launch Pricing · Transparent Web Packages
             </p>
-            <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.92] mb-3">
-              Every Web Solution{' '}
-              <span className="font-kage lowercase italic text-[#0284C7]">under one roof</span>
+            <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-3 leading-[0.9]">
+              Modern Websites,{' '}
+              <span className="font-kage lowercase italic text-[#0284C7]">priced fairly</span>
             </h2>
-            <p className="text-sm sm:text-base text-body">
-              Explore all nine web engineering categories below — fixed existing pricing is preserved alongside honest Custom Scoped Quotes for complex builds.
+            <p className="text-sm sm:text-base text-body font-medium mb-5">
+              All original Business Website, Landing Page, Redesign, Fix, Custom CRM, and Doctor Profile rates synced live.
             </p>
+            <div className="flex flex-col items-center gap-2">
+              <CurrencySwitcher />
+              <span className="text-[11px] font-bold tracking-wide text-slate-500">
+                Switch or compare BDT, USD &amp; EUR website pricing live
+              </span>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {webDevelopmentCategories.map((cat) => {
-              const Icon = categoryIcons[cat.id] ?? Globe;
-              const targetPkg = CATEGORY_TO_PACKAGE[cat.name] ?? 'Custom E-commerce / Booking / Web App Quote';
+          {/* 3-Tier Business Website Plans (White / Cobalt / Acid-Lime triad) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 max-w-6xl mx-auto mb-8 items-stretch">
+            {businessWebsiteTiers.map((tier, idx) => {
+              const popular = Boolean(tier.recommended);
+              const isLime = idx === 2;
               return (
-                <div
-                  key={cat.id}
-                  className="bento-tile bg-[#F4F9FD] rounded-3xl border border-slate-200/90 p-6 flex flex-col"
+                <motion.div
+                  key={tier.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.25, delay: idx * 0.04 }}
+                  className={cn(
+                    'bento-tile min-w-0 p-6 sm:p-7 flex flex-col',
+                    popular
+                      ? 'bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#075985] text-white border-[#0284C7]/40 shadow-[0_14px_34px_rgba(30,73,99,0.18)]'
+                      : isLime
+                        ? 'bg-[#CEFB3D] border-lime-400 text-heading'
+                        : 'bg-white border-slate-200/90 text-heading'
+                  )}
                 >
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <div className="w-11 h-11 rounded-2xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center">
-                      <Icon className="w-5 h-5" aria-hidden="true" />
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <h3 className={cn('font-krisha text-2xl sm:text-3xl tracking-wide', popular ? 'text-white' : 'text-heading')}>
+                      Business Website · {tier.name}
+                    </h3>
+                    {popular && (
+                      <span className="text-xs font-extrabold text-[#CEFB3D]">
+                        Popular
+                      </span>
+                    )}
+                  </div>
+                  <p className={cn('text-sm font-bold mb-4', popular ? 'text-sky-100' : 'text-[#0284C7]')}>
+                    {tier.pages}
+                  </p>
+
+                  <div className="mb-5 pb-5 border-b border-current/15">
+                    <div className="font-sugo text-4xl sm:text-5xl font-black tabular-nums leading-[0.9]">
+                      <AnimatedPrice
+                        currencyKey={`wd-tier-${tier.id}-${currency}`}
+                        value={
+                          <span className={popular ? 'text-[#CEFB3D]' : 'text-heading'}>
+                            {tier.price[currency]}
+                          </span>
+                        }
+                      />
                     </div>
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#075985] bg-[#ECFCCB] border border-lime-300 px-3 py-1 rounded-full">
-                      {cat.linkedPrice ? 'Published Rate' : 'Custom Quote'}
-                    </span>
+
+                    <div
+                      className="mt-3 flex flex-wrap items-center gap-1.5"
+                      aria-label={`${tier.name} prices in BDT, USD, and EUR`}
+                    >
+                      {CURRENCIES.map((code) => {
+                        const isActive = currency === code;
+                        return (
+                          <button
+                            key={code}
+                            type="button"
+                            onClick={() => setCurrency(code)}
+                            className={cn(
+                              'px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums transition-all duration-200 cursor-pointer',
+                              popular
+                                ? isActive
+                                  ? 'bg-[#CEFB3D] text-[#000000] shadow-sm'
+                                  : 'bg-white/15 text-sky-100 hover:bg-white/25'
+                                : isLime
+                                  ? isActive
+                                    ? 'bg-[#075985] text-[#CEFB3D] shadow-sm'
+                                    : 'bg-[#075985]/10 text-[#000000]/80 hover:bg-[#075985]/20'
+                                  : isActive
+                                    ? 'bg-[#0284C7] text-white shadow-sm'
+                                    : 'bg-sky-50 text-slate-700 hover:bg-sky-100'
+                            )}
+                          >
+                            {code} {tier.price[code]}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
-                  <h3 className="font-krisha text-xl sm:text-2xl tracking-wide text-heading mb-1.5">{cat.name}</h3>
-                  <p className="text-sm text-body leading-relaxed mb-4">{cat.summary}</p>
-
-                  <ul className="space-y-1.5 mb-5 flex-1">
-                    {cat.deliverables.map((d) => (
-                      <li key={d} className="flex items-start gap-2 text-xs sm:text-sm font-medium text-heading">
-                        <Check className="w-4 h-4 text-[#0284C7] shrink-0 mt-0.5" aria-hidden="true" />
-                        <span>{d}</span>
-                      </li>
-                    ))}
+                  <ul className="space-y-2.5 mb-6 flex-1 text-sm font-semibold">
+                    <li className="flex items-start gap-2">
+                      <Check className={cn('w-4 h-4 shrink-0 mt-0.5', popular ? 'text-[#CEFB3D]' : 'text-heading')} aria-hidden="true" />
+                      <span>Custom responsive layout ({tier.pages})</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className={cn('w-4 h-4 shrink-0 mt-0.5', popular ? 'text-[#CEFB3D]' : 'text-heading')} aria-hidden="true" />
+                      <span>SEO metadata, schema &amp; fast performance</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className={cn('w-4 h-4 shrink-0 mt-0.5', popular ? 'text-[#CEFB3D]' : 'text-heading')} aria-hidden="true" />
+                      <span>Inquiry forms &amp; WhatsApp lead connection</span>
+                    </li>
                   </ul>
 
-                  <div className="pt-4 border-t border-slate-200/80">
-                    {cat.linkedPrice ? (
-                      <div className="font-sugo text-2xl sm:text-3xl font-black text-heading tabular-nums mb-1">
-                        <AnimatedPrice currencyKey={`wd-cat-${cat.id}-${currency}`} value={cat.linkedPrice[currency]} />
-                      </div>
-                    ) : (
-                      <div className="font-krisha text-lg text-[#0284C7] mb-1">Custom Scoped Quote</div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      scrollToForm(`Business Website — ${tier.name} (${tier.pages})`, 'Business Websites')
+                    }
+                    className={cn(
+                      'mt-auto inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-full text-sm font-extrabold transition-all cursor-pointer whitespace-nowrap min-h-[44px]',
+                      popular
+                        ? 'bg-[#CEFB3D] hover:bg-[#BEF264] text-heading'
+                        : isLime
+                          ? 'bg-[#075985] hover:bg-[#0284C7] text-[#CEFB3D]'
+                          : 'bg-[#0284C7] hover:bg-[#075985] text-white'
                     )}
-                    <p className="text-xs text-body mb-3">{cat.pricingNote}</p>
+                  >
+                    <span>Select {tier.name}</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          {/* Individual Fixed-Scope Web & CRM Services */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 max-w-6xl mx-auto mb-8">
+            {webPlacedServices.map((item, idx) => {
+              const cat = SERVICE_ID_TO_CATEGORY[item.id] || 'Web Applications';
+              const tint = WEB_CARD_TINTS[idx % WEB_CARD_TINTS.length];
+              return (
+                <div
+                  key={item.id}
+                  className={cn('bento-tile p-6 flex flex-col shadow-sm text-heading', tint)}
+                >
+                  <h3 className="font-krisha text-xl tracking-wide text-heading mb-1.5">{item.name}</h3>
+                  <p className="text-sm text-body leading-relaxed mb-4 flex-1">{item.tagline}</p>
+                  <div className="pt-4 border-t border-sky-200/70">
+                    <div className="font-sugo text-2xl sm:text-3xl font-black text-heading tabular-nums mb-1 break-words">
+                      <AnimatedPrice currencyKey={`wd-indiv-${item.id}-${currency}`} value={item.price[currency]} />
+                    </div>
+                    {item.qualifier && <p className="text-xs text-body mb-3">{item.qualifier}</p>}
                     <button
                       type="button"
-                      onClick={() => scrollToForm(targetPkg, cat.name)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#0284C7] border border-sky-200 text-heading hover:text-white text-xs sm:text-sm font-extrabold transition-all cursor-pointer min-h-[40px]"
+                      onClick={() => scrollToForm(item.name, cat)}
+                      className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sky-100 hover:bg-[#0284C7] text-heading hover:text-white text-xs sm:text-sm font-extrabold transition-all cursor-pointer min-h-[38px]"
                     >
-                      <span>Inquire About {cat.name}</span>
+                      <span>Select Plan</span>
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
@@ -252,122 +406,9 @@ export default function WebDevelopment() {
               );
             })}
           </div>
-        </div>
-      </section>
 
-      {/* 3. PRESERVED WEB DEVELOPMENT PRICING PLANS */}
-      <section id="pricing" className="py-12 sm:py-16 bg-[#F4F9FD] border-b border-slate-200/80 scroll-mt-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-6">
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-2">
-              Preserved Fixed Launch Tiers
-            </p>
-            <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.92] mb-3">
-              Business Website{' '}
-              <span className="font-kage lowercase italic text-[#0284C7]">packages</span>
-            </h2>
-            <p className="text-sm sm:text-base text-body mb-5">
-              All original Starter, Professional, Expansion, Redesign, Fix, Custom CRM, and Doctor Profile rates synced to your selected currency.
-            </p>
-            <CurrencySwitcher />
-          </div>
-
-          {/* 3-Tier Business Website Plans */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-6xl mx-auto mt-8 mb-10">
-            {businessWebsiteTiers.map((tier) => (
-              <div
-                key={tier.id}
-                className={`rounded-3xl p-6 sm:p-7 border flex flex-col bento-tile ${
-                  tier.recommended
-                    ? 'bg-gradient-to-br from-[#0284C7] to-[#0EA5E9] border-sky-400/40 text-white shadow-xl'
-                    : 'bg-white border-slate-200/90 text-heading shadow-sm'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <h3 className="font-krisha text-2xl tracking-wide">{tier.name}</h3>
-                  {tier.recommended && (
-                    <span className="px-3 py-1 rounded-full bg-[#CEFB3D] text-heading text-[11px] font-extrabold uppercase tracking-wider">
-                      Popular
-                    </span>
-                  )}
-                </div>
-                <p className={`text-sm font-semibold mb-4 ${tier.recommended ? 'text-sky-100' : 'text-[#0284C7]'}`}>
-                  {tier.pages}
-                </p>
-                <div
-                  className={`font-sugo text-4xl sm:text-5xl font-black tabular-nums mb-5 pb-5 border-b break-words ${
-                    tier.recommended ? 'border-white/20' : 'border-slate-200/80'
-                  }`}
-                >
-                  <AnimatedPrice currencyKey={`wd-tier-${tier.id}-${currency}`} value={tier.price[currency]} />
-                </div>
-
-                <ul className="space-y-2 mb-6 flex-1 text-sm">
-                  <li className={`flex items-start gap-2 ${tier.recommended ? 'text-white' : 'text-body'}`}>
-                    <Check className={`w-4 h-4 shrink-0 mt-0.5 ${tier.recommended ? 'text-[#CEFB3D]' : 'text-[#0284C7]'}`} aria-hidden="true" />
-                    <span>Custom responsive layout ({tier.pages})</span>
-                  </li>
-                  <li className={`flex items-start gap-2 ${tier.recommended ? 'text-white' : 'text-body'}`}>
-                    <Check className={`w-4 h-4 shrink-0 mt-0.5 ${tier.recommended ? 'text-[#CEFB3D]' : 'text-[#0284C7]'}`} aria-hidden="true" />
-                    <span>SEO metadata, schema &amp; fast performance</span>
-                  </li>
-                  <li className={`flex items-start gap-2 ${tier.recommended ? 'text-white' : 'text-body'}`}>
-                    <Check className={`w-4 h-4 shrink-0 mt-0.5 ${tier.recommended ? 'text-[#CEFB3D]' : 'text-[#0284C7]'}`} aria-hidden="true" />
-                    <span>Inquiry forms &amp; WhatsApp lead connection</span>
-                  </li>
-                </ul>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    scrollToForm(`Business Website — ${tier.name} (${tier.pages})`, 'Business Websites')
-                  }
-                  className={`mt-auto w-full py-3 px-5 rounded-full text-center text-sm font-extrabold transition-all cursor-pointer min-h-[46px] ${
-                    tier.recommended
-                      ? 'bg-[#CEFB3D] hover:bg-[#BEF264] text-heading'
-                      : 'bg-[#E0F2FE] hover:bg-[#0284C7] text-heading hover:text-white'
-                  }`}
-                >
-                  Select {tier.name}
-                </button>
-              </div>
-            ))}
-          </div>
-
-          {/* Individual Fixed-Scope Web Services */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-10">
-            {[
-              { item: websiteServices[1], cat: 'Landing Pages' },
-              { item: websiteServices[2], cat: 'Website Redesign' },
-              { item: websiteServices[0], cat: 'Website Fixes' },
-              { item: aiSoftwareServices[0], cat: 'Custom CRM' },
-            ].map(({ item, cat }) => (
-              <div
-                key={item.id}
-                className="bento-tile bg-white rounded-3xl border border-slate-200/90 p-6 flex flex-col"
-              >
-                <h3 className="font-krisha text-xl tracking-wide text-heading mb-1.5">{item.name}</h3>
-                <p className="text-sm text-body leading-relaxed mb-4 flex-1">{item.tagline}</p>
-                <div className="pt-4 border-t border-slate-200/80">
-                  <div className="font-sugo text-2xl sm:text-3xl font-black text-heading tabular-nums mb-1 break-words">
-                    <AnimatedPrice currencyKey={`wd-indiv-${item.id}-${currency}`} value={item.price[currency]} />
-                  </div>
-                  {item.qualifier && <p className="text-xs text-body mb-3">{item.qualifier}</p>}
-                  <button
-                    type="button"
-                    onClick={() => scrollToForm(item.name, cat)}
-                    className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sky-100 hover:bg-[#0284C7] text-heading hover:text-white text-xs font-extrabold transition-all cursor-pointer min-h-[38px]"
-                  >
-                    <span>Select Plan</span>
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Preserved Doctor Portfolio / Digital Doctor Profile Spotlight */}
-          <div className="bg-white rounded-3xl border border-sky-200 p-6 sm:p-8 shadow-sm">
+          {/* Preserved Doctor Portfolio Spotlight */}
+          <div className="max-w-6xl mx-auto bg-sky-50/90 rounded-3xl border border-sky-200 p-6 sm:p-8 shadow-sm">
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start">
               <div className="lg:col-span-2">
                 <div className="flex items-center gap-3 mb-4">
@@ -421,7 +462,7 @@ export default function WebDevelopment() {
                 </button>
               </div>
 
-              <div className="lg:col-span-3 bg-[#F4F9FD] rounded-3xl p-5 border border-sky-100">
+              <div className="lg:col-span-3 bg-white rounded-3xl p-5 border border-sky-100">
                 <p className="font-krisha text-lg tracking-wide text-heading mb-3">What&apos;s Included</p>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5">
                   {doctorPortfolio.features.map((feat) => (
@@ -433,6 +474,99 @@ export default function WebDevelopment() {
                 </ul>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. COMPLETE 9-CATEGORY WEB CAPABILITIES BENTO */}
+      <section className="py-12 sm:py-16 bg-[#F4F9FD] border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-9">
+            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-2">
+              9 Specialized Web Build Categories
+            </p>
+            <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9] mb-3 [text-wrap:balance]">
+              Every Web Solution{' '}
+              <span className="font-kage lowercase italic text-[#0284C7]">under one roof</span>
+            </h2>
+            <p className="text-sm sm:text-base text-body">
+              Explore all nine build scopes — fixed existing rates are preserved alongside honest Custom Scoped Quotes for stores, booking portals, and custom web apps.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {webDevelopmentCategories.map((cat, idx) => {
+              const Icon = categoryIcons[cat.id] ?? Globe;
+              const targetPkg = categoryToPackage[cat.name] ?? 'Custom E-commerce / Booking / Web App Quote';
+              const surface = categorySurfaces[idx % categorySurfaces.length];
+              const isDark = surface.includes('text-white');
+
+              return (
+                <div
+                  key={cat.id}
+                  className={cn('bento-tile p-6 flex flex-col shadow-sm', surface)}
+                >
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <div
+                      className={cn(
+                        'w-12 h-12 rounded-2xl flex items-center justify-center',
+                        isDark ? 'bg-white/15 text-[#CEFB3D]' : 'bg-sky-100 text-[#0284C7]'
+                      )}
+                    >
+                      <Icon className="w-6 h-6" aria-hidden="true" />
+                    </div>
+                    <span
+                      className={cn(
+                        'text-[11px] font-extrabold uppercase tracking-[0.14em]',
+                        isDark ? 'text-[#CEFB3D]' : 'text-[#0284C7]'
+                      )}
+                    >
+                      {cat.linkedPrice ? 'Published Rate' : 'Custom Quote'}
+                    </span>
+                  </div>
+
+                  <h3 className="font-krisha text-xl sm:text-2xl tracking-wide mb-2 leading-tight">{cat.name}</h3>
+                  <p className={cn('text-sm leading-relaxed mb-4', isDark ? 'text-sky-100/90' : 'text-body')}>
+                    {cat.summary}
+                  </p>
+
+                  <ul className="space-y-1.5 mb-5 flex-1">
+                    {cat.deliverables.map((d) => (
+                      <li key={d} className={cn('flex items-start gap-2 text-xs font-medium', isDark ? 'text-white/95' : 'text-body')}>
+                        <Check className={cn('w-3.5 h-3.5 mt-0.5 shrink-0', isDark ? 'text-[#CEFB3D]' : 'text-[#0284C7]')} aria-hidden="true" />
+                        <span>{d}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="pt-4 border-t border-current/15">
+                    {cat.linkedPrice ? (
+                      <div className="font-sugo text-2xl sm:text-3xl font-black tabular-nums mb-1">
+                        <AnimatedPrice currencyKey={`wd-cat-${cat.id}-${currency}`} value={cat.linkedPrice[currency]} />
+                      </div>
+                    ) : (
+                      <div className={cn('font-krisha text-lg mb-1', isDark ? 'text-[#CEFB3D]' : 'text-[#0284C7]')}>
+                        Custom Scoped Quote
+                      </div>
+                    )}
+                    <p className={cn('text-xs mb-3', isDark ? 'text-sky-100/85' : 'text-body')}>{cat.pricingNote}</p>
+                    <button
+                      type="button"
+                      onClick={() => scrollToForm(targetPkg, cat.name)}
+                      className={cn(
+                        'inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold transition-all cursor-pointer whitespace-nowrap min-h-[40px]',
+                        isDark
+                          ? 'bg-[#CEFB3D] text-heading hover:bg-[#BEF264]'
+                          : 'bg-sky-100/90 text-heading hover:bg-[#0284C7] hover:text-white'
+                      )}
+                    >
+                      <span>Inquire About {cat.name}</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -449,7 +583,7 @@ export default function WebDevelopment() {
               <span className="font-kage lowercase italic text-[#0284C7]">web project</span>
             </h2>
             <p className="text-sm sm:text-base text-body">
-              Share your selected website category, page count, required integrations, and reference links. We will send an accurate build plan via email and WhatsApp.
+              Share your website category, page count, required integrations, and reference links. We will send an accurate build plan via email and WhatsApp.
             </p>
           </div>
 
@@ -468,43 +602,45 @@ export default function WebDevelopment() {
         surface="bg-[#F4F9FD]"
       />
 
-      {/* 6. CONVERSION CTA */}
-      <section className="py-12 sm:py-16 bg-[#FFFFFF] border-t border-slate-200/80">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-[#075985] text-white p-7 sm:p-10 text-center shadow-xl">
-            <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#CEFB3D] mb-3">
+      {/* 6. SIGNATURE CONVERSION CTA */}
+      <section className="py-10 sm:py-14 bg-[#FFFFFF]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="rounded-[32px] bg-gradient-to-br from-[#075985] via-[#0284C7] to-[#0EA5E9] p-7 sm:p-12 text-center text-white shadow-[0_18px_42px_rgba(30,73,99,0.18)]">
+            <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[#CEFB3D] mb-2.5">
               <Sparkles className="w-4 h-4" aria-hidden="true" />
-              Ready to Launch Fast?
+              <span>Modern Web Engineering + AI Ready</span>
             </div>
-            <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase leading-[0.92] mb-3">
+            <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase tracking-tight mb-3 max-w-4xl mx-auto [text-wrap:balance] leading-[0.88]">
               Talk Architecture With{' '}
               <span className="font-kage lowercase italic text-[#CEFB3D]">floraxen labs</span>
             </h2>
-            <p className="text-sm sm:text-base text-sky-100 max-w-xl mx-auto mb-7">
-              Book a free discovery call, message us directly on WhatsApp, or email our engineering team to review your website roadmap.
+            <p className="text-sm sm:text-base lg:text-lg text-sky-50/90 mb-6 max-w-2xl mx-auto leading-relaxed">
+              Book a free discovery call, message us on WhatsApp, or email our engineering team to review your website roadmap.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="flex flex-wrap justify-center items-center gap-3">
               <Link
                 to="/book"
-                className="inline-flex items-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading px-6 py-3.5 rounded-full text-sm font-extrabold transition-all min-h-[46px]"
+                className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
               >
                 <span>Book Free Consultation</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </span>
               </Link>
               <a
                 href={buildWhatsAppUrl('Hi Floraxen Labs, I want to discuss a Web Development project.')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/25 text-white px-5 py-3.5 rounded-full text-sm font-bold transition-all min-h-[46px]"
+                className="inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-white text-heading px-6 py-3 rounded-full text-sm font-bold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
               >
-                <MessageCircle className="w-4 h-4 text-[#CEFB3D]" aria-hidden="true" />
+                <MessageCircle className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
                 <span>WhatsApp Studio</span>
               </a>
               <a
                 href={buildMailtoUrl('Web Development Project Inquiry')}
-                className="inline-flex items-center gap-2 bg-white text-heading hover:bg-sky-50 px-5 py-3.5 rounded-full text-sm font-bold transition-all min-h-[46px]"
+                className="inline-flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 border border-white/25 text-white px-5 py-3 rounded-full text-sm font-bold transition-all whitespace-nowrap min-h-[44px]"
               >
-                <Mail className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
+                <Mail className="w-4 h-4 text-[#CEFB3D]" aria-hidden="true" />
                 <span>{CONTACT_INFO.email}</span>
               </a>
             </div>

@@ -1,23 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Mail, MessageCircle } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useCurrency, type Currency } from '@/context/CurrencyContext';
-import {
-  LOGO_DESIGN_DELIVERABLE_OPTIONS,
-  logoDesignTiers,
-} from '@/data/pricingData';
+import { usePricing } from '@/context/PricingContext';
+import { LOGO_DESIGN_DELIVERABLE_OPTIONS } from '@/data/pricingData';
 import { buildWhatsAppUrl, CONTACT_INFO } from '@/config/contact';
 import { submitCentralizedInquiry, type ContactDeliveryResult } from '@/lib/contactApi';
 import { InquiryConfirmationPanel, serviceFormInputCls } from './InquiryConfirmationPanel';
 import { cn } from '@/lib/utils';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const BUDGET_OPTIONS: Record<Currency, string[]> = {
-  BDT: ['BDT 8,500 (Essential Logo)', 'BDT 18,500 (Professional Brand)', 'BDT 35,000 (Complete Brand Identity)', 'BDT 35,000+ (Custom Identity)'],
-  USD: ['USD 69 (Essential Logo)', 'USD 149 (Professional Brand)', 'USD 279 (Complete Brand Identity)', 'USD 279+ (Custom Identity)'],
-  EUR: ['EUR 64 (Essential Logo)', 'EUR 138 (Professional Brand)', 'EUR 259 (Complete Brand Identity)', 'EUR 259+ (Custom Identity)'],
-};
 
 export default function LogoInquiryForm({
   selectedPackageProp,
@@ -26,11 +18,20 @@ export default function LogoInquiryForm({
 }) {
   const location = useLocation();
   const { currency, setCurrency } = useCurrency();
+  const { logoDesignTiers } = usePricing();
   const isSubmittingRef = useRef(false);
 
   const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted'>('idle');
   const [error, setError] = useState('');
   const [result, setResult] = useState<ContactDeliveryResult | null>(null);
+
+  const budgetOptions = useMemo(() => {
+    const tierBudgets = logoDesignTiers.map((t) => `${t.price[currency]} (${t.name})`);
+    const lastPrice = logoDesignTiers[logoDesignTiers.length - 1]?.price[currency] || 'Custom';
+    return [...tierBudgets, `${lastPrice}+ (Custom Identity)`];
+  }, [logoDesignTiers, currency]);
+
+  const defaultPkg = logoDesignTiers.find((t) => t.recommended)?.name || logoDesignTiers[1]?.name || logoDesignTiers[0]?.name || 'Professional Brand';
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -44,8 +45,8 @@ export default function LogoInquiryForm({
     targetAudience: '',
     competitorReferences: '',
     inspirationLinks: '',
-    selectedPackage: selectedPackageProp || 'Professional Brand',
-    budget: BUDGET_OPTIONS[currency][1],
+    selectedPackage: selectedPackageProp || defaultPkg,
+    budget: budgetOptions[1] || budgetOptions[0] || 'Custom Identity',
     deadline: '',
     additionalInstructions: '',
     email: '',
@@ -64,7 +65,9 @@ export default function LogoInquiryForm({
       setFormData((prev) => {
         const tierIndex = logoDesignTiers.findIndex((t) => t.name === selectedPackageProp);
         const matchedBudget =
-          tierIndex >= 0 ? BUDGET_OPTIONS[currency][tierIndex] : BUDGET_OPTIONS[currency][3];
+          tierIndex >= 0
+            ? budgetOptions[tierIndex]
+            : budgetOptions[budgetOptions.length - 1];
         return {
           ...prev,
           selectedPackage: selectedPackageProp,
@@ -72,15 +75,18 @@ export default function LogoInquiryForm({
         };
       });
     }
-  }, [selectedPackageProp, currency]);
+  }, [selectedPackageProp, logoDesignTiers, budgetOptions]);
 
   useEffect(() => {
     const tierIndex = logoDesignTiers.findIndex((t) => t.name === formData.selectedPackage);
     setFormData((prev) => ({
       ...prev,
-      budget: tierIndex >= 0 ? BUDGET_OPTIONS[currency][tierIndex] : BUDGET_OPTIONS[currency][3],
+      budget:
+        tierIndex >= 0
+          ? budgetOptions[tierIndex]
+          : budgetOptions[budgetOptions.length - 1],
     }));
-  }, [currency, formData.selectedPackage]);
+  }, [currency, formData.selectedPackage, logoDesignTiers, budgetOptions]);
 
   const toggleDeliverable = (item: string) => {
     setRequiredDeliverables((prev) =>
@@ -362,7 +368,7 @@ export default function LogoInquiryForm({
           <div className="space-y-1.5">
             <label htmlFor="logo-budget" className="block text-sm font-semibold text-heading">Budget ({currency}) *</label>
             <select id="logo-budget" name="budget" value={formData.budget} onChange={handleChange} className={serviceFormInputCls}>
-              {BUDGET_OPTIONS[currency].map((opt) => (
+              {budgetOptions.map((opt) => (
                 <option key={opt} value={opt}>{opt}</option>
               ))}
             </select>

@@ -1,15 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Mail, MessageCircle } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useCurrency, type Currency } from '@/context/CurrencyContext';
-import {
-  omnichannelTiers,
-  omnichannelSetup,
-  salesAutomation,
-  fullBusinessAutomation,
-  aiSoftwareServices,
-  websiteServices,
-} from '@/data/pricingData';
+import { usePricing } from '@/context/PricingContext';
 import { buildWhatsAppUrl, CONTACT_INFO } from '@/config/contact';
 import { submitCentralizedInquiry, type ContactDeliveryResult } from '@/lib/contactApi';
 import { InquiryConfirmationPanel, serviceFormInputCls } from './InquiryConfirmationPanel';
@@ -35,24 +28,47 @@ export default function AiAutomationInquiryForm({
 }) {
   const location = useLocation();
   const { currency, setCurrency } = useCurrency();
+  const {
+    omnichannelTiers,
+    omnichannelSetup,
+    salesAutomation,
+    fullBusinessAutomation,
+    aiSoftwareServices,
+    websiteServices,
+  } = usePricing();
   const isSubmittingRef = useRef(false);
 
   const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted'>('idle');
   const [error, setError] = useState('');
   const [result, setResult] = useState<ContactDeliveryResult | null>(null);
 
-  const packageOptions = [
-    ...omnichannelTiers.map((t) => ({
-      name: `Omnichannel ${t.name}`,
-      price: `${t.price[currency]} (+ Setup ${omnichannelSetup.price[currency]})`,
-    })),
-    { name: salesAutomation.name, price: salesAutomation.price[currency] },
-    { name: fullBusinessAutomation.name, price: fullBusinessAutomation.price[currency] },
-    { name: websiteServices[3].name, price: websiteServices[3].price[currency] },
-    { name: aiSoftwareServices[1].name, price: aiSoftwareServices[1].price[currency] },
-    { name: aiSoftwareServices[2].name, price: aiSoftwareServices[2].price[currency] },
-    { name: 'Custom Enterprise AI Scope', price: 'Custom Quote' },
-  ];
+  const packageOptions = useMemo(() => {
+    const aiWebsiteSvcs = websiteServices.filter(
+      (s) => (s.placement || (s.id === 'automation-existing-website' ? 'ai-automation' : 'web-development')) === 'ai-automation'
+    );
+    const aiToolSvcs = aiSoftwareServices.filter(
+      (s) => (s.placement || (s.id === 'custom-crm' ? 'web-development' : 'ai-automation')) === 'ai-automation'
+    );
+    return [
+      ...omnichannelTiers.map((t) => ({
+        name: `Omnichannel ${t.name}`,
+        price: `${t.price[currency]} (+ Setup ${omnichannelSetup.price[currency]})`,
+      })),
+      { name: salesAutomation.name, price: salesAutomation.price[currency] },
+      { name: fullBusinessAutomation.name, price: fullBusinessAutomation.price[currency] },
+      ...aiWebsiteSvcs.map((s) => ({ name: s.name, price: s.price[currency] })),
+      ...aiToolSvcs.map((s) => ({ name: s.name, price: s.price[currency] })),
+      { name: 'Custom Enterprise AI Scope', price: 'Custom Quote' },
+    ];
+  }, [
+    omnichannelTiers,
+    omnichannelSetup,
+    salesAutomation,
+    fullBusinessAutomation,
+    websiteServices,
+    aiSoftwareServices,
+    currency,
+  ]);
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -61,7 +77,7 @@ export default function AiAutomationInquiryForm({
     whatsappNumber: '',
     industry: '',
     website: '',
-    selectedPackage: selectedPackageProp || 'Omnichannel Growth — Pro',
+    selectedPackage: selectedPackageProp || packageOptions[1]?.name || packageOptions[0]?.name || 'Omnichannel Growth — Pro',
     existingWorkflows: '',
     automationRequirements: '',
     budget: '',

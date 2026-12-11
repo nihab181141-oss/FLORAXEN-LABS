@@ -122,6 +122,39 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    function isBoundedMapList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is map);
+    }
+
+    function isValidCmsPricing(data) {
+      return data.keys().hasAll([
+          'websiteServices', 'businessWebsiteTiers', 'omnichannelSetup', 'omnichannelTiers',
+          'salesAutomation', 'fullBusinessAutomation', 'aiSoftwareServices', 'doctorPortfolio',
+          'logoDesignTiers', 'socialMediaTiers', 'webDevelopmentCategories',
+          'updatedBy', 'version', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'websiteServices', 'businessWebsiteTiers', 'omnichannelSetup', 'omnichannelTiers',
+          'salesAutomation', 'fullBusinessAutomation', 'aiSoftwareServices', 'doctorPortfolio',
+          'logoDesignTiers', 'socialMediaTiers', 'webDevelopmentCategories',
+          'updatedBy', 'version', 'updatedAt'
+        ])
+        && isBoundedMapList(data.websiteServices, 30)
+        && isBoundedMapList(data.businessWebsiteTiers, 12)
+        && data.omnichannelSetup is map
+        && isBoundedMapList(data.omnichannelTiers, 12)
+        && data.salesAutomation is map
+        && data.fullBusinessAutomation is map
+        && isBoundedMapList(data.aiSoftwareServices, 30)
+        && data.doctorPortfolio is map
+        && isBoundedMapList(data.logoDesignTiers, 12)
+        && isBoundedMapList(data.socialMediaTiers, 12)
+        && isBoundedMapList(data.webDevelopmentCategories, 24)
+        && data.updatedBy is string && data.updatedBy.size() <= 200
+        && data.version is int && data.version >= 1
+        && data.updatedAt == request.time;
+    }
+
     function isValidCmsMedia(data) {
       return data.keys().hasAll([
           'name', 'storagePath', 'url', 'altText', 'contentType', 'sizeBytes', 'uploadedBy', 'createdAt'
@@ -309,6 +342,30 @@ service cloud.firestore {
         && incoming().updatedBy == userEmailLower()
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'theme', 'navigation', 'announcement', 'seoDefaults', 'updatedBy', 'version', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // 3b. Live Multi-Currency Pricing Catalog
+    match /cms_pricing/{catalogId} {
+      allow get: if isValidId(catalogId);
+      allow list: if false;
+
+      allow create: if isAllowlistedAdmin()
+        && isValidId(catalogId)
+        && isValidCmsPricing(incoming())
+        && incoming().updatedBy == userEmailLower();
+
+      allow update: if isAllowlistedAdmin()
+        && isValidId(catalogId)
+        && isValidCmsPricing(incoming())
+        && incoming().updatedBy == userEmailLower()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'websiteServices', 'businessWebsiteTiers', 'omnichannelSetup', 'omnichannelTiers',
+          'salesAutomation', 'fullBusinessAutomation', 'aiSoftwareServices', 'doctorPortfolio',
+          'logoDesignTiers', 'socialMediaTiers', 'webDevelopmentCategories',
+          'updatedBy', 'version', 'updatedAt'
         ]);
 
       allow delete: if false;

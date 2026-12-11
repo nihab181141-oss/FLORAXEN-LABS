@@ -1,8 +1,8 @@
 import type { ComponentConfig } from '@puckeditor/core';
 import { ArrowRight, Check, Clock, Star, TrendingUp } from 'lucide-react';
-import { omnichannelTiers, omnichannelSetup } from '@/data/pricingData';
 import { projects } from '@/data/projects';
 import { useCurrency, type Currency } from '@/context/CurrencyContext';
+import { usePricing } from '@/context/PricingContext';
 import CurrencySwitcher from '@/components/pricing/CurrencySwitcher';
 import {
   SECTION_SPACING_CLASSES,
@@ -354,6 +354,7 @@ export const PricingGridConfig: ComponentConfig<PricingGridProps> = {
     puck,
   }) => {
     const { currency, setCurrency } = useCurrency();
+    const { omnichannelTiers, omnichannelSetup } = usePricing();
 
     return (
       <section
@@ -389,7 +390,10 @@ export const PricingGridConfig: ComponentConfig<PricingGridProps> = {
             {omnichannelTiers.map((tier, idx) => {
               const popular = Boolean(tier.recommended);
               const isLime = idx === 2;
-              const [price, period] = tier.price[currency].split('/');
+              const rawPrice = tier.price[currency] || '';
+              const slashIdx = rawPrice.indexOf('/');
+              const price = slashIdx >= 0 ? rawPrice.slice(0, slashIdx).trim() : rawPrice;
+              const period = slashIdx >= 0 ? rawPrice.slice(slashIdx + 1).trim() : '';
 
               return (
                 <div
@@ -424,14 +428,16 @@ export const PricingGridConfig: ComponentConfig<PricingGridProps> = {
                       >
                         {price}
                       </span>
-                      <span className={cn('text-sm font-bold', popular ? 'text-sky-100/90' : 'text-body')}>
-                        /{period}
-                      </span>
+                      {period && (
+                        <span className={cn('text-sm font-bold', popular ? 'text-sky-100/90' : 'text-body')}>
+                          /{period}
+                        </span>
+                      )}
                     </div>
 
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {CURRENCIES.map((code) => {
-                        const [shortAmount] = tier.price[code].split('/');
+                        const [shortAmount] = (tier.price[code] || '').split('/');
                         return (
                           <button
                             key={code}

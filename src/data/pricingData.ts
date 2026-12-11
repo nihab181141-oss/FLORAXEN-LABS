@@ -9,6 +9,8 @@ export interface SimpleService {
   price: CurrencyText;
   /** "Starting from" | "Custom Quote" | undefined for a fixed range */
   qualifier?: string;
+  /** Optional dedicated page placement when adding/editing cards */
+  placement?: 'web-development' | 'ai-automation' | 'pricing-only';
 }
 
 export interface BusinessWebsiteTier {
@@ -60,12 +62,14 @@ export const websiteServices: SimpleService[] = [
     name: 'Website Fix / Technical Consultation',
     tagline: 'Diagnose and fix issues on an existing site, or get expert technical guidance.',
     price: { BDT: '৳3,000 – ৳5,500', USD: '$99 – $199', EUR: '€89 – €179' },
+    placement: 'web-development',
   },
   {
     id: 'landing-page',
     name: 'Landing Page / 1-Page Website',
     tagline: 'A fully working single-page website, live fast.',
     price: { BDT: '৳3,000 – ৳5,000', USD: '$199 – $399', EUR: '€179 – €349' },
+    placement: 'web-development',
   },
   {
     id: 'website-redesign',
@@ -73,12 +77,14 @@ export const websiteServices: SimpleService[] = [
     tagline: 'Modernize an existing website without starting from zero.',
     price: { BDT: '৳3,500 – ৳15,000+', USD: '$399 – $1,499+', EUR: '€349 – €1,299+' },
     qualifier: 'According to website',
+    placement: 'web-development',
   },
   {
     id: 'automation-existing-website',
     name: 'Automation for Existing Website',
     tagline: 'Add AI automation and workflows to a website you already have.',
     price: { BDT: '৳5,000 – ৳15,000+', USD: '$499 – $1,499+', EUR: '€449 – €1,299+' },
+    placement: 'ai-automation',
   },
 ];
 
@@ -200,12 +206,14 @@ export const aiSoftwareServices: SimpleService[] = [
     name: 'Custom CRM',
     tagline: 'A CRM built around how your business actually works.',
     price: { BDT: '৳15,000 – ৳40,000+', USD: '$1,499 – $4,999+', EUR: '€1,299 – €4,299+' },
+    placement: 'web-development',
   },
   {
     id: 'custom-ai-assistant',
     name: 'Custom AI Assistant',
     tagline: 'For personal use or business — an assistant built for your workflow.',
     price: { BDT: '৳10,000 – ৳30,000+', USD: '$799 – $2,999+', EUR: '€699 – €2,499+' },
+    placement: 'ai-automation',
   },
   {
     id: 'ai-chatbot',
@@ -213,6 +221,7 @@ export const aiSoftwareServices: SimpleService[] = [
     tagline: 'A dedicated conversational AI chatbot for your website or channels.',
     price: { BDT: 'Custom Quote', USD: '$399 – $1,299+', EUR: '€349 – €1,099+' },
     qualifier: 'BDT pricing available on request',
+    placement: 'ai-automation',
   },
 ];
 
@@ -523,4 +532,40 @@ export const webDevelopmentCategories: WebDevCategoryItem[] = [
     pricingNote: 'Custom Scoped Quote (Doctor Profile care available at existing ৳5,000 / $149 / €139 per month)',
   },
 ];
+
+export type DoctorPortfolioOffer = typeof doctorPortfolio;
+
+export interface PricingCatalog {
+  websiteServices: SimpleService[];
+  businessWebsiteTiers: BusinessWebsiteTier[];
+  omnichannelSetup: SimpleService;
+  omnichannelTiers: OmnichannelTier[];
+  salesAutomation: SimpleService;
+  fullBusinessAutomation: SimpleService;
+  aiSoftwareServices: SimpleService[];
+  doctorPortfolio: DoctorPortfolioOffer;
+  logoDesignTiers: ServicePackageTier[];
+  socialMediaTiers: ServicePackageTier[];
+  webDevelopmentCategories: WebDevCategoryItem[];
+  updatedBy: string;
+  version: number;
+  updatedAt?: unknown;
+}
+
+export const DEFAULT_PRICING_CATALOG: PricingCatalog = {
+  websiteServices,
+  businessWebsiteTiers,
+  omnichannelSetup,
+  omnichannelTiers,
+  salesAutomation,
+  fullBusinessAutomation,
+  aiSoftwareServices,
+  doctorPortfolio,
+  logoDesignTiers,
+  socialMediaTiers,
+  webDevelopmentCategories,
+  updatedBy: 'floraxenlabs@gmail.com',
+  version: 1,
+};
+
 

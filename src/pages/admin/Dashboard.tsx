@@ -9,6 +9,7 @@ import {
   Palette,
   Globe,
   RefreshCw,
+  DollarSign,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -177,6 +178,14 @@ export default function Dashboard() {
             <RefreshCw className={`w-4 h-4 text-[#0284C7] ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span>Refresh Data</span>
           </button>
+
+          <Link
+            to="/admin/pricing"
+            className="inline-flex items-center gap-2 bg-white/95 hover:bg-white text-heading px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold shadow-xs transition-all min-h-[44px]"
+          >
+            <DollarSign className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
+            <span>Edit All Pricing</span>
+          </Link>
 
           <Link
             to="/admin/editor/home"

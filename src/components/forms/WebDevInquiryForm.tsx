@@ -1,14 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Mail, MessageCircle } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useCurrency, type Currency } from '@/context/CurrencyContext';
-import {
-  aiSoftwareServices,
-  businessWebsiteTiers,
-  doctorPortfolio,
-  webDevelopmentCategories,
-  websiteServices,
-} from '@/data/pricingData';
+import { usePricing } from '@/context/PricingContext';
 import { buildWhatsAppUrl, CONTACT_INFO } from '@/config/contact';
 import { submitCentralizedInquiry, type ContactDeliveryResult } from '@/lib/contactApi';
 import { InquiryConfirmationPanel, serviceFormInputCls } from './InquiryConfirmationPanel';
@@ -36,35 +30,50 @@ export default function WebDevInquiryForm({
 }) {
   const location = useLocation();
   const { currency, setCurrency } = useCurrency();
+  const {
+    aiSoftwareServices,
+    businessWebsiteTiers,
+    doctorPortfolio,
+    webDevelopmentCategories,
+    websiteServices,
+  } = usePricing();
   const isSubmittingRef = useRef(false);
 
   const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted'>('idle');
   const [error, setError] = useState('');
   const [result, setResult] = useState<ContactDeliveryResult | null>(null);
 
-  const packageOptions = [
-    ...businessWebsiteTiers.map((t) => ({
-      name: `Business Website — ${t.name} (${t.pages})`,
-      price: t.price[currency],
-    })),
-    { name: websiteServices[1].name, price: websiteServices[1].price[currency] },
-    { name: websiteServices[2].name, price: websiteServices[2].price[currency] },
-    { name: websiteServices[0].name, price: websiteServices[0].price[currency] },
-    { name: aiSoftwareServices[0].name, price: aiSoftwareServices[0].price[currency] },
-    {
-      name: doctorPortfolio.name,
-      price: `${doctorPortfolio.offer[currency]} launch (+ ${doctorPortfolio.monthly[currency]})`,
-    },
-    { name: 'Custom E-commerce / Booking / Web App Quote', price: 'Custom Scoped Quote' },
-  ];
+  const packageOptions = useMemo(() => {
+    const webSvcs = websiteServices.filter(
+      (s) => (s.placement || (s.id === 'automation-existing-website' ? 'ai-automation' : 'web-development')) === 'web-development'
+    );
+    const webSoftSvcs = aiSoftwareServices.filter(
+      (s) => (s.placement || (s.id === 'custom-crm' ? 'web-development' : 'ai-automation')) === 'web-development'
+    );
+    return [
+      ...businessWebsiteTiers.map((t) => ({
+        name: `Business Website — ${t.name} (${t.pages})`,
+        price: t.price[currency],
+      })),
+      ...webSvcs.map((s) => ({ name: s.name, price: s.price[currency] })),
+      ...webSoftSvcs.map((s) => ({ name: s.name, price: s.price[currency] })),
+      {
+        name: doctorPortfolio.name,
+        price: `${doctorPortfolio.offer[currency]} launch (+ ${doctorPortfolio.monthly[currency]})`,
+      },
+      { name: 'Custom E-commerce / Booking / Web App Quote', price: 'Custom Scoped Quote' },
+    ];
+  }, [businessWebsiteTiers, websiteServices, aiSoftwareServices, doctorPortfolio, currency]);
+
+  const defaultTier = businessWebsiteTiers.find((t) => t.recommended) || businessWebsiteTiers[1] || businessWebsiteTiers[0];
 
   const [formData, setFormData] = useState({
     fullName: '',
     company: '',
     email: '',
     whatsappNumber: '',
-    projectType: selectedCategoryProp || webDevelopmentCategories[1].name,
-    selectedPackage: selectedPackageProp || `Business Website — ${businessWebsiteTiers[1].name} (${businessWebsiteTiers[1].pages})`,
+    projectType: selectedCategoryProp || webDevelopmentCategories[1]?.name || webDevelopmentCategories[0]?.name || 'Business Websites',
+    selectedPackage: selectedPackageProp || (defaultTier ? `Business Website — ${defaultTier.name} (${defaultTier.pages})` : packageOptions[0]?.name || 'Custom E-commerce / Booking / Web App Quote'),
     pagesCount: '5–7 pages',
     integrations: '',
     referenceUrls: '',

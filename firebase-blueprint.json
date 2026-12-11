@@ -123,6 +123,43 @@
         "email": { "type": "string", "maxLength": 200 },
         "createdAt": { "type": "string", "format": "date-time" }
       }
+    },
+    "CmsPricingCatalog": {
+      "title": "Live Website Pricing Catalog",
+      "description": "Unified pricing tiers, service cards, doctor offer, and category pricing rendered across Home, Pricing, and dedicated service pages.",
+      "type": "object",
+      "properties": {
+        "websiteServices": { "type": "array" },
+        "businessWebsiteTiers": { "type": "array" },
+        "omnichannelSetup": { "type": "object" },
+        "omnichannelTiers": { "type": "array" },
+        "salesAutomation": { "type": "object" },
+        "fullBusinessAutomation": { "type": "object" },
+        "aiSoftwareServices": { "type": "array" },
+        "doctorPortfolio": { "type": "object" },
+        "logoDesignTiers": { "type": "array" },
+        "socialMediaTiers": { "type": "array" },
+        "webDevelopmentCategories": { "type": "array" },
+        "updatedBy": { "type": "string", "maxLength": 200 },
+        "version": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "websiteServices",
+        "businessWebsiteTiers",
+        "omnichannelSetup",
+        "omnichannelTiers",
+        "salesAutomation",
+        "fullBusinessAutomation",
+        "aiSoftwareServices",
+        "doctorPortfolio",
+        "logoDesignTiers",
+        "socialMediaTiers",
+        "webDevelopmentCategories",
+        "updatedBy",
+        "version",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -141,6 +178,10 @@
     "/cms_settings/{settingId}": {
       "schema": { "$ref": "#/entities/CmsSettings" },
       "description": "Global design tokens, navigation links, announcement banner, and default SEO; publicly readable, admin-only writable."
+    },
+    "/cms_pricing/{catalogId}": {
+      "schema": { "$ref": "#/entities/CmsPricingCatalog" },
+      "description": "Live multi-currency pricing catalog publicly readable and writable only by allowlisted verified admins."
     },
     "/cms_media/{mediaId}": {
       "schema": { "$ref": "#/entities/CmsMediaItem" },
