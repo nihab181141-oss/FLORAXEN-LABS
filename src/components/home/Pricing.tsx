@@ -47,17 +47,17 @@ export default function Pricing() {
   const { omnichannelTiers, omnichannelSetup } = usePricing();
 
   return (
-    <section id="pricing" className="py-12 sm:py-16 bg-[#FFFFFF]">
+    <section id="pricing" className="py-14 sm:py-20 bg-[#FFFFFF]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-8">
-          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-2">
+        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-2.5">
             Special Launch Pricing · First 50 Qualified Clients
           </p>
-          <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-3 leading-[0.9]">
+          <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-3.5 leading-[0.98] sm:leading-[0.95]">
             Simple, Transparent{' '}
             <span className="font-kage lowercase italic text-[#0284C7]">pricing</span>
           </h2>
-          <p className="text-sm sm:text-base text-body font-medium mb-5">
+          <p className="text-sm sm:text-base text-body font-medium mb-6 leading-relaxed">
             One-Time Setup:{' '}
             <AnimatedPrice
               currencyKey={`home-setup-${currency}`}
@@ -70,7 +70,7 @@ export default function Pricing() {
             <span className="text-xs text-slate-600">({omnichannelSetup.qualifier})</span>
           </p>
 
-          <div className="flex flex-col items-center gap-2">
+          <div className="flex flex-col items-center gap-2.5">
             <CurrencySwitcher />
             <span className="text-[11px] font-bold tracking-wide text-slate-500">
               Switch or compare BDT, USD &amp; EUR introductory rates live — zero hidden fees
@@ -78,7 +78,7 @@ export default function Pricing() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 max-w-5xl mx-auto items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 max-w-6xl mx-auto items-stretch">
           {omnichannelTiers.map((tier, idx) => {
             const popular = Boolean(tier.recommended);
             const isLime = idx === 2;
@@ -110,7 +110,7 @@ export default function Pricing() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.22, delay: idx * 0.03 }}
                 className={cn(
-                  'bento-tile min-w-0 p-5 sm:p-7 flex flex-col',
+                  'bento-tile min-w-0 p-6 sm:p-7 flex flex-col',
                   popular
                     ? 'bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#075985] text-white border-[#0284C7]/40 shadow-[0_14px_34px_rgba(30,73,99,0.18)]'
                     : isLime
@@ -118,28 +118,28 @@ export default function Pricing() {
                       : 'bg-white border-slate-200/90 text-heading'
                 )}
               >
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <h3 className={cn('font-krisha text-3xl tracking-wide', popular ? 'text-white' : 'text-heading')}>
+                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
+                  <h3 className={cn('font-krisha text-2xl sm:text-3xl tracking-wide leading-tight break-words min-w-0', popular ? 'text-white' : 'text-heading')}>
                     {tier.name}
                   </h3>
                   {popular && (
-                    <span className="text-xs font-extrabold text-[#CEFB3D]">
+                    <span className="text-xs font-extrabold text-[#CEFB3D] shrink-0">
                       Recommended
                     </span>
                   )}
                 </div>
-                <p className={cn('text-sm mb-5', popular ? 'text-sky-100/90' : 'text-body font-medium')}>
+                <p className={cn('text-sm leading-relaxed mb-5', popular ? 'text-sky-100/90' : 'text-body font-medium')}>
                   {summaryText}
                 </p>
 
-                <div className="mb-5 pb-5 border-b border-current/15">
-                  <div className="flex items-baseline flex-wrap gap-x-1">
+                <div className="mb-6 pb-5 border-b border-current/15">
+                  <div className="flex items-baseline flex-wrap gap-x-1.5">
                     <AnimatedPrice
                       currencyKey={`home-price-${tier.id}-${currency}`}
                       value={
                         <span
                           className={cn(
-                            'font-sugo tabular-nums text-4xl sm:text-6xl font-black leading-[0.86]',
+                            'font-sugo tabular-nums text-4xl sm:text-5xl xl:text-[3.5rem] font-black leading-[0.96] break-words',
                             popular ? 'text-[#CEFB3D]' : 'text-heading'
                           )}
                         >
@@ -156,7 +156,7 @@ export default function Pricing() {
 
                   {/* All 3 currencies visible side-by-side for instant comparison */}
                   <div
-                    className="mt-3 flex flex-wrap items-center gap-1.5"
+                    className="mt-3.5 flex flex-wrap items-center gap-1.5"
                     aria-label={`${tier.name} prices in BDT, USD, and EUR`}
                   >
                     {CURRENCIES.map((code) => {
@@ -168,7 +168,7 @@ export default function Pricing() {
                           type="button"
                           onClick={() => setCurrency(code)}
                           className={cn(
-                            'px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums transition-all duration-200 cursor-pointer',
+                            'px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums transition-all duration-200 cursor-pointer',
                             popular
                               ? isActive
                                 ? 'bg-[#CEFB3D] text-[#000000] shadow-sm'
@@ -189,14 +189,14 @@ export default function Pricing() {
                   </div>
                 </div>
 
-                <ul className="space-y-2.5 mb-6 flex-1">
+                <ul className="space-y-3 mb-6 flex-1">
                   {bulletFeatures.map((feat) => (
                     <li key={feat} className="flex items-start gap-2.5">
                       <Check
                         className={cn('w-4 h-4 mt-0.5 shrink-0', popular ? 'text-[#CEFB3D]' : 'text-heading')}
                         aria-hidden="true"
                       />
-                      <span className={cn('text-sm font-semibold', popular ? 'text-white' : 'text-heading')}>
+                      <span className={cn('text-sm font-semibold leading-snug', popular ? 'text-white' : 'text-heading')}>
                         {feat}
                       </span>
                     </li>
@@ -206,7 +206,7 @@ export default function Pricing() {
                 <Link
                   to="/book"
                   className={cn(
-                    'inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-full text-sm font-extrabold transition-all whitespace-nowrap min-h-[44px]',
+                    'inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-full text-sm font-extrabold text-center leading-snug transition-all min-h-[44px]',
                     popular
                       ? 'bg-[#CEFB3D] hover:bg-[#BEF264] text-heading'
                       : isLime
@@ -215,17 +215,17 @@ export default function Pricing() {
                   )}
                 >
                   <span>Start Your Project</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </Link>
               </motion.div>
             );
           })}
         </div>
 
-        <div className="mt-7 text-center">
+        <div className="mt-9 text-center">
           <Link to="/pricing" className="inline-flex items-center gap-1.5 text-sm font-bold text-heading hover:text-[#0284C7] transition-colors">
             <span>Compare Websites, AI Automation &amp; Early Client Offers</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
           </Link>
         </div>
       </div>

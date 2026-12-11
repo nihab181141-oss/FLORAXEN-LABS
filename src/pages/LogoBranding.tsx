@@ -173,32 +173,32 @@ export default function LogoBranding() {
       />
 
       {/* 1. COMPACT SIGNATURE HERO (NO IMAGES) */}
-      <section className="relative pt-24 pb-11 sm:pt-28 sm:pb-14 overflow-hidden sky-hero-compact text-white">
+      <section className="relative pt-24 pb-12 sm:pt-28 sm:pb-16 overflow-hidden sky-hero-compact text-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          <Breadcrumbs items={[{ label: 'Logo & Branding' }]} light className="mb-4" />
+          <Breadcrumbs items={[{ label: 'Logo & Branding' }]} light className="mb-5" />
 
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
           >
-            <h1 className="font-sugo text-[2.75rem] sm:text-6xl lg:text-[4.5rem] font-black uppercase leading-[0.9] tracking-tight mb-3.5 [text-wrap:balance] text-white max-w-4xl mx-auto">
+            <h1 className="font-sugo text-[2.75rem] sm:text-6xl lg:text-[4.5rem] font-black uppercase leading-[0.98] sm:leading-[0.94] tracking-tight mb-4 [text-wrap:balance] text-white max-w-4xl mx-auto">
               Logo Design &amp;{' '}
               <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
                 brand identity
               </span>
             </h1>
-            <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-6">
+            <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-7">
               Distinctive brand architecture crafted for clarity, trust, and consistency across websites, social channels, and print — backed by editable SVG master files and brand guidelines.
             </p>
 
-            <div className="flex flex-wrap justify-center items-center gap-3 mb-8">
+            <div className="flex flex-wrap justify-center items-center gap-3.5 mb-9">
               <a
                 href="#inquiry-form"
-                className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all min-h-[44px]"
               >
                 <span>Start Brand Brief</span>
-                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
+                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </span>
               </a>
@@ -206,18 +206,18 @@ export default function LogoBranding() {
                 href={buildWhatsAppUrl('Hello Floraxen Labs, I want to discuss a Logo Design & Brand Identity project.')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-white text-heading px-6 py-3 rounded-full text-sm font-bold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-white text-heading px-6 py-3 rounded-full text-sm font-bold shadow-sm hover:-translate-y-0.5 transition-all min-h-[44px]"
               >
-                <MessageCircle className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
+                <MessageCircle className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
                 <span>Discuss on WhatsApp</span>
               </a>
             </div>
           </motion.div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 max-w-4xl mx-auto">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto">
             {HERO_HIGHLIGHTS.map((item) => (
-              <div key={item.label} className={`min-w-0 rounded-3xl px-3 py-3.5 sm:px-4 sm:py-4 text-center shadow-sm ${item.bg}`}>
-                <div className="font-sugo text-2xl sm:text-4xl font-black tabular-nums leading-[0.9] mb-1">
+              <div key={item.label} className={`min-w-0 rounded-3xl p-4 sm:p-5 text-center shadow-sm ${item.bg}`}>
+                <div className="font-sugo text-xl sm:text-2xl lg:text-3xl font-black tabular-nums leading-[1.02] break-words mb-1.5">
                   {item.value}
                 </div>
                 <div className="text-[11px] sm:text-xs font-bold opacity-85 leading-snug">{item.label}</div>
@@ -228,20 +228,20 @@ export default function LogoBranding() {
       </section>
 
       {/* 2. PRICING IMMEDIATELY AT TOP */}
-      <section id="pricing" className="py-12 sm:py-16 bg-[#FFFFFF] border-b border-slate-200/80 scroll-mt-24">
+      <section id="pricing" className="py-14 sm:py-20 bg-[#FFFFFF] border-b border-slate-200/80 scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-8">
-            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-2">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-2.5">
               Fixed Market Pricing · Transparent Scope
             </p>
-            <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-3 leading-[0.9]">
+            <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-3.5 leading-[0.98] sm:leading-[0.95] [text-wrap:balance]">
               Simple, Transparent{' '}
               <span className="font-kage lowercase italic text-[#0284C7]">brand packages</span>
             </h2>
-            <p className="text-sm sm:text-base text-body font-medium mb-5">
+            <p className="text-sm sm:text-base text-body font-medium mb-6 leading-relaxed">
               One-time project pricing with exact deliverables, revision counts, and production vector files.
             </p>
-            <div className="flex flex-col items-center gap-2">
+            <div className="flex flex-col items-center gap-2.5">
               <CurrencySwitcher />
               <span className="text-[11px] font-bold tracking-wide text-slate-500">
                 Switch between BDT, USD &amp; EUR fixed rates — zero hidden charges
@@ -249,7 +249,7 @@ export default function LogoBranding() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 max-w-6xl mx-auto items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 max-w-6xl mx-auto items-stretch">
             {logoDesignTiers.map((tier, idx) => {
               const popular = Boolean(tier.recommended);
               const isLime = idx === 2;
@@ -270,12 +270,12 @@ export default function LogoBranding() {
                         : 'bg-white border-slate-200/90 text-heading'
                   )}
                 >
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className={cn('font-krisha text-3xl tracking-wide', popular ? 'text-white' : 'text-heading')}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+                    <h3 className={cn('font-krisha text-2xl sm:text-3xl tracking-wide leading-[1.1] break-words min-w-0', popular ? 'text-white' : 'text-heading')}>
                       {tier.name}
                     </h3>
                     {popular && (
-                      <span className="text-xs font-extrabold text-[#CEFB3D]">
+                      <span className="text-xs font-extrabold text-[#CEFB3D] shrink-0">
                         Recommended
                       </span>
                     )}
@@ -284,14 +284,14 @@ export default function LogoBranding() {
                     {tier.subtitle}
                   </p>
 
-                  <div className="mb-5 pb-5 border-b border-current/15">
+                  <div className="mb-6 pb-5 border-b border-current/15">
                     <div className="flex items-baseline flex-wrap gap-x-2">
                       <AnimatedPrice
                         currencyKey={`logo-price-${tier.id}-${currency}`}
                         value={
                           <span
                             className={cn(
-                              'font-sugo tabular-nums text-4xl sm:text-6xl font-black leading-[0.86]',
+                              'font-sugo tabular-nums text-4xl sm:text-5xl xl:text-[3.5rem] font-black leading-[0.98] break-words',
                               popular ? 'text-[#CEFB3D]' : 'text-heading'
                             )}
                           >
@@ -304,12 +304,12 @@ export default function LogoBranding() {
                       </span>
                     </div>
 
-                    <p className={cn('mt-2.5 text-xs font-bold', popular ? 'text-sky-100' : 'text-heading/80')}>
+                    <p className={cn('mt-2.5 text-xs font-bold leading-relaxed', popular ? 'text-sky-100' : 'text-heading/80')}>
                       {tier.deliveryTime} · {tier.revisions}
                     </p>
 
                     <div
-                      className="mt-3 flex flex-wrap items-center gap-1.5"
+                      className="mt-3.5 flex flex-wrap items-center gap-1.5"
                       aria-label={`${tier.name} prices in BDT, USD, and EUR`}
                     >
                       {CURRENCIES.map((code) => {
@@ -320,7 +320,7 @@ export default function LogoBranding() {
                             type="button"
                             onClick={() => setCurrency(code)}
                             className={cn(
-                              'px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums transition-all duration-200 cursor-pointer',
+                              'px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums transition-all duration-200 cursor-pointer',
                               popular
                                 ? isActive
                                   ? 'bg-[#CEFB3D] text-[#000000] shadow-sm'
@@ -341,9 +341,9 @@ export default function LogoBranding() {
                     </div>
                   </div>
 
-                  <ul className="space-y-2.5 mb-5 flex-1">
+                  <ul className="space-y-2.5 mb-6 flex-1">
                     {tier.deliverables.map((feat) => (
-                      <li key={feat} className="flex items-start gap-2.5">
+                      <li key={feat} className="flex items-start gap-2.5 leading-snug">
                         <Check
                           className={cn('w-4 h-4 mt-0.5 shrink-0', popular ? 'text-[#CEFB3D]' : 'text-heading')}
                           aria-hidden="true"
@@ -358,7 +358,7 @@ export default function LogoBranding() {
                   {tier.fileFormats && (
                     <p
                       className={cn(
-                        'text-xs font-bold mb-5 pt-3 border-t border-current/15',
+                        'text-xs font-bold mb-6 pt-3.5 border-t border-current/15 leading-relaxed',
                         popular ? 'text-sky-100/90' : 'text-heading/80'
                       )}
                     >
@@ -370,7 +370,7 @@ export default function LogoBranding() {
                     type="button"
                     onClick={() => handleSelectPackage(tier.name)}
                     className={cn(
-                      'mt-auto inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-full text-sm font-extrabold transition-all cursor-pointer whitespace-nowrap min-h-[44px]',
+                      'mt-auto inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-full text-sm font-extrabold transition-all cursor-pointer text-center leading-snug min-h-[44px]',
                       popular
                         ? 'bg-[#CEFB3D] hover:bg-[#BEF264] text-heading'
                         : isLime
@@ -379,7 +379,7 @@ export default function LogoBranding() {
                     )}
                   >
                     <span>Select {tier.name}</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                   </button>
                 </motion.div>
               );
@@ -389,13 +389,13 @@ export default function LogoBranding() {
       </section>
 
       {/* 3. COMPLETE DELIVERABLE ARCHITECTURE */}
-      <section className="py-12 sm:py-16 bg-[#F4F9FD] border-b border-slate-200/80">
+      <section className="py-14 sm:py-20 bg-[#F4F9FD] border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-9">
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-2">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-2.5">
               Complete Brand System Deliverables
             </p>
-            <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9] mb-3 [text-wrap:balance]">
+            <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.98] sm:leading-[0.95] mb-3.5 [text-wrap:balance]">
               Built to Perform Across{' '}
               <span className="font-kage lowercase italic text-[#0284C7]">every medium</span>
             </h2>
@@ -404,25 +404,25 @@ export default function LogoBranding() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
             {DELIVERABLE_GROUPS.map((group) => {
               const Icon = group.icon;
               const isDark = group.cardSurface.includes('text-white');
               return (
                 <div
                   key={group.title}
-                  className={cn('bento-tile p-6 flex flex-col shadow-sm', group.cardSurface)}
+                  className={cn('bento-tile min-w-0 p-6 sm:p-7 flex flex-col shadow-sm', group.cardSurface)}
                 >
-                  <div className={cn('w-11 h-11 rounded-2xl flex items-center justify-center mb-4', group.iconClass)}>
+                  <div className={cn('w-11 h-11 rounded-2xl flex items-center justify-center mb-5', group.iconClass)}>
                     <Icon className="w-5 h-5" aria-hidden="true" />
                   </div>
-                  <h3 className="font-krisha text-xl sm:text-2xl tracking-wide mb-1.5">{group.title}</h3>
-                  <p className={cn('text-xs sm:text-sm leading-relaxed mb-4', isDark ? 'text-sky-100/90' : 'text-body')}>
+                  <h3 className="font-krisha text-xl sm:text-2xl tracking-wide leading-[1.12] mb-2 break-words">{group.title}</h3>
+                  <p className={cn('text-xs sm:text-sm leading-relaxed mb-5', isDark ? 'text-sky-100/90' : 'text-body')}>
                     {group.description}
                   </p>
-                  <ul className="space-y-2 mt-auto pt-3 border-t border-current/15">
+                  <ul className="space-y-2.5 mt-auto pt-4 border-t border-current/15">
                     {group.items.map((item) => (
-                      <li key={item} className={cn('flex items-start gap-2 text-xs sm:text-sm font-semibold', isDark ? 'text-white' : 'text-heading')}>
+                      <li key={item} className={cn('flex items-start gap-2 text-xs sm:text-sm font-semibold leading-snug', isDark ? 'text-white' : 'text-heading')}>
                         <Check className={cn('w-4 h-4 shrink-0 mt-0.5', isDark ? 'text-[#CEFB3D]' : 'text-[#0284C7]')} aria-hidden="true" />
                         <span>{item}</span>
                       </li>
@@ -436,35 +436,35 @@ export default function LogoBranding() {
       </section>
 
       {/* 4. CRAFT PROCESS SECTION */}
-      <section className="py-12 sm:py-16 bg-[#FFFFFF] border-b border-slate-200/80">
+      <section className="py-14 sm:py-20 bg-[#FFFFFF] border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10">
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-1.5">
+              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-2">
                 How We Design
               </p>
-              <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.92]">
+              <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.98] sm:leading-[0.95] [text-wrap:balance]">
                 From Brief to{' '}
                 <span className="font-kage lowercase italic text-[#0284C7]">vector perfection</span>
               </h2>
             </div>
             <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-heading">
-              <ShieldCheck className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
+              <ShieldCheck className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
               <span>100% Original Vector Artwork · Full Commercial Rights Included</span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
             {CRAFT_STEPS.map((step) => (
               <div
                 key={step.step}
-                className={cn('bento-tile p-6 flex flex-col justify-between', step.tone)}
+                className={cn('bento-tile min-w-0 p-6 sm:p-7 flex flex-col justify-between', step.tone)}
               >
                 <div>
-                  <span className="font-sugo text-4xl font-black text-[#0284C7] leading-none block mb-3 tabular-nums">
+                  <span className="font-sugo text-4xl font-black text-[#0284C7] leading-none block mb-4 tabular-nums">
                     {step.step}
                   </span>
-                  <h3 className="font-krisha text-2xl tracking-wide text-heading mb-2">{step.title}</h3>
+                  <h3 className="font-krisha text-2xl tracking-wide text-heading leading-[1.1] mb-2 break-words">{step.title}</h3>
                   <p className="text-sm text-body leading-relaxed">{step.desc}</p>
                 </div>
               </div>
@@ -474,17 +474,17 @@ export default function LogoBranding() {
       </section>
 
       {/* 5. DEDICATED BRAND BRIEF INQUIRY FORM */}
-      <section id="inquiry-form" className="py-12 sm:py-16 bg-[#F4F9FD] scroll-mt-24 border-b border-slate-200/80">
+      <section id="inquiry-form" className="py-14 sm:py-20 bg-[#F4F9FD] scroll-mt-24 border-b border-slate-200/80">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-8">
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-2">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-2.5">
               Project Discovery Brief
             </p>
-            <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.92] mb-3">
+            <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.98] sm:leading-[0.95] mb-3.5">
               Submit Your{' '}
               <span className="font-kage lowercase italic text-[#0284C7]">brand brief</span>
             </h2>
-            <p className="text-sm sm:text-base text-body">
+            <p className="text-sm sm:text-base text-body leading-relaxed">
               Share your brand direction, preferred deliverables, and timeline. Submissions route directly to our studio via email and WhatsApp.
             </p>
           </div>
@@ -502,27 +502,27 @@ export default function LogoBranding() {
       />
 
       {/* 7. SIGNATURE CONVERSION CTA */}
-      <section className="py-10 sm:py-14 bg-[#FFFFFF]">
+      <section className="py-14 sm:py-20 bg-[#FFFFFF]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[32px] bg-gradient-to-br from-[#075985] via-[#0284C7] to-[#0EA5E9] p-7 sm:p-12 text-center text-white shadow-[0_18px_42px_rgba(30,73,99,0.18)]">
-            <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[#CEFB3D] mb-2.5">
-              <Award className="w-4 h-4" aria-hidden="true" />
+          <div className="rounded-[32px] bg-gradient-to-br from-[#075985] via-[#0284C7] to-[#0EA5E9] p-8 sm:p-14 text-center text-white shadow-[0_18px_42px_rgba(30,73,99,0.18)]">
+            <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[#CEFB3D] mb-3">
+              <Award className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Brand Identity + Web Ready</span>
             </div>
-            <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase tracking-tight mb-3 max-w-4xl mx-auto [text-wrap:balance] leading-[0.88]">
+            <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase tracking-tight mb-4 max-w-4xl mx-auto [text-wrap:balance] leading-[0.98] sm:leading-[0.95]">
               Need Strategy Before{' '}
               <span className="font-kage lowercase italic text-[#CEFB3D]">committing?</span>
             </h2>
-            <p className="text-sm sm:text-base lg:text-lg text-sky-50/90 mb-6 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base lg:text-lg text-sky-50/90 mb-7 max-w-2xl mx-auto leading-relaxed">
               Book a free discovery call or reach Floraxen Labs directly on WhatsApp or email to plan your logo and brand rollout.
             </p>
-            <div className="flex flex-wrap justify-center items-center gap-3">
+            <div className="flex flex-wrap justify-center items-center gap-3.5">
               <Link
                 to="/book"
-                className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all min-h-[44px]"
               >
                 <span>Book Free Consultation</span>
-                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
+                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </span>
               </Link>
@@ -530,16 +530,16 @@ export default function LogoBranding() {
                 href={buildWhatsAppUrl('Hi Floraxen Labs, I have a question about your Logo Design & Brand Identity packages.')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-white text-heading px-6 py-3 rounded-full text-sm font-bold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-white text-heading px-6 py-3 rounded-full text-sm font-bold shadow-sm hover:-translate-y-0.5 transition-all min-h-[44px]"
               >
-                <MessageCircle className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
+                <MessageCircle className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
                 <span>WhatsApp Studio</span>
               </a>
               <a
                 href={buildMailtoUrl('Logo Design & Brand Identity Inquiry')}
-                className="inline-flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 border border-white/25 text-white px-5 py-3 rounded-full text-sm font-bold transition-all whitespace-nowrap min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 border border-white/25 text-white px-5 py-3 rounded-full text-sm font-bold transition-all break-all min-h-[44px]"
               >
-                <Mail className="w-4 h-4 text-[#CEFB3D]" aria-hidden="true" />
+                <Mail className="w-4 h-4 text-[#CEFB3D] shrink-0" aria-hidden="true" />
                 <span>{CONTACT_INFO.email}</span>
               </a>
             </div>

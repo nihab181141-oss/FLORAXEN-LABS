@@ -128,7 +128,7 @@ export const HeroBannerConfig: ComponentConfig<HeroBannerProps> = {
 
           <h1
             className={cn(
-              'font-sugo text-[2.55rem] sm:text-7xl lg:text-[6.2rem] font-black uppercase leading-[0.9] sm:leading-[0.88] tracking-tight mb-4 max-w-5xl mx-auto [text-wrap:balance]',
+              'font-sugo text-[2.55rem] sm:text-7xl lg:text-[6rem] font-black uppercase leading-[0.98] sm:leading-[0.93] tracking-tight mb-4 sm:mb-5 max-w-5xl mx-auto [text-wrap:balance]',
               isDarkSurface ? 'text-white' : 'text-heading'
             )}
           >
@@ -140,14 +140,14 @@ export const HeroBannerConfig: ComponentConfig<HeroBannerProps> = {
 
           <p
             className={cn(
-              'text-sm sm:text-base lg:text-lg font-medium max-w-xl mx-auto mb-6 leading-relaxed',
+              'text-sm sm:text-base lg:text-lg font-medium max-w-xl mx-auto mb-6 sm:mb-7 leading-relaxed',
               isDarkSurface ? 'text-white/92' : 'text-body'
             )}
           >
             {subtitle}
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 mb-7">
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-7 sm:mb-9">
             {secondaryCtaLabel && (
               <SmartLink
                 href={secondaryCtaHref}
@@ -164,7 +164,7 @@ export const HeroBannerConfig: ComponentConfig<HeroBannerProps> = {
                 className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-[0_8px_22px_rgba(30,73,99,0.18)] transition-all min-h-[44px]"
               >
                 <span>{primaryCtaLabel}</span>
-                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
+                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </span>
               </SmartLink>

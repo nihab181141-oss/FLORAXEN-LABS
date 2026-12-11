@@ -12,19 +12,19 @@ const reasons = [
 
 export default function WhySubscribe() {
   return (
-    <section className="py-12 sm:py-16 bg-surface">
+    <section className="py-14 sm:py-20 bg-surface">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-9">
-          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9] mb-2">
+        <div className="text-center max-w-3xl mx-auto mb-10">
+          <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.98] sm:leading-[0.95] mb-3 [text-wrap:balance]">
             Why AI Systems Benefit From{' '}
             <span className="font-kage lowercase italic text-[#0284C7]">active care</span>
           </h2>
-          <p className="text-sm sm:text-base text-body">
+          <p className="text-sm sm:text-base text-body leading-relaxed">
             Reliable AI is never set-and-forget. Continuous monitoring, model updates, and real-conversation tuning protect uptime and compound your ROI every month.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {reasons.map((reason, idx) => {
             const Icon = reason.icon;
             const isLightText = reason.style.includes('text-white');
@@ -35,13 +35,13 @@ export default function WhySubscribe() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.35, delay: idx * 0.05 }}
-                className={`p-6 rounded-3xl border shadow-sm bento-tile flex items-start gap-4 ${reason.style}`}
+                className={`p-6 sm:p-7 rounded-3xl border shadow-sm bento-tile flex items-start gap-4 min-w-0 ${reason.style}`}
               >
                 <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 ${reason.iconBg}`}>
                   <Icon className="w-6 h-6" aria-hidden="true" />
                 </div>
-                <div>
-                  <h3 className="font-krisha text-xl tracking-wide mb-1.5">{reason.title}</h3>
+                <div className="min-w-0">
+                  <h3 className="font-krisha text-xl tracking-wide leading-[1.12] mb-2 break-words">{reason.title}</h3>
                   <p className={`text-sm leading-relaxed ${isLightText ? 'text-sky-100/90' : 'text-body'}`}>
                     {reason.desc}
                   </p>

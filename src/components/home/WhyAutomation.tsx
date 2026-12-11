@@ -16,27 +16,27 @@ const comparisons = [
 
 export default function WhyAutomation() {
   return (
-    <section id="why" className="py-12 sm:py-16 bg-[#F4F9FD] border-y border-slate-200/80">
+    <section id="why" className="py-14 sm:py-20 bg-[#F4F9FD] border-y border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left Narrative + Key Outcomes */}
           <div className="lg:col-span-5 text-center lg:text-left">
-            <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading leading-[0.9] mb-3 [text-wrap:balance]">
+            <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading leading-[0.98] sm:leading-[0.95] mb-3.5 [text-wrap:balance]">
               Why Businesses Switch to{' '}
               <span className="font-kage lowercase italic text-[#0284C7]">automation</span>
             </h2>
-            <p className="text-sm sm:text-base text-body font-medium leading-relaxed mb-6">
+            <p className="text-sm sm:text-base text-body font-medium leading-relaxed mb-7">
               Every missed message and delayed follow-up silently costs revenue. We replace manual busywork with dependable systems that convert inquiries automatically.
             </p>
 
-            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 text-left">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
               {metrics.map((m) => (
-                <div key={m.label} className={`min-w-0 rounded-3xl border p-4 sm:p-5 ${m.cls}`}>
-                  <div className="font-sugo tabular-nums text-4xl sm:text-5xl font-black text-heading leading-[0.88] mb-1.5">
+                <div key={m.label} className={`min-w-0 rounded-3xl border p-5 sm:p-6 ${m.cls}`}>
+                  <div className="font-sugo tabular-nums text-4xl sm:text-5xl font-black text-heading leading-[0.95] mb-2">
                     {m.figure}
                   </div>
-                  <div className="font-krisha text-lg text-heading tracking-wide leading-snug mb-1">{m.label}</div>
-                  <p className="text-xs text-heading/75 font-medium leading-snug">{m.note}</p>
+                  <div className="font-krisha text-lg text-heading tracking-wide leading-snug mb-1.5">{m.label}</div>
+                  <p className="text-xs sm:text-sm text-heading/75 font-medium leading-snug">{m.note}</p>
                 </div>
               ))}
             </div>

@@ -185,32 +185,32 @@ export default function AiAutomation() {
       />
 
       {/* 1. COMPACT SIGNATURE HERO (NO IMAGES) */}
-      <section className="relative pt-24 pb-11 sm:pt-28 sm:pb-14 overflow-hidden sky-hero-compact text-white">
+      <section className="relative pt-24 pb-12 sm:pt-28 sm:pb-16 overflow-hidden sky-hero-compact text-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          <Breadcrumbs items={[{ label: 'AI Automation' }]} light className="mb-4" />
+          <Breadcrumbs items={[{ label: 'AI Automation' }]} light className="mb-5" />
 
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
           >
-            <h1 className="font-sugo text-[2.75rem] sm:text-6xl lg:text-[4.5rem] font-black uppercase leading-[0.9] tracking-tight mb-3.5 [text-wrap:balance] text-white max-w-4xl mx-auto">
+            <h1 className="font-sugo text-[2.75rem] sm:text-6xl lg:text-[4.5rem] font-black uppercase leading-[0.98] sm:leading-[0.94] tracking-tight mb-4 [text-wrap:balance] text-white max-w-4xl mx-auto">
               AI Automation &amp;{' '}
               <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
                 digital workflows
               </span>
             </h1>
-            <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-6">
+            <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-7">
               Eliminate slow manual follow-ups. Connect WhatsApp, Instagram, Facebook Messenger, email, calendars, and your CRM into one reliable automation architecture running 24/7.
             </p>
 
-            <div className="flex flex-wrap justify-center items-center gap-3 mb-8">
+            <div className="flex flex-wrap justify-center items-center gap-3.5 mb-9">
               <a
                 href="#inquiry-form"
-                className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all min-h-[44px]"
               >
                 <span>Scope Your Automation</span>
-                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
+                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </span>
               </a>
@@ -218,18 +218,18 @@ export default function AiAutomation() {
                 href={buildWhatsAppUrl('Hello Floraxen Labs, I want to automate workflows for my business.')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-white text-heading px-6 py-3 rounded-full text-sm font-bold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-white text-heading px-6 py-3 rounded-full text-sm font-bold shadow-sm hover:-translate-y-0.5 transition-all min-h-[44px]"
               >
-                <MessageCircle className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
+                <MessageCircle className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
                 <span>Discuss on WhatsApp</span>
               </a>
             </div>
           </motion.div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 max-w-4xl mx-auto">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto">
             {HERO_HIGHLIGHTS.map((item) => (
-              <div key={item.label} className={`min-w-0 rounded-3xl px-3 py-3.5 sm:px-4 sm:py-4 text-center shadow-sm ${item.bg}`}>
-                <div className="font-sugo text-2xl sm:text-4xl font-black tabular-nums leading-[0.9] mb-1">
+              <div key={item.label} className={`min-w-0 rounded-3xl p-4 sm:p-5 text-center shadow-sm ${item.bg}`}>
+                <div className="font-sugo text-xl sm:text-2xl lg:text-3xl font-black tabular-nums leading-[1.02] break-words mb-1.5">
                   {item.value}
                 </div>
                 <div className="text-[11px] sm:text-xs font-bold opacity-85 leading-snug">{item.label}</div>
@@ -240,20 +240,20 @@ export default function AiAutomation() {
       </section>
 
       {/* 2. PRESERVED AI AUTOMATION PRICING RIGHT AT TOP */}
-      <section id="pricing" className="py-12 sm:py-16 bg-[#FFFFFF] border-b border-slate-200/80 scroll-mt-24">
+      <section id="pricing" className="py-14 sm:py-20 bg-[#FFFFFF] border-b border-slate-200/80 scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-8">
-            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-2">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-2.5">
               Exclusive Early Client Program · Transparent AI Rates
             </p>
-            <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-3 leading-[0.9]">
+            <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-3.5 leading-[0.98] sm:leading-[0.95] [text-wrap:balance]">
               One Automation System.{' '}
               <span className="font-kage lowercase italic text-[#0284C7]">multiple channels</span>
             </h2>
-            <p className="text-sm sm:text-base text-body font-medium mb-5">
+            <p className="text-sm sm:text-base text-body font-medium mb-6 leading-relaxed">
               All Floraxen Labs AI automation setup fees, monthly omnichannel retainers, and custom builds synced across BDT, USD, and EUR.
             </p>
-            <div className="flex flex-col items-center gap-2">
+            <div className="flex flex-col items-center gap-2.5">
               <CurrencySwitcher />
               <span className="text-[11px] font-bold tracking-wide text-slate-500">
                 Switch or compare BDT, USD &amp; EUR introductory rates live — zero hidden fees
@@ -262,18 +262,18 @@ export default function AiAutomation() {
           </div>
 
           {/* Setup Fee Banner */}
-          <div className="max-w-5xl mx-auto bg-[#ECFCCB] border border-lime-300/80 rounded-3xl p-5 sm:p-6 mb-7 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="text-center sm:text-left">
-              <p className="font-krisha text-xl sm:text-2xl tracking-wide text-heading">{omnichannelSetup.name}</p>
-              <p className="text-sm text-heading/80">{omnichannelSetup.qualifier}</p>
+          <div className="max-w-5xl mx-auto bg-[#ECFCCB] border border-lime-300/80 rounded-3xl p-6 sm:p-7 mb-9 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="text-center sm:text-left min-w-0">
+              <p className="font-krisha text-xl sm:text-2xl tracking-wide text-heading leading-snug mb-1">{omnichannelSetup.name}</p>
+              <p className="text-sm text-heading/80 leading-relaxed">{omnichannelSetup.qualifier}</p>
             </div>
-            <div className="font-sugo text-2xl sm:text-3xl font-black text-[#075985] tabular-nums">
+            <div className="font-sugo text-2xl sm:text-3xl font-black text-[#075985] tabular-nums shrink-0 break-words">
               <AnimatedPrice currencyKey={`ai-omni-setup-${currency}`} value={omnichannelSetup.price[currency]} />
             </div>
           </div>
 
           {/* 3-Tier Omnichannel Plans (White / Cobalt / Acid-Lime triad matching Home/Pricing) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 max-w-6xl mx-auto mb-6 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 max-w-6xl mx-auto mb-7 items-stretch">
             {omnichannelTiers.map((tier, idx) => {
               const popular = Boolean(tier.recommended);
               const isLime = idx === 2;
@@ -295,12 +295,12 @@ export default function AiAutomation() {
                         : 'bg-white border-slate-200/90 text-heading'
                   )}
                 >
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className={cn('font-krisha text-2xl sm:text-3xl tracking-wide', popular ? 'text-white' : 'text-heading')}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+                    <h3 className={cn('font-krisha text-2xl sm:text-3xl tracking-wide leading-[1.1] break-words min-w-0', popular ? 'text-white' : 'text-heading')}>
                       {tier.name}
                     </h3>
                     {popular && (
-                      <span className="text-xs font-extrabold text-[#CEFB3D]">
+                      <span className="text-xs font-extrabold text-[#CEFB3D] shrink-0">
                         Recommended
                       </span>
                     )}
@@ -310,14 +310,14 @@ export default function AiAutomation() {
                     {tier.positioning}
                   </p>
 
-                  <div className="mb-5 pb-5 border-b border-current/15">
+                  <div className="mb-6 pb-5 border-b border-current/15">
                     <div className="flex items-baseline flex-wrap gap-x-1">
                       <AnimatedPrice
                         currencyKey={`ai-tier-${tier.id}-${currency}`}
                         value={
                           <span
                             className={cn(
-                              'font-sugo tabular-nums text-4xl sm:text-6xl font-black leading-[0.86]',
+                              'font-sugo tabular-nums text-4xl sm:text-5xl xl:text-[3.5rem] font-black leading-[0.98] break-words',
                               popular ? 'text-[#CEFB3D]' : 'text-heading'
                             )}
                           >
@@ -333,7 +333,7 @@ export default function AiAutomation() {
                     </div>
 
                     <div
-                      className="mt-3 flex flex-wrap items-center gap-1.5"
+                      className="mt-3.5 flex flex-wrap items-center gap-1.5"
                       aria-label={`${tier.name} prices in BDT, USD, and EUR`}
                     >
                       {CURRENCIES.map((code) => {
@@ -345,7 +345,7 @@ export default function AiAutomation() {
                             type="button"
                             onClick={() => setCurrency(code)}
                             className={cn(
-                              'px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums transition-all duration-200 cursor-pointer',
+                              'px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums transition-all duration-200 cursor-pointer',
                               popular
                                 ? isActive
                                   ? 'bg-[#CEFB3D] text-[#000000] shadow-sm'
@@ -375,7 +375,7 @@ export default function AiAutomation() {
                     type="button"
                     onClick={() => handleSelectPackage(`Omnichannel ${tier.name}`)}
                     className={cn(
-                      'mt-auto inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-full text-sm font-extrabold transition-all cursor-pointer whitespace-nowrap min-h-[44px]',
+                      'mt-auto inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-full text-sm font-extrabold transition-all cursor-pointer text-center leading-snug min-h-[44px]',
                       popular
                         ? 'bg-[#CEFB3D] hover:bg-[#BEF264] text-heading'
                         : isLime
@@ -384,7 +384,7 @@ export default function AiAutomation() {
                     )}
                   >
                     <span>Select {tier.name}</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                   </button>
                 </motion.div>
               );
@@ -394,29 +394,29 @@ export default function AiAutomation() {
           <FeatureComparison />
 
           {/* Specialized Systems Grid + Full Business Automation Hero Card */}
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-6 max-w-6xl mx-auto">
+          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 mb-7 max-w-6xl mx-auto">
             {specializedCards.map(({ service, formOption, kicker, tint }) => (
               <div
                 key={service.id}
-                className={cn('bento-tile p-6 flex flex-col shadow-sm', tint)}
+                className={cn('bento-tile min-w-0 p-6 sm:p-7 flex flex-col shadow-sm', tint)}
               >
-                <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-2">
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-2.5">
                   {kicker}
                 </p>
-                <h3 className="font-krisha text-xl sm:text-2xl tracking-wide text-heading mb-1.5">{service.name}</h3>
-                <p className="text-sm text-body leading-relaxed mb-4 flex-1">{service.tagline}</p>
-                <div className="pt-4 border-t border-sky-200/70">
-                  <div className="font-sugo text-2xl sm:text-3xl font-black text-heading tabular-nums mb-1 break-words">
+                <h3 className="font-krisha text-xl sm:text-2xl tracking-wide text-heading leading-[1.12] mb-2 break-words">{service.name}</h3>
+                <p className="text-sm text-body leading-relaxed mb-5 flex-1">{service.tagline}</p>
+                <div className="pt-5 border-t border-sky-200/70">
+                  <div className="font-sugo text-2xl sm:text-3xl font-black text-heading tabular-nums leading-[1.02] mb-1.5 break-words">
                     <AnimatedPrice currencyKey={`ai-spec-${service.id}-${currency}`} value={service.price[currency]} />
                   </div>
-                  {service.qualifier && <p className="text-xs text-body mb-3">{service.qualifier}</p>}
+                  {service.qualifier && <p className="text-xs text-body mb-4 leading-relaxed">{service.qualifier}</p>}
                   <button
                     type="button"
                     onClick={() => handleSelectPackage(formOption)}
-                    className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sky-100 hover:bg-[#0284C7] text-heading hover:text-white text-xs sm:text-sm font-extrabold transition-all cursor-pointer min-h-[38px]"
+                    className="mt-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-sky-100 hover:bg-[#0284C7] text-heading hover:text-white text-xs sm:text-sm font-extrabold transition-all cursor-pointer text-center leading-snug min-h-[40px]"
                   >
                     <span>Select Plan</span>
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -424,13 +424,13 @@ export default function AiAutomation() {
           </div>
 
           {/* Full Business Automation Card */}
-          <div className="max-w-6xl mx-auto bg-[#075985] text-white rounded-3xl p-6 sm:p-8 border border-sky-400/25 shadow-lg flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-[#CEFB3D] text-xs font-extrabold uppercase tracking-[0.14em] mb-2">
-                <Sparkles className="w-4 h-4" aria-hidden="true" />
+          <div className="max-w-6xl mx-auto bg-[#075985] text-white rounded-3xl p-6 sm:p-9 border border-sky-400/25 shadow-lg flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div className="max-w-2xl min-w-0">
+              <div className="inline-flex items-center gap-2 text-[#CEFB3D] text-xs font-extrabold uppercase tracking-[0.14em] mb-2.5">
+                <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Highest-Value Transformation</span>
               </div>
-              <h3 className="font-krisha text-2xl sm:text-3xl tracking-wide mb-2">
+              <h3 className="font-krisha text-2xl sm:text-3xl tracking-wide leading-[1.1] mb-2.5 break-words">
                 {fullBusinessAutomation.name}
               </h3>
               <p className="text-sm text-sky-100 leading-relaxed">
@@ -438,16 +438,16 @@ export default function AiAutomation() {
               </p>
             </div>
             <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-4 shrink-0">
-              <div className="font-sugo text-3xl sm:text-4xl font-black tabular-nums text-[#CEFB3D]">
+              <div className="font-sugo text-3xl sm:text-4xl font-black tabular-nums leading-[1.02] text-[#CEFB3D] break-words">
                 <AnimatedPrice currencyKey={`ai-fba-${currency}`} value={fullBusinessAutomation.price[currency]} />
               </div>
               <button
                 type="button"
                 onClick={() => handleSelectPackage(fullBusinessAutomation.name)}
-                className="inline-flex items-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading px-6 py-3 rounded-full text-sm font-extrabold transition-all cursor-pointer min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading px-6 py-3 rounded-full text-sm font-extrabold transition-all cursor-pointer text-center leading-snug min-h-[44px]"
               >
                 <span>Inquire Full Automation</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -455,32 +455,32 @@ export default function AiAutomation() {
       </section>
 
       {/* 3. USE CASES & SUPPORTED CHANNELS */}
-      <section className="py-12 sm:py-16 bg-[#F4F9FD] border-b border-slate-200/80">
+      <section className="py-14 sm:py-20 bg-[#F4F9FD] border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-9">
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-2">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-2.5">
               Practical Business Automation
             </p>
-            <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9] mb-3 [text-wrap:balance]">
+            <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.98] sm:leading-[0.95] mb-3.5 [text-wrap:balance]">
               What We Automate{' '}
               <span className="font-kage lowercase italic text-[#0284C7]">every day</span>
             </h2>
-            <p className="text-sm sm:text-base text-body">
+            <p className="text-sm sm:text-base text-body leading-relaxed">
               Six core automation pillars engineered to capture every buyer inquiry, remove repetitive admin steps, and keep your team focused.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mb-7">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mb-8">
             {AUTOMATION_CATEGORIES.map((item) => {
               const Icon = item.icon;
               const isDark = item.cardSurface.includes('text-white');
               return (
-                <div key={item.title} className={cn('bento-tile p-6 flex gap-4 shadow-sm', item.cardSurface)}>
+                <div key={item.title} className={cn('bento-tile min-w-0 p-6 sm:p-7 flex items-start gap-4 shadow-sm', item.cardSurface)}>
                   <div className={cn('w-12 h-12 rounded-2xl flex items-center justify-center shrink-0', item.iconClass)}>
                     <Icon className="w-6 h-6" aria-hidden="true" />
                   </div>
-                  <div>
-                    <h3 className="font-krisha text-xl tracking-wide mb-1.5">{item.title}</h3>
+                  <div className="min-w-0">
+                    <h3 className="font-krisha text-xl tracking-wide leading-[1.12] mb-2 break-words">{item.title}</h3>
                     <p className={cn('text-sm leading-relaxed', isDark ? 'text-sky-100/90' : 'text-body')}>
                       {item.desc}
                     </p>
@@ -490,7 +490,7 @@ export default function AiAutomation() {
             })}
           </div>
 
-          <div className="rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-6 text-center">
+          <div className="rounded-3xl bg-white border border-slate-200/90 p-6 text-center">
             <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-2">
               Supported Messaging &amp; Pipeline Channels
             </p>
@@ -505,17 +505,17 @@ export default function AiAutomation() {
       <WorkflowDemo />
 
       {/* 5. DEDICATED AI AUTOMATION INQUIRY FORM */}
-      <section id="inquiry-form" className="py-12 sm:py-16 bg-[#F4F9FD] scroll-mt-24 border-y border-slate-200/80">
+      <section id="inquiry-form" className="py-14 sm:py-20 bg-[#F4F9FD] scroll-mt-24 border-y border-slate-200/80">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-8">
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-2">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-2.5">
               Technical Scope Request
             </p>
-            <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.92] mb-3">
+            <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.98] sm:leading-[0.95] mb-3.5">
               Design Your{' '}
               <span className="font-kage lowercase italic text-[#0284C7]">automation stack</span>
             </h2>
-            <p className="text-sm sm:text-base text-body">
+            <p className="text-sm sm:text-base text-body leading-relaxed">
               Tell us which channels and repetitive workflows you want automated. Our engineering team will map out your integrations cleanly.
             </p>
           </div>
@@ -533,26 +533,26 @@ export default function AiAutomation() {
       />
 
       {/* 7. SIGNATURE CONVERSION CTA */}
-      <section className="py-10 sm:py-14 bg-[#FFFFFF]">
+      <section className="py-14 sm:py-20 bg-[#FFFFFF]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[32px] bg-gradient-to-br from-[#075985] via-[#0284C7] to-[#0EA5E9] p-7 sm:p-12 text-center text-white shadow-[0_18px_42px_rgba(30,73,99,0.18)]">
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#CEFB3D] mb-2.5">
+          <div className="rounded-[32px] bg-gradient-to-br from-[#075985] via-[#0284C7] to-[#0EA5E9] p-8 sm:p-14 text-center text-white shadow-[0_18px_42px_rgba(30,73,99,0.18)]">
+            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#CEFB3D] mb-3">
               24/7 Omnichannel AI Workflows
             </p>
-            <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase tracking-tight mb-3 max-w-4xl mx-auto [text-wrap:balance] leading-[0.88]">
+            <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase tracking-tight mb-4 max-w-4xl mx-auto [text-wrap:balance] leading-[0.98] sm:leading-[0.95]">
               Want a Custom Workflow{' '}
               <span className="font-kage lowercase italic text-[#CEFB3D]">walkthrough?</span>
             </h2>
-            <p className="text-sm sm:text-base lg:text-lg text-sky-50/90 mb-6 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base lg:text-lg text-sky-50/90 mb-7 max-w-2xl mx-auto leading-relaxed">
               Book a free 1-on-1 strategy session or connect directly with our engineering team on WhatsApp or email.
             </p>
-            <div className="flex flex-wrap justify-center items-center gap-3">
+            <div className="flex flex-wrap justify-center items-center gap-3.5">
               <Link
                 to="/book"
-                className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all min-h-[44px]"
               >
                 <span>Book Free Consultation</span>
-                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
+                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </span>
               </Link>
@@ -560,16 +560,16 @@ export default function AiAutomation() {
                 href={buildWhatsAppUrl('Hi Floraxen Labs, I want to discuss AI Automation for my business.')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-white text-heading px-6 py-3 rounded-full text-sm font-bold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-white text-heading px-6 py-3 rounded-full text-sm font-bold shadow-sm hover:-translate-y-0.5 transition-all min-h-[44px]"
               >
-                <MessageCircle className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
+                <MessageCircle className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
                 <span>WhatsApp Studio</span>
               </a>
               <a
                 href={buildMailtoUrl('AI Automation Consultation Inquiry')}
-                className="inline-flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 border border-white/25 text-white px-5 py-3 rounded-full text-sm font-bold transition-all whitespace-nowrap min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 border border-white/25 text-white px-5 py-3 rounded-full text-sm font-bold transition-all break-all min-h-[44px]"
               >
-                <Mail className="w-4 h-4 text-[#CEFB3D]" aria-hidden="true" />
+                <Mail className="w-4 h-4 text-[#CEFB3D] shrink-0" aria-hidden="true" />
                 <span>{CONTACT_INFO.email}</span>
               </a>
             </div>

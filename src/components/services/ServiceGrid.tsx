@@ -226,20 +226,20 @@ export default function ServiceGrid() {
     activeCategory === 'All' ? services : services.filter((s) => s.category === activeCategory);
 
   return (
-    <section className="py-12 sm:py-16 bg-surface">
+    <section className="py-14 sm:py-20 bg-surface">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-8">
-          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9] mb-4">
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.98] sm:leading-[0.95] mb-5 [text-wrap:balance]">
             Every System You Need to{' '}
             <span className="font-kage lowercase italic text-[#0284C7]">automate &amp; grow</span>
           </h2>
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="flex flex-wrap justify-center gap-2.5">
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap min-h-[38px] ${
+                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer min-h-[40px] ${
                   activeCategory === cat
                     ? 'bg-[#0284C7] text-white shadow-md'
                     : 'bg-sky-50 text-[#000000] border border-sky-200/80 hover:border-sky-400'
@@ -251,7 +251,7 @@ export default function ServiceGrid() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {visibleServices.map((service, idx) => {
             const Icon = service.icon;
             const BrandIcon = service.Icon;
@@ -265,11 +265,11 @@ export default function ServiceGrid() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.35, delay: (idx % 6) * 0.04 }}
-                className={`group p-6 rounded-3xl border shadow-sm bento-tile flex flex-col ${surface}`}
+                className={`group p-6 sm:p-7 rounded-3xl border shadow-sm bento-tile flex flex-col min-w-0 ${surface}`}
               >
-                <div className="flex items-center justify-between gap-3 mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                   <div
-                    className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+                    className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
                       isDarkSurface
                         ? 'bg-white/15 text-[#CEFB3D]'
                         : service.brandColor
@@ -293,16 +293,16 @@ export default function ServiceGrid() {
                   </span>
                 </div>
 
-                <h3 className="font-krisha text-xl sm:text-2xl tracking-wide mb-2 leading-tight">{service.title}</h3>
-                <p className={`text-sm leading-relaxed mb-4 ${isDarkSurface ? 'text-sky-100/90' : 'text-body'}`}>
+                <h3 className="font-krisha text-xl sm:text-2xl tracking-wide mb-2 leading-[1.12] break-words">{service.title}</h3>
+                <p className={`text-sm leading-relaxed mb-5 ${isDarkSurface ? 'text-sky-100/90' : 'text-body'}`}>
                   {service.who}
                 </p>
 
-                <ul className="space-y-1.5 mb-5 flex-1">
+                <ul className="space-y-2 mb-6 flex-1">
                   {service.benefits.map((benefit, i) => (
                     <li
                       key={i}
-                      className={`flex items-start gap-2 text-xs font-medium ${
+                      className={`flex items-start gap-2 text-xs font-medium leading-snug ${
                         isDarkSurface ? 'text-white/95' : 'text-body'
                       }`}
                     >
@@ -319,14 +319,14 @@ export default function ServiceGrid() {
 
                 <Link
                   to="/book"
-                  className={`mt-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap min-h-[42px] ${
+                  className={`mt-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold transition-all text-center leading-snug min-h-[42px] ${
                     isDarkSurface
                       ? 'bg-[#CEFB3D] text-[#000000] hover:bg-[#BEF264]'
                       : 'bg-sky-100/90 text-[#000000] hover:bg-[#0284C7] hover:text-white'
                   }`}
                 >
-                  Start Your Project
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Start Your Project</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 </Link>
               </motion.div>
             );

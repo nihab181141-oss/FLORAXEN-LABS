@@ -34,16 +34,16 @@ export default function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="py-12 sm:py-16 bg-[#FFFFFF]">
+    <section className="py-14 sm:py-20 bg-[#FFFFFF]">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-8">
-          <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading leading-[0.9]">
+        <div className="text-center mb-10 sm:mb-12">
+          <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading leading-[0.98] sm:leading-[0.95]">
             Frequently Asked{' '}
             <span className="font-kage lowercase italic text-[#0284C7]">questions</span>
           </h2>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           {faqs.map((faq, idx) => {
             const isOpen = openIndex === idx;
             return (

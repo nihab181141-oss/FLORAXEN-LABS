@@ -38,13 +38,13 @@ export default function ROICalculator() {
   }, [employees, hoursPerWeek, hourlyRateBDT, rate]);
 
   return (
-    <section className="py-12 sm:py-16 bg-surface-secondary border-y border-border">
+    <section className="py-14 sm:py-20 bg-surface-secondary border-y border-border">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-8">
-          <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9] mb-2">
+        <div className="text-center mb-10">
+          <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.98] sm:leading-[0.95] mb-3 [text-wrap:balance]">
             Calculate Your <span className="font-kage lowercase italic text-[#0284C7]">roi</span>
           </h2>
-          <p className="text-sm sm:text-base text-body mb-5">
+          <p className="text-sm sm:text-base text-body mb-6 leading-relaxed">
             See how much payroll budget and staff time your business loses each year to manual tasks — and reclaim with automation.
           </p>
           <div className="flex justify-center">
@@ -52,7 +52,7 @@ export default function ROICalculator() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
           {/* Inputs */}
           <motion.div
             initial={{ opacity: 0, x: -16 }}

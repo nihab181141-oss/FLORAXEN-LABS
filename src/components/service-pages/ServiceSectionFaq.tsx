@@ -22,16 +22,16 @@ export default function ServiceSectionFaq({
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className={cn('py-12 sm:py-16', surface)}>
+    <section className={cn('py-14 sm:py-20', surface)}>
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-8">
-          <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.9]">
+        <div className="text-center mb-10">
+          <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.98] sm:leading-[0.95] [text-wrap:balance]">
             {titlePrefix}{' '}
             <span className="font-kage lowercase italic text-[#0284C7]">{titleHighlight}</span>
           </h2>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-4">
           {items.map((faq, idx) => {
             const isOpen = openIndex === idx;
             return (

@@ -30,19 +30,19 @@ const testimonials = [
 
 export default function Testimonials() {
   return (
-    <section className="py-12 sm:py-16 bg-[#F4F9FD] border-y border-slate-200/80">
+    <section className="py-14 sm:py-20 bg-[#F4F9FD] border-y border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-8">
-          <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading leading-[0.9] mb-2">
+        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+          <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading leading-[0.98] sm:leading-[0.95] mb-3">
             Trusted by Growing{' '}
             <span className="font-kage lowercase italic text-[#0284C7]">teams</span>
           </h2>
-          <p className="text-sm sm:text-base text-body font-medium">
+          <p className="text-sm sm:text-base text-body font-medium leading-relaxed">
             Verified outcomes from service businesses that replaced manual follow-ups with Floraxen Labs systems.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
           {testimonials.map((test, idx) => (
             <motion.div
               key={test.name}
@@ -50,7 +50,7 @@ export default function Testimonials() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.22, delay: idx * 0.03 }}
-              className={`bento-tile p-6 flex flex-col justify-between ${test.bg}`}
+              className={`bento-tile p-6 sm:p-7 flex flex-col justify-between ${test.bg}`}
             >
               <div>
                 <div className="flex items-center gap-1 mb-3.5 text-amber-600" aria-label="5 out of 5 stars">

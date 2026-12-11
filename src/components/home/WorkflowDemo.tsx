@@ -84,14 +84,14 @@ export default function WorkflowDemo() {
   };
 
   return (
-    <section id="demo" className="py-12 sm:py-16 bg-[#FFFFFF] text-heading overflow-hidden">
+    <section id="demo" className="py-14 sm:py-20 bg-[#FFFFFF] text-heading overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-7">
-          <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-2 leading-[0.9] [text-wrap:balance]">
+        <div className="text-center max-w-3xl mx-auto mb-9 sm:mb-11">
+          <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-3 leading-[0.98] sm:leading-[0.95] [text-wrap:balance]">
             See How One Message{' '}
             <span className="font-kage lowercase italic text-[#0284C7]">triggers everything</span>
           </h2>
-          <p className="text-sm sm:text-base text-body font-medium leading-relaxed mb-5">
+          <p className="text-sm sm:text-base text-body font-medium leading-relaxed mb-6">
             Switch scenarios or tap any workflow step to see how inquiries flow straight into your CRM and calendar.
           </p>
 
@@ -268,10 +268,10 @@ export default function WorkflowDemo() {
                 </div>
                 <Link
                   to="/audit"
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap min-h-[42px]"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold text-center leading-snug transition-colors min-h-[44px]"
                 >
                   <span>Request Free Audit</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 </Link>
               </div>
             </div>

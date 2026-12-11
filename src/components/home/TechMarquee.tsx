@@ -65,20 +65,20 @@ const techLogos: TechLogo[] = [
   { name: 'Lumora Studio', Icon: Layers, color: '#0284C7' },
 ];
 
-function LogoItem({ name, Icon, color }: TechLogo) {
+function LogoItem({ name, Icon, color }: TechLogo & { compactMobile?: boolean }) {
   return (
     <div title={name} className="group flex items-center gap-3.5 sm:gap-4 shrink-0 select-none">
       {Icon ? (
         <Icon
           aria-hidden="true"
           style={{ color }}
-          className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 opacity-90 group-hover:opacity-100 transition-transform duration-300 ease-out group-hover:scale-110"
+          className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 opacity-90 group-hover:opacity-100 transition-transform duration-300 ease-out group-hover:scale-110"
         />
       ) : (
         <Sparkles
           aria-hidden="true"
           style={{ color }}
-          className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 opacity-90 group-hover:opacity-100 transition-transform duration-300 ease-out group-hover:scale-110"
+          className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 opacity-90 group-hover:opacity-100 transition-transform duration-300 ease-out group-hover:scale-110"
         />
       )}
       <span className="font-krisha text-2xl sm:text-3xl md:text-4xl font-bold tracking-wide text-heading/85 group-hover:text-heading whitespace-nowrap transition-colors">
@@ -88,20 +88,110 @@ function LogoItem({ name, Icon, color }: TechLogo) {
   );
 }
 
-export default function TechMarquee() {
-  return (
-    <div className="relative w-full overflow-hidden py-2">
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-16 md:w-32 z-10 bg-gradient-to-r from-[#FFFFFF] to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-16 md:w-32 z-10 bg-gradient-to-l from-[#FFFFFF] to-transparent" />
+interface EditorialStatement {
+  primary: string;
+  accent: string;
+}
 
-      <div className="flex w-max items-center gap-12 sm:gap-16 md:gap-20 pr-12 sm:pr-16 md:pr-20 animate-marquee hover:[animation-play-state:paused]">
-        {techLogos.map((logo, idx) => (
-          <LogoItem key={`a-${logo.name}-${idx}`} {...logo} />
-        ))}
-        {techLogos.map((logo, idx) => (
-          <LogoItem key={`b-${logo.name}-${idx}`} {...logo} />
-        ))}
+const editorialStatements: EditorialStatement[] = [
+  { primary: 'AI WORKFLOWS', accent: 'running 24/7' },
+  { primary: 'WHATSAPP & SOCIAL DMS', accent: 'instant replies' },
+  { primary: 'CUSTOM WEB SYSTEMS', accent: 'built to convert' },
+  { primary: 'CRM & CALENDAR SYNC', accent: 'zero manual entry' },
+  { primary: 'BRAND & LOGO IDENTITY', accent: 'vector precision' },
+  { primary: 'META & GOOGLE GROWTH', accent: 'disciplined execution' },
+];
+
+interface BenchmarkItem {
+  metric: string;
+  label: string;
+  detail: string;
+}
+
+const benchmarkItems: BenchmarkItem[] = [
+  { metric: '< 2s', label: 'Lead Response Speed', detail: 'Instant omnichannel triage' },
+  { metric: '8+', label: 'Connected Channels', detail: 'WhatsApp, IG, FB, Email & Web' },
+  { metric: '7–14 Days', label: 'Production Launch', detail: 'Rapid milestone delivery' },
+  { metric: '24/7', label: 'Booking & Intake Sync', detail: 'Google Calendar & CRM ready' },
+  { metric: '3 Currencies', label: 'BDT · USD · EUR', detail: 'Transparent market rates' },
+  { metric: '99%', label: 'Client Satisfaction', detail: '50+ live systems shipped' },
+];
+
+export default function TechMarquee({ showExtendedRows = false }: { showExtendedRows?: boolean }) {
+  return (
+    <div className="w-full overflow-hidden">
+      {/* Row 1: Crisp Tech Brand Logos & Wordmarks (Left Scroll · White Surface) */}
+      <div className={showExtendedRows ? 'relative w-full overflow-hidden bg-white py-4 sm:py-6' : 'relative w-full overflow-hidden py-3'}>
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-14 sm:w-16 md:w-32 z-10 bg-gradient-to-r from-[#FFFFFF] to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-14 sm:w-16 md:w-32 z-10 bg-gradient-to-l from-[#FFFFFF] to-transparent" />
+
+        <div
+          className={
+            showExtendedRows
+              ? 'flex w-max items-center gap-16 sm:gap-24 md:gap-32 pr-16 sm:pr-24 md:pr-32 animate-marquee-slow hover:[animation-play-state:paused]'
+              : 'flex w-max items-center gap-12 sm:gap-16 md:gap-20 pr-12 sm:pr-16 md:pr-20 animate-marquee hover:[animation-play-state:paused]'
+          }
+        >
+          {techLogos.map((logo, idx) => (
+            <LogoItem key={`a-${logo.name}-${idx}`} {...logo} />
+          ))}
+          {techLogos.map((logo, idx) => (
+            <LogoItem key={`b-${logo.name}-${idx}`} {...logo} />
+          ))}
+        </div>
       </div>
+
+      {showExtendedRows && (
+        <>
+          {/* Row 2: Editorial Kinetic Typography Ribbon (Reverse Right Scroll · Deep Ocean Cobalt) */}
+          <div className="relative w-full overflow-hidden bg-[#075985] text-white border-y border-[#0284C7]/40 py-3.5 sm:py-5">
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-14 md:w-28 z-10 bg-gradient-to-r from-[#075985] to-transparent" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-14 md:w-28 z-10 bg-gradient-to-l from-[#075985] to-transparent" />
+
+            <div className="flex w-max items-center gap-14 sm:gap-20 md:gap-24 pr-14 sm:pr-20 md:pr-24 animate-marquee-reverse hover:[animation-play-state:paused]">
+              {[...editorialStatements, ...editorialStatements].map((item, idx) => (
+                <div key={`ed-${idx}`} className="flex items-center gap-10 sm:gap-14 md:gap-16 shrink-0 select-none">
+                  <div className="flex items-baseline gap-3 sm:gap-4">
+                    <span className="font-sugo text-xl sm:text-3xl font-black uppercase tracking-normal text-white whitespace-nowrap leading-none">
+                      {item.primary}
+                    </span>
+                    <span className="font-kage lowercase italic font-extrabold text-base sm:text-xl text-[#CEFB3D] whitespace-nowrap leading-none">
+                      {item.accent}
+                    </span>
+                  </div>
+                  <span className="text-sky-200/45 font-light text-lg sm:text-xl select-none" aria-hidden="true">
+                    /
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Row 3: Quantified Service & Delivery Benchmarks Tape (Medium Left Scroll · Ice Sky Mist) */}
+          <div className="relative w-full overflow-hidden bg-[#F4F9FD] py-3.5 sm:py-5">
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-14 md:w-28 z-10 bg-gradient-to-r from-[#F4F9FD] to-transparent" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-14 md:w-28 z-10 bg-gradient-to-l from-[#F4F9FD] to-transparent" />
+
+            <div className="flex w-max items-center gap-14 sm:gap-20 md:gap-24 pr-14 sm:pr-20 md:pr-24 animate-marquee-medium hover:[animation-play-state:paused]">
+              {[...benchmarkItems, ...benchmarkItems].map((item, idx) => (
+                <div key={`bm-${idx}`} className="flex items-center gap-12 sm:gap-16 md:gap-20 shrink-0 select-none">
+                  <div className="flex items-baseline gap-3 sm:gap-4">
+                    <span className="font-sugo tabular-nums text-xl sm:text-3xl font-black text-[#0284C7] leading-none whitespace-nowrap">
+                      {item.metric}
+                    </span>
+                    <div className="flex items-baseline gap-2 text-xs sm:text-sm whitespace-nowrap">
+                      <span className="font-extrabold text-heading">{item.label}</span>
+                      <span className="text-slate-400" aria-hidden="true">·</span>
+                      <span className="font-medium text-slate-600">{item.detail}</span>
+                    </div>
+                  </div>
+                  <span className="h-5 w-px bg-slate-300/80 shrink-0" aria-hidden="true" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
