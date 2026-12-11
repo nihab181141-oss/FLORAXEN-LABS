@@ -7,6 +7,10 @@ const siteUrl = 'https://floraxen-labs.vercel.app';
 
 const staticPages = [
   ['/', 'weekly', '1.0'],
+  ['/logo-branding', 'monthly', '0.9'],
+  ['/social-media', 'monthly', '0.9'],
+  ['/ai-automation', 'monthly', '0.9'],
+  ['/web-development', 'monthly', '0.9'],
   ['/services', 'monthly', '0.9'],
   ['/solutions', 'monthly', '0.8'],
   ['/industries', 'monthly', '0.8'],

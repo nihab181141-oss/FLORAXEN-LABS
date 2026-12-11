@@ -63,6 +63,10 @@ export default function Seo({
   const hasBreadcrumbSchema = schemas.some((schema) => schema['@type'] === 'BreadcrumbList');
   const routeSegments = normalizedPath.split('/').filter(Boolean);
   const routeLabels: Record<string, string> = {
+    'logo-branding': 'Logo & Branding',
+    'social-media': 'Social Media',
+    'ai-automation': 'AI Automation',
+    'web-development': 'Web Development',
     services: 'Services',
     solutions: 'Solutions',
     industries: 'Industries',

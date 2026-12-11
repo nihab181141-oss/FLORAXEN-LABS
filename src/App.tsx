@@ -13,6 +13,10 @@ import { CurrencyProvider } from './context/CurrencyContext';
 import { CmsProvider } from './context/CmsContext';
 
 const Services = lazy(() => import('./pages/Services'));
+const LogoBranding = lazy(() => import('./pages/LogoBranding'));
+const SocialMedia = lazy(() => import('./pages/SocialMedia'));
+const AiAutomation = lazy(() => import('./pages/AiAutomation'));
+const WebDevelopment = lazy(() => import('./pages/WebDevelopment'));
 const Solutions = lazy(() => import('./pages/Solutions'));
 const Industries = lazy(() => import('./pages/Industries'));
 const Pricing = lazy(() => import('./pages/Pricing'));
@@ -96,6 +100,10 @@ export default function App() {
                   {/* Public Routes with Live CMS Override Support */}
                   <Route element={<Layout />}>
                     <Route path="/" element={<CmsRouteWrapper slug="/" fallback={<Home />} />} />
+                    <Route path="/logo-branding" element={<CmsRouteWrapper slug="/logo-branding" fallback={<LogoBranding />} />} />
+                    <Route path="/social-media" element={<CmsRouteWrapper slug="/social-media" fallback={<SocialMedia />} />} />
+                    <Route path="/ai-automation" element={<CmsRouteWrapper slug="/ai-automation" fallback={<AiAutomation />} />} />
+                    <Route path="/web-development" element={<CmsRouteWrapper slug="/web-development" fallback={<WebDevelopment />} />} />
                     <Route path="/services" element={<CmsRouteWrapper slug="/services" fallback={<Services />} />} />
                     <Route path="/solutions" element={<CmsRouteWrapper slug="/solutions" fallback={<Solutions />} />} />
                     <Route path="/industries" element={<CmsRouteWrapper slug="/industries" fallback={<Industries />} />} />

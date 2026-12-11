@@ -57,6 +57,17 @@ export function CmsProvider({ children }: { children: ReactNode }) {
     root.setProperty('--color-heading', palette.heading);
     root.setProperty('--font-heading', fonts.heading);
     root.setProperty('--font-sans', fonts.sans);
+    root.setProperty('--container-max-width', globalSettings.theme.containerWidth || '1280px');
+    root.setProperty(
+      '--cms-btn-radius',
+      globalSettings.theme.buttonStyle === 'sharp'
+        ? '0.375rem'
+        : globalSettings.theme.buttonStyle === 'rounded'
+          ? '0.875rem'
+          : '9999px'
+    );
+    document.documentElement.dataset.cmsSpacing = globalSettings.theme.spacingScale || 'balanced';
+    document.documentElement.dataset.cmsFont = globalSettings.theme.fontPairingId || 'studio-antonio';
   }, [globalSettings.theme]);
 
   const publishedPagesBySlug = useMemo(() => {

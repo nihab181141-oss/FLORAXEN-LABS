@@ -153,7 +153,7 @@ export async function ensureCmsInitialized(): Promise<void> {
       await setDoc(settingsRef, {
         ...stripUndefined(DEFAULT_GLOBAL_SETTINGS),
         updatedBy: adminEmail,
-        version: 1,
+        version: 2,
         updatedAt: serverTimestamp(),
       });
     }
@@ -488,8 +488,8 @@ export async function publishCmsPage(params: {
 export async function restoreRevisionToDraft(
   pageId: string,
   revision: CmsRevisionRecord
-): Promise<void> {
-  if (!db) return;
+): Promise<number> {
+  if (!db) return 1;
   const adminEmail = getCurrentAdminEmail();
   const pageSnap = await getDoc(doc(db, 'cms_pages', pageId)).catch((err) =>
     handleFirestoreError(err, OperationType.GET, `cms_pages/${pageId}`)
@@ -499,7 +499,7 @@ export async function restoreRevisionToDraft(
   }
   const page = pageSnap.data() as CmsPageRecord;
 
-  await savePageDraft({
+  const saveResult = await savePageDraft({
     pageId,
     title: page.title,
     slug: page.slug,
@@ -513,7 +513,7 @@ export async function restoreRevisionToDraft(
   try {
     await setDoc(doc(db, 'cms_pages', pageId, 'revisions', revId), {
       pageId,
-      version: (page.draftVersion || 1) + 1,
+      version: saveResult.newVersion,
       kind: 'restore',
       note: sanitizeText(`Restored from v${revision.version} (${revision.kind})`, 240),
       data: stripUndefined(revision.data),
@@ -530,6 +530,75 @@ export async function restoreRevisionToDraft(
     pageId,
     `Restored revision v${revision.version} into draft for "${page.title}"`
   );
+
+  return saveResult.newVersion;
+}
+
+export async function unpublishCmsPage(pageId: string): Promise<void> {
+  if (!db) return;
+  const adminEmail = getCurrentAdminEmail();
+  const pageRef = doc(db, 'cms_pages', pageId);
+  const pageSnap = await getDoc(pageRef).catch((err) =>
+    handleFirestoreError(err, OperationType.GET, `cms_pages/${pageId}`)
+  );
+  if (!pageSnap.exists()) return;
+  const page = pageSnap.data() as CmsPageRecord;
+
+  try {
+    await setDoc(
+      pageRef,
+      {
+        status: 'draft',
+        updatedBy: adminEmail,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `cms_pages/${pageId}`);
+  }
+
+  await logAdminAction('unpublish_page', pageId, `Unpublished "${page.title}" (${page.slug}) to draft`);
+}
+
+export async function updatePageTitle(pageId: string, title: string): Promise<void> {
+  if (!db) return;
+  const adminEmail = getCurrentAdminEmail();
+  const cleanTitle = sanitizeText(title, 160);
+  if (!cleanTitle) {
+    throw new Error('Page title cannot be empty.');
+  }
+
+  const pageRef = doc(db, 'cms_pages', pageId);
+  const draftRef = doc(db, 'cms_drafts', pageId);
+
+  try {
+    await setDoc(
+      pageRef,
+      {
+        title: cleanTitle,
+        updatedBy: adminEmail,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+    const draftSnap = await getDoc(draftRef);
+    if (draftSnap.exists()) {
+      await setDoc(
+        draftRef,
+        {
+          title: cleanTitle,
+          lastSavedBy: adminEmail,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `cms_pages/${pageId}`);
+  }
+
+  await logAdminAction('rename_page', pageId, `Renamed page ${pageId} to "${cleanTitle}"`);
 }
 
 export async function createCustomPage(params: {
@@ -736,7 +805,9 @@ export async function updatePageSeo(pageId: string, seo: PageSeoMeta): Promise<v
   const pageSnap = await getDoc(doc(db, 'cms_pages', pageId)).catch((err) =>
     handleFirestoreError(err, OperationType.GET, `cms_pages/${pageId}`)
   );
-  if (!pageSnap.exists()) return;
+  if (!pageSnap.exists()) {
+    throw new Error('Selected page was not found.');
+  }
   const page = pageSnap.data() as CmsPageRecord;
   const cleanSeo = stripUndefined(sanitizeSeo(seo, page.slug, page.title));
 
@@ -768,6 +839,21 @@ export async function updatePageSeo(pageId: string, seo: PageSeoMeta): Promise<v
   }
 
   await logAdminAction('update_seo', pageId, `Updated SEO metadata for "${page.title}" (${page.slug})`);
+}
+
+export async function publishPageSeoLive(pageId: string, seo: PageSeoMeta): Promise<number> {
+  const draft = await ensurePageDraftExists(pageId);
+  if (!draft) {
+    throw new Error('Unable to load page template for publishing SEO.');
+  }
+  return publishCmsPage({
+    pageId,
+    title: draft.title,
+    slug: draft.slug,
+    data: draft.draftData,
+    seo,
+    note: 'Updated & published SEO metadata',
+  });
 }
 
 export async function saveGlobalSiteSettings(settings: GlobalSiteSettings): Promise<void> {
@@ -960,13 +1046,24 @@ export function subscribeGlobalSettings(
         return;
       }
       const data = snap.data() as Partial<GlobalSiteSettings>;
+      const savedLinks = data.navigation?.links || [];
+      const hasDedicatedServiceLinks = savedLinks.some((l) => l.href === '/logo-branding');
+      const isLegacyNav = (data.version || 1) < 2 && !hasDedicatedServiceLinks;
+
       onSettings({
         theme: { ...DEFAULT_GLOBAL_SETTINGS.theme, ...data.theme },
-        navigation: { ...DEFAULT_GLOBAL_SETTINGS.navigation, ...data.navigation },
+        navigation: isLegacyNav
+          ? {
+              ...DEFAULT_GLOBAL_SETTINGS.navigation,
+              ...data.navigation,
+              links: DEFAULT_GLOBAL_SETTINGS.navigation.links,
+              footerColumns: DEFAULT_GLOBAL_SETTINGS.navigation.footerColumns,
+            }
+          : { ...DEFAULT_GLOBAL_SETTINGS.navigation, ...data.navigation },
         announcement: { ...DEFAULT_GLOBAL_SETTINGS.announcement, ...data.announcement },
         seoDefaults: { ...DEFAULT_GLOBAL_SETTINGS.seoDefaults, ...data.seoDefaults },
         updatedBy: data.updatedBy || DEFAULT_GLOBAL_SETTINGS.updatedBy,
-        version: data.version || 1,
+        version: data.version || 2,
         updatedAt: data.updatedAt,
       });
     },

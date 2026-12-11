@@ -2,7 +2,16 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { buildMailtoUrl, buildWhatsAppUrl, CONTACT_INFO } from '@/config/contact';
 
-export type InquiryType = 'contact' | 'consultation' | 'audit' | 'strategy' | 'quote';
+export type InquiryType =
+  | 'contact'
+  | 'consultation'
+  | 'audit'
+  | 'strategy'
+  | 'quote'
+  | 'logo-branding'
+  | 'social-media'
+  | 'ai-automation'
+  | 'web-development';
 
 export interface InquiryPayload {
   inquiryType: InquiryType;
@@ -22,6 +31,8 @@ export interface InquiryPayload {
   message?: string;
   sourcePage?: string;
   honeypot?: string;
+  /** Structured label->value map rendered individually in emails and WhatsApp summaries */
+  serviceDetails?: Record<string, string>;
 }
 
 export interface EmailDeliveryStatus {
@@ -57,35 +68,55 @@ function getFirestoreCollection(type: InquiryType): 'consultations' | 'free_audi
   return 'contact_messages';
 }
 
+const LABEL_MAP: Record<InquiryType, string> = {
+  contact: 'Contact Inquiry',
+  consultation: 'Consultation Request',
+  audit: 'Free AI Audit Request',
+  strategy: 'Strategy Call Request',
+  quote: 'Custom Project Quote Request',
+  'logo-branding': 'Logo Design & Brand Identity Brief',
+  'social-media': 'Social Media Management Inquiry',
+  'ai-automation': 'AI Automation Project Brief',
+  'web-development': 'Web Development Project Brief',
+};
+
+function sanitizeServiceDetails(raw?: Record<string, string>): Record<string, string> | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const entries = Object.entries(raw)
+    .map(([k, v]) => [k.trim().slice(0, 60), String(v ?? '').trim().slice(0, 1000)] as const)
+    .filter(([k, v]) => k.length > 0 && v.length > 0)
+    .slice(0, 25);
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
+}
+
 function buildClientFallbackSummary(payload: InquiryPayload, inquiryId: string): {
   subject: string;
   text: string;
 } {
-  const labelMap: Record<InquiryType, string> = {
-    contact: 'Contact Inquiry',
-    consultation: 'Consultation Request',
-    audit: 'Free AI Audit Request',
-    strategy: 'Strategy Call Request',
-    quote: 'Custom Project Quote Request',
-  };
-  const label = labelMap[payload.inquiryType] || 'Contact Inquiry';
+  const label = LABEL_MAP[payload.inquiryType] || 'Contact Inquiry';
+  const detailLines = payload.serviceDetails
+    ? Object.entries(payload.serviceDetails).map(([k, v]) => `${k}: ${v}`)
+    : [];
+
   const lines = [
     `Hello Floraxen Labs! New ${label}`,
     '',
     `Name: ${payload.name}`,
-    ...(payload.company ? [`Company: ${payload.company}`] : []),
+    ...(payload.company ? [`Company / Brand: ${payload.company}`] : []),
     `Email: ${payload.email}`,
-    ...(payload.phone ? [`Phone: ${payload.phone}`] : []),
+    ...(payload.phone ? [`Phone / WhatsApp: ${payload.phone}`] : []),
     ...(payload.country ? [`Country: ${payload.country}`] : []),
-    ...(payload.interest ? [`Interest: ${payload.interest}`] : []),
+    ...(payload.website ? [`Website: ${payload.website}`] : []),
+    ...(payload.interest ? [`Package / Service: ${payload.interest}`] : []),
     ...(payload.industry ? [`Industry: ${payload.industry}`] : []),
     ...(payload.preferredDate
       ? [`Preferred Slot: ${payload.preferredDate}${payload.preferredTime ? ` at ${payload.preferredTime}` : ''}`]
       : []),
     ...(payload.budgetRange ? [`Budget: ${payload.budgetRange}`] : []),
+    ...detailLines,
     ...(payload.challenges ? [`Challenges: ${payload.challenges}`] : []),
     ...(payload.goals ? [`Goals: ${payload.goals}`] : []),
-    ...(payload.message ? [`Message: ${payload.message}`] : []),
+    ...(payload.message ? [`Notes: ${payload.message}`] : []),
     '',
     `Ref: ${inquiryId}`,
   ];
@@ -99,6 +130,8 @@ function buildClientFallbackSummary(payload: InquiryPayload, inquiryId: string):
 export async function submitCentralizedInquiry(
   payload: InquiryPayload
 ): Promise<ContactDeliveryResult> {
+  const cleanDetails = sanitizeServiceDetails(payload.serviceDetails);
+
   const cleanPayload: InquiryPayload = {
     ...payload,
     name: payload.name.trim(),
@@ -116,7 +149,18 @@ export async function submitCentralizedInquiry(
     goals: payload.goals?.trim() || '',
     message: payload.message?.trim() || '',
     sourcePage: payload.sourcePage || (typeof window !== 'undefined' ? window.location.pathname : '/'),
+    ...(cleanDetails ? { serviceDetails: cleanDetails } : {}),
   };
+
+  // Format readable specification summary for Firestore contact_messages compatibility
+  const formattedSpecsForFirestore = cleanDetails
+    ? [
+        ...Object.entries(cleanDetails).map(([k, v]) => `${k}: ${v}`),
+        cleanPayload.message ? `\nAdditional Notes:\n${cleanPayload.message}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n')
+    : cleanPayload.message;
 
   let firestoreSaved = false;
   if (db) {
@@ -125,22 +169,37 @@ export async function submitCentralizedInquiry(
       const recordData =
         targetCollection === 'consultations'
           ? {
-              firstName: cleanPayload.name,
-              name: cleanPayload.name,
-              company: cleanPayload.company,
-              email: cleanPayload.email,
-              phone: cleanPayload.phone,
-              country: cleanPayload.country,
-              website: cleanPayload.website,
-              preferredDate: cleanPayload.preferredDate,
-              preferredTime: cleanPayload.preferredTime,
-              challenges: cleanPayload.challenges || cleanPayload.message,
-              budgetRange: cleanPayload.budgetRange,
-              inquiryType: cleanPayload.inquiryType,
+              firstName: cleanPayload.name.slice(0, 160),
+              name: cleanPayload.name.slice(0, 160),
+              company: (cleanPayload.company || '').slice(0, 160),
+              email: cleanPayload.email.slice(0, 200),
+              phone: (cleanPayload.phone || '').slice(0, 60),
+              country: (cleanPayload.country || '').slice(0, 100),
+              website: (cleanPayload.website || '').slice(0, 300),
+              preferredDate: (cleanPayload.preferredDate || '').slice(0, 60),
+              preferredTime: (cleanPayload.preferredTime || '').slice(0, 60),
+              challenges: (cleanPayload.challenges || cleanPayload.message || '').slice(0, 4000),
+              budgetRange: (cleanPayload.budgetRange || '').slice(0, 120),
+              inquiryType: cleanPayload.inquiryType.slice(0, 40),
               createdAt: serverTimestamp(),
             }
           : {
-              ...cleanPayload,
+              inquiryType: cleanPayload.inquiryType.slice(0, 40),
+              name: cleanPayload.name.slice(0, 160),
+              company: (cleanPayload.company || '').slice(0, 160),
+              email: cleanPayload.email.slice(0, 200),
+              phone: (cleanPayload.phone || '').slice(0, 60),
+              country: (cleanPayload.country || '').slice(0, 100),
+              website: (cleanPayload.website || '').slice(0, 300),
+              interest: (cleanPayload.interest || '').slice(0, 160),
+              industry: (cleanPayload.industry || '').slice(0, 160),
+              preferredDate: (cleanPayload.preferredDate || '').slice(0, 60),
+              preferredTime: (cleanPayload.preferredTime || '').slice(0, 60),
+              budgetRange: (cleanPayload.budgetRange || '').slice(0, 120),
+              challenges: (cleanPayload.challenges || '').slice(0, 4000),
+              goals: (cleanPayload.goals || '').slice(0, 4000),
+              message: (formattedSpecsForFirestore || '').slice(0, 5000),
+              sourcePage: (cleanPayload.sourcePage || '/').slice(0, 200),
               createdAt: serverTimestamp(),
             };
 
@@ -170,7 +229,7 @@ export async function submitCentralizedInquiry(
         return {
           ok: true,
           inquiryId: localRefId,
-          inquiryLabel: 'Inquiry',
+          inquiryLabel: LABEL_MAP[cleanPayload.inquiryType] || 'Inquiry',
           timestamp: new Date().toISOString(),
           firestoreSaved,
           email: {
@@ -200,7 +259,7 @@ export async function submitCentralizedInquiry(
       return {
         ok: true,
         inquiryId: data.inquiryId || localRefId,
-        inquiryLabel: data.inquiryLabel || 'Inquiry',
+        inquiryLabel: data.inquiryLabel || LABEL_MAP[cleanPayload.inquiryType] || 'Inquiry',
         timestamp: data.timestamp || new Date().toISOString(),
         firestoreSaved,
         email: data.email || {
@@ -226,7 +285,7 @@ export async function submitCentralizedInquiry(
     return {
       ok: true,
       inquiryId: localRefId,
-      inquiryLabel: 'Inquiry',
+      inquiryLabel: LABEL_MAP[cleanPayload.inquiryType] || 'Inquiry',
       timestamp: new Date().toISOString(),
       firestoreSaved,
       email: {
@@ -249,7 +308,7 @@ export async function submitCentralizedInquiry(
   return {
     ok: true,
     inquiryId: localRefId,
-    inquiryLabel: 'Inquiry',
+    inquiryLabel: LABEL_MAP[cleanPayload.inquiryType] || 'Inquiry',
     timestamp: new Date().toISOString(),
     firestoreSaved,
     email: {

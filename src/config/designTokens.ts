@@ -148,42 +148,45 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSiteSettings = {
   },
   navigation: {
     links: [
-      { name: 'Services', href: '/services' },
-      { name: 'Solutions', href: '/solutions' },
-      { name: 'Portfolio', href: '/portfolio' },
-      { name: 'Pricing', href: '/pricing' },
+      { name: 'Logo & Branding', href: '/logo-branding' },
+      { name: 'Social Media', href: '/social-media' },
+      { name: 'AI Automation', href: '/ai-automation' },
+      { name: 'Web Development', href: '/web-development' },
+      { name: 'Consulting', href: '/book' },
       { name: 'About', href: '/about' },
+      { name: 'Contact', href: '/contact' },
     ],
     ctaLabel: 'Get Started',
     ctaHref: '/book',
     footerDescription:
-      'Floraxen Labs builds custom websites, AI agents, and automated business workflows designed to save hours and accelerate client conversion.',
+      'Floraxen Labs builds custom brand identities, social marketing systems, AI automation workflows, and conversion websites for growing businesses.',
     footerColumns: [
       {
-        title: 'Company',
+        title: 'Services',
         links: [
-          { name: 'About', href: '/about' },
-          { name: 'Meet the Founder', href: '/founder' },
-          { name: 'Portfolio & Case Studies', href: '/portfolio' },
-          { name: 'Blog & Insights', href: '/blog' },
-          { name: 'Careers', href: '/careers' },
-          { name: 'Contact', href: '/contact' },
+          { name: 'Logo & Branding', href: '/logo-branding' },
+          { name: 'Social Media', href: '/social-media' },
+          { name: 'AI Automation', href: '/ai-automation' },
+          { name: 'Web Development', href: '/web-development' },
+          { name: 'Consulting', href: '/book' },
+          { name: 'Plans & Pricing', href: '/pricing' },
         ],
       },
       {
-        title: 'Solutions',
+        title: 'Company & Explore',
         links: [
-          { name: 'All AI Services', href: '/services' },
-          { name: 'Business AI Solutions', href: '/solutions' },
-          { name: 'Industries We Serve', href: '/industries' },
-          { name: 'Plans & Pricing', href: '/pricing' },
+          { name: 'About', href: '/about' },
+          { name: 'Meet the Founder', href: '/founder' },
+          { name: 'All AI Capabilities', href: '/services' },
+          { name: 'Portfolio & Case Studies', href: '/portfolio' },
           { name: 'Free AI Audit', href: '/audit' },
-          { name: 'Book Consultation', href: '/book' },
+          { name: 'Contact', href: '/contact' },
         ],
       },
       {
         title: 'Resources & Legal',
         links: [
+          { name: 'Blog & Insights', href: '/blog' },
           { name: 'HTML Sitemap', href: '/sitemap' },
           { name: 'XML Sitemap', href: '/sitemap.xml' },
           { name: 'Privacy Policy', href: '/privacy-policy' },
@@ -206,12 +209,12 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSiteSettings = {
     siteName: 'Floraxen Labs',
     titleTemplate: '%s | Floraxen Labs',
     defaultDescription:
-      'Floraxen Labs is an AI automation and digital solutions studio building AI agents, chatbots, custom websites, and connected business systems for growing businesses.',
+      'Floraxen Labs is an AI automation and digital solutions studio building AI agents, chatbots, custom websites, brand identities, and social marketing systems.',
     defaultOgImage: `${CONTACT_INFO.websiteUrl}/og-image.jpg`,
     canonicalBase: CONTACT_INFO.websiteUrl,
   },
   updatedBy: CONTACT_INFO.email,
-  version: 1,
+  version: 2,
 };
 
 export type SectionSurfaceToken = 'white' | 'mist' | 'sky-hero' | 'sky-compact' | 'cobalt' | 'dark' | 'lime-tint';

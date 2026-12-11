@@ -19,6 +19,34 @@ const staticPages = [
     priority: '1.0',
   },
   {
+    path: '/logo-branding',
+    title: 'Logo Design & Brand Identity | Floraxen Labs',
+    description: 'Custom logo design and full brand identity systems by Floraxen Labs. Packages in BDT, USD, and EUR with editable SVG, PNG, JPG, PDF, and brand guidelines.',
+    keywords: 'logo design Bangladesh, custom brand identity, agency logo design, editable SVG brand kit, Floraxen Labs branding',
+    priority: '0.9',
+  },
+  {
+    path: '/social-media',
+    title: 'Social Media Management & Marketing | Floraxen Labs',
+    description: 'Consistent social media management, Reels & creative production, community care, and Meta/Google Ads management in BDT, USD, and EUR.',
+    keywords: 'social media management agency, Facebook marketing, Instagram Reels production, Meta Ads management, Google Ads management',
+    priority: '0.9',
+  },
+  {
+    path: '/ai-automation',
+    title: 'AI Automation & AI Agents | Floraxen Labs',
+    description: 'Automate WhatsApp, Instagram, Facebook, email, CRM pipelines, and customer support 24/7 with Floraxen Labs. Transparent pricing in BDT, USD, and EUR.',
+    keywords: 'AI automation agency, WhatsApp automation, Instagram DM bot, AI chatbot pricing, sales automation, custom AI assistant',
+    priority: '0.9',
+  },
+  {
+    path: '/web-development',
+    title: 'Web Development & Digital Platforms | Floraxen Labs',
+    description: 'Custom websites, landing pages, e-commerce, hotel booking portals, custom CRMs, website fixes, and web applications in BDT, USD, and EUR.',
+    keywords: 'web development agency, business website Bangladesh, ecommerce development, hotel booking system, custom CRM, website redesign',
+    priority: '0.9',
+  },
+  {
     path: '/services',
     title: 'AI Automation Services | Floraxen Labs',
     description: 'Explore Floraxen Labs services: AI agents, chatbots, WhatsApp and social automation, CRM integrations, and workflow automation for growing businesses.',
@@ -106,6 +134,10 @@ function breadcrumbSchema(route, title, breadcrumbName = title) {
   const parts = route.split('/').filter(Boolean);
   if (!parts.length) return null;
   const labelMap = {
+    'logo-branding': 'Logo & Branding',
+    'social-media': 'Social Media',
+    'ai-automation': 'AI Automation',
+    'web-development': 'Web Development',
     services: 'Services',
     solutions: 'Solutions',
     industries: 'Industries',

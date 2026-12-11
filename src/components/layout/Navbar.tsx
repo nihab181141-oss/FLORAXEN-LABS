@@ -30,14 +30,14 @@ export default function Navbar() {
         )}
       >
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-4 lg:gap-8 px-2 sm:px-3 py-1.5 sm:py-2">
+          <div className="flex items-center justify-between gap-3 xl:gap-6 px-1 sm:px-2 py-1.5 sm:py-2">
             {/* Zone 1: Official Floraxen Labs Lockup */}
-            <Link to="/" className="justify-self-start flex items-center shrink-0 whitespace-nowrap" aria-label="Floraxen Labs Home">
+            <Link to="/" className="flex items-center shrink-0 whitespace-nowrap" aria-label="Floraxen Labs Home">
               <Logo className="w-8 h-8 sm:w-9 sm:h-9" light={useLightText} />
             </Link>
 
             {/* Zone 2: Centered Readable Single-Line Desktop Links */}
-            <nav aria-label="Primary" className="hidden lg:flex justify-self-center items-center gap-7">
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-3.5 xl:gap-6 min-w-0">
               {navLinks.map((link) => {
                 const safeHref = sanitizeUrl(link.href, '/');
                 const active = location.pathname === safeHref;
@@ -47,7 +47,7 @@ export default function Navbar() {
                     to={safeHref}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'relative text-sm font-bold transition-colors whitespace-nowrap shrink-0 py-1.5',
+                      'relative text-[13px] xl:text-sm font-bold transition-colors whitespace-nowrap shrink-0 py-1.5',
                       useLightText
                         ? active
                           ? 'text-[#CEFB3D]'
@@ -64,10 +64,10 @@ export default function Navbar() {
             </nav>
 
             {/* Zone 3: Single Acid-Lime Pill CTA */}
-            <div className="hidden lg:flex justify-self-end items-center shrink-0">
+            <div className="hidden lg:flex items-center shrink-0">
               <Link
                 to={ctaHref}
-                className="inline-flex items-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-black pl-4 pr-1.5 py-1.5 rounded-full text-sm font-extrabold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-black pl-4 pr-1.5 py-1.5 rounded-full text-[13px] xl:text-sm font-extrabold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap shrink-0"
               >
                 <span>{ctaLabel}</span>
                 <span className="w-7 h-7 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">

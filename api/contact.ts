@@ -5,7 +5,16 @@ const OFFICIAL_EMAIL = 'floraxenlabs@gmail.com';
 const WHATSAPP_INTL = '8801902646475';
 const WHATSAPP_DISPLAY = '+8801902646475';
 
-type InquiryType = 'contact' | 'consultation' | 'audit' | 'strategy' | 'quote';
+type InquiryType =
+  | 'contact'
+  | 'consultation'
+  | 'audit'
+  | 'strategy'
+  | 'quote'
+  | 'logo-branding'
+  | 'social-media'
+  | 'ai-automation'
+  | 'web-development';
 
 interface ContactSubmissionInput {
   inquiryType?: InquiryType;
@@ -26,6 +35,7 @@ interface ContactSubmissionInput {
   message?: string;
   sourcePage?: string;
   honeypot?: string;
+  serviceDetails?: Record<string, unknown>;
 }
 
 interface VercelRequest extends IncomingMessage {
@@ -46,6 +56,10 @@ const ALLOWED_INQUIRY_TYPES: ReadonlySet<string> = new Set([
   'audit',
   'strategy',
   'quote',
+  'logo-branding',
+  'social-media',
+  'ai-automation',
+  'web-development',
 ]);
 
 const RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -82,6 +96,20 @@ function cleanText(value: unknown, maxLen: number): string {
   return value.trim().slice(0, maxLen);
 }
 
+function cleanServiceDetails(raw: unknown): Array<[string, string]> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return [];
+  const out: Array<[string, string]> = [];
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    const key = cleanText(k, 60);
+    const val = cleanText(v, 1000);
+    if (key && val) {
+      out.push([key, val]);
+    }
+    if (out.length >= 25) break;
+  }
+  return out;
+}
+
 function isValidHttpUrl(value: string): boolean {
   try {
     const parsed = new URL(value);
@@ -110,6 +138,14 @@ function formatInquiryLabel(type: InquiryType): string {
       return 'Strategy Call Request';
     case 'quote':
       return 'Custom Project Quote Request';
+    case 'logo-branding':
+      return 'Logo Design & Brand Identity Brief';
+    case 'social-media':
+      return 'Social Media Management Inquiry';
+    case 'ai-automation':
+      return 'AI Automation Project Brief';
+    case 'web-development':
+      return 'Web Development Project Brief';
     default:
       return 'Contact Inquiry';
   }
@@ -311,6 +347,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const message = cleanText(input.message, 3000);
     const sourcePage = cleanText(input.sourcePage, 160) || '/';
 
+    const serviceDetails = cleanServiceDetails(input.serviceDetails);
+
     if (fullName.length < 2) {
       return sendJson(res, 400, {
         ok: false,
@@ -322,7 +360,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return sendJson(res, 400, { ok: false, error: 'Please enter a valid email address.' });
     }
 
-    if (inquiryType === 'consultation' || inquiryType === 'audit' || inquiryType === 'strategy') {
+    const requiresPhone =
+      inquiryType === 'consultation' ||
+      inquiryType === 'audit' ||
+      inquiryType === 'strategy' ||
+      inquiryType === 'logo-branding' ||
+      inquiryType === 'social-media' ||
+      inquiryType === 'ai-automation' ||
+      inquiryType === 'web-development';
+
+    if (requiresPhone) {
       if (phone.replace(/\D/g, '').length < 7) {
         return sendJson(res, 400, {
           ok: false,
@@ -343,7 +390,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    const combinedBodyText = [message, challenges, goals].filter(Boolean).join(' ').trim();
+    const combinedBodyText = [
+      message,
+      challenges,
+      goals,
+      ...serviceDetails.map(([, val]) => val),
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .trim();
     if (combinedBodyText.length < 3) {
       return sendJson(res, 400, {
         ok: false,
@@ -360,18 +415,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ['Inquiry Type', inquiryLabel],
       ['Full Name', fullName],
       ['Email', email],
-      ...(company ? [['Company', company] as [string, string]] : []),
+      ...(company ? [['Company / Brand', company] as [string, string]] : []),
       ...(phone ? [['Phone / WhatsApp', phone] as [string, string]] : []),
       ...(country ? [['Country', country] as [string, string]] : []),
       ...(industry ? [['Industry', industry] as [string, string]] : []),
-      ...(interest ? [['Service Interested In', interest] as [string, string]] : []),
+      ...(interest ? [['Selected Package / Service', interest] as [string, string]] : []),
       ...(website ? [['Website', website] as [string, string]] : []),
       ...(preferredDate ? [['Preferred Date', preferredDate] as [string, string]] : []),
       ...(preferredTime ? [['Preferred Time', preferredTime] as [string, string]] : []),
       ...(budgetRange ? [['Budget Range', budgetRange] as [string, string]] : []),
+      ...serviceDetails,
       ...(challenges ? [['Challenges', challenges] as [string, string]] : []),
       ...(goals ? [['Goals', goals] as [string, string]] : []),
-      ...(message ? [['Message', message] as [string, string]] : []),
+      ...(message ? [['Message / Instructions', message] as [string, string]] : []),
       ['Source Page', sourcePage],
       ['Submitted At', timestamp],
     ];
@@ -382,18 +438,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       `Hello Floraxen Labs! New ${inquiryLabel}`,
       '',
       `Name: ${fullName}`,
-      ...(company ? [`Company: ${company}`] : []),
+      ...(company ? [`Company / Brand: ${company}`] : []),
       `Email: ${email}`,
-      ...(phone ? [`Phone: ${phone}`] : []),
-      ...(interest ? [`Interest: ${interest}`] : []),
+      ...(phone ? [`Phone / WhatsApp: ${phone}`] : []),
+      ...(website ? [`Website: ${website}`] : []),
+      ...(interest ? [`Package / Service: ${interest}`] : []),
       ...(industry ? [`Industry: ${industry}`] : []),
       ...(preferredDate
         ? [`Preferred Slot: ${preferredDate}${preferredTime ? ` at ${preferredTime}` : ''}`]
         : []),
       ...(budgetRange ? [`Budget: ${budgetRange}`] : []),
+      ...serviceDetails.map(([k, v]) => `${k}: ${v}`),
       ...(challenges ? [`Challenges: ${challenges}`] : []),
       ...(goals ? [`Goals: ${goals}`] : []),
-      ...(message ? [`Message: ${message}`] : []),
+      ...(message ? [`Notes: ${message}`] : []),
       '',
       `Ref: ${inquiryId}`,
     ];

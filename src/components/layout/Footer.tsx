@@ -93,7 +93,10 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-body text-center sm:text-left">
-          <p>© {new Date().getFullYear()} Floraxen Labs. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()}{' '}
+            {globalSettings.navigation.copyrightText || 'Floraxen Labs. All rights reserved.'}
+          </p>
           <p className="flex flex-wrap items-center justify-center sm:justify-end gap-x-2 gap-y-1">
             <span>Remote-First Studio</span>
             <span>·</span>

@@ -13,6 +13,7 @@
   --color-surface-secondary: #F4F9FD;
   --color-heading: #000000;
   --color-body: #1E293B;
+  --color-muted: #475569;
   --color-border: rgba(2, 132, 199, 0.12);
   --color-border-hover: #0284C7;
   --color-success: #047857;
@@ -23,6 +24,10 @@
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-heading: "Antonio", "Barlow Condensed", "New Motor", ui-sans-serif, sans-serif;
   --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Dynamic CMS Layout Tokens */
+  --container-max-width: 1280px;
+  --cms-btn-radius: 9999px;
 }
 
 @layer base {
@@ -226,3 +231,13 @@
     animation: none !important;
   }
 }
+
+html[data-cms-font]:not([data-cms-font="studio-antonio"]) .font-sugo,
+html[data-cms-font]:not([data-cms-font="studio-antonio"]) .font-krisha {
+  font-family: var(--font-heading);
+}
+
+html[data-cms-font] .max-w-7xl {
+  max-width: var(--container-max-width);
+}
+

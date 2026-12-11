@@ -15,7 +15,9 @@ import {
   AlertTriangle,
   RotateCcw,
   X,
+  Search,
 } from 'lucide-react';
+import Logo from '@/components/Logo';
 import { puckConfig } from '@/puck/config';
 import {
   ensureCmsInitialized,
@@ -46,6 +48,7 @@ export default function VisualEditor() {
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'unsaved' | 'error'>('saved');
   const [saveMessage, setSaveMessage] = useState('');
   const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
 
   const [conflictState, setConflictState] = useState<{
     author: string;
@@ -80,18 +83,25 @@ export default function VisualEditor() {
     let active = true;
     hasHydratedRef.current = false;
     setLoading(true);
+    setNotFound(false);
     setConflictState(null);
     setLocalData(null);
 
     ensurePageDraftExists(pageId)
       .then((initial) => {
-        if (!active || !initial) return;
+        if (!active) return;
+        if (!initial) {
+          setNotFound(true);
+          setLoading(false);
+          return;
+        }
         setDraftDoc(initial);
         setLocalData(initial.draftData);
         setLocalVersion(initial.draftVersion || 1);
         setPuckInstanceKey((k) => k + 1);
         hasHydratedRef.current = true;
         setSaveState('saved');
+        setSaveMessage('');
         setLoading(false);
       })
       .catch((err) => {
@@ -210,6 +220,10 @@ export default function VisualEditor() {
   };
 
   const handleOpenPublishModal = (dataFromPuck?: Data) => {
+    if (autosaveTimerRef.current) {
+      window.clearTimeout(autosaveTimerRef.current);
+      autosaveTimerRef.current = null;
+    }
     if (dataFromPuck) {
       setLocalData(dataFromPuck);
     }
@@ -218,6 +232,10 @@ export default function VisualEditor() {
 
   const handleConfirmPublish = async () => {
     if (!localData || !draftDoc) return;
+    if (autosaveTimerRef.current) {
+      window.clearTimeout(autosaveTimerRef.current);
+      autosaveTimerRef.current = null;
+    }
     setPublishing(true);
     try {
       const publishedVer = await publishCmsPage({
@@ -242,24 +260,52 @@ export default function VisualEditor() {
   };
 
   const handleRestoreRevision = async (rev: CmsRevisionRecord) => {
+    if (autosaveTimerRef.current) {
+      window.clearTimeout(autosaveTimerRef.current);
+      autosaveTimerRef.current = null;
+    }
     setRestoringId(rev.id);
     try {
-      await restoreRevisionToDraft(pageId, rev);
+      const newVersion = await restoreRevisionToDraft(pageId, rev);
       setLocalData(rev.data);
+      setLocalVersion(newVersion);
       setPuckInstanceKey((k) => k + 1);
       setSaveState('saved');
+      setSaveMessage(`Restored v${rev.version} into draft`);
       setHistoryOpen(false);
     } catch (err) {
+      setSaveState('error');
       setSaveMessage(err instanceof Error ? err.message : 'Restore failed.');
     } finally {
       setRestoringId(null);
     }
   };
 
+  if (notFound) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F4F9FD] p-6">
+        <div className="max-w-md w-full bg-white border border-slate-200 rounded-3xl p-8 text-center shadow-sm space-y-4">
+          <AlertTriangle className="w-9 h-9 text-amber-600 mx-auto" />
+          <h1 className="font-sugo text-3xl font-black uppercase text-heading">Page Not Found</h1>
+          <p className="text-sm text-body">
+            The page identifier <span className="font-mono font-semibold">{pageId}</span> could not be found in your CMS.
+          </p>
+          <Link
+            to="/admin/pages"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#CEFB3D] hover:bg-[#BEF264] text-heading text-xs font-extrabold"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Pages &amp; Builder</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   if (loading || !localData || !draftDoc) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-surface text-body text-sm">
-        <Loader2 className="w-5 h-5 animate-spin mr-2 text-primary" />
+      <div className="min-h-screen flex items-center justify-center bg-[#F4F9FD] text-heading font-semibold text-sm">
+        <Loader2 className="w-5 h-5 animate-spin mr-2 text-[#0284C7]" />
         Loading Floraxen Visual Editor...
       </div>
     );
@@ -270,14 +316,18 @@ export default function VisualEditor() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      {/* Studio Top Bar */}
+      {/* Studio Top Bar matching Floraxen Labs Ocean Cobalt & Acid Lime bar */}
       <header className="h-14 border-b border-slate-200 bg-white px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-30">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <Link to="/admin" className="hidden sm:inline-flex items-center shrink-0" aria-label="Floraxen Admin Overview">
+            <Logo className="w-7 h-7" hideText />
+          </Link>
+
           <Link
             to="/admin/pages"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-heading shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 hover:border-[#0284C7] hover:bg-[#F4F9FD] text-xs font-bold text-heading shrink-0"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#0284C7]" />
             <span className="hidden sm:inline">Pages</span>
           </Link>
 
@@ -285,7 +335,7 @@ export default function VisualEditor() {
             aria-label="Switch page in visual editor"
             value={pageId}
             onChange={(e) => navigate(`/admin/editor/${e.target.value}`)}
-            className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-heading outline-none focus:border-primary max-w-[180px] sm:max-w-[240px]"
+            className="px-3 py-1.5 rounded-full border border-slate-200 bg-[#F4F9FD] text-xs font-bold text-heading outline-none focus:border-[#0284C7] max-w-[175px] sm:max-w-[230px]"
           >
             {pages.map((p) => (
               <option key={p.id} value={p.id}>
@@ -294,23 +344,23 @@ export default function VisualEditor() {
             ))}
           </select>
 
-          <span className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+          <span className="hidden xl:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 tabular-nums">
             {saveState === 'saving' && (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
-                Saving draft...
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0284C7]" />
+                <span>Saving draft...</span>
               </>
             )}
             {saveState === 'saved' && (
               <>
                 <Check className="w-3.5 h-3.5 text-emerald-600" />
-                {saveMessage || `Draft v${localVersion} saved`}
+                <span>{saveMessage || `Draft v${localVersion} saved`}</span>
               </>
             )}
             {saveState === 'unsaved' && (
               <>
                 <Clock className="w-3.5 h-3.5 text-amber-600" />
-                Unsaved edits...
+                <span>Unsaved edits...</span>
               </>
             )}
             {saveState === 'error' && (
@@ -323,12 +373,12 @@ export default function VisualEditor() {
         </div>
 
         {/* Mode Switcher */}
-        <div className="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <div className="hidden md:flex items-center bg-[#F4F9FD] p-1 rounded-full border border-slate-200">
           <button
             type="button"
             onClick={() => setPreviewTab('editor')}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-              previewTab === 'editor' ? 'bg-white text-heading shadow-xs' : 'text-slate-600 hover:text-heading'
+            className={`px-3.5 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+              previewTab === 'editor' ? 'bg-[#0284C7] text-white shadow-xs' : 'text-slate-600 hover:text-heading'
             }`}
           >
             Visual Edit
@@ -336,18 +386,18 @@ export default function VisualEditor() {
           <button
             type="button"
             onClick={() => setPreviewTab('draft-preview')}
-            className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-              previewTab === 'draft-preview' ? 'bg-white text-heading shadow-xs' : 'text-slate-600 hover:text-heading'
+            className={`inline-flex items-center gap-1 px-3.5 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+              previewTab === 'draft-preview' ? 'bg-[#0284C7] text-white shadow-xs' : 'text-slate-600 hover:text-heading'
             }`}
           >
             <Eye className="w-3 h-3" />
-            Draft Preview
+            <span>Draft Preview</span>
           </button>
           <button
             type="button"
             onClick={() => setPreviewTab('live-preview')}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-              previewTab === 'live-preview' ? 'bg-white text-heading shadow-xs' : 'text-slate-600 hover:text-heading'
+            className={`px-3.5 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+              previewTab === 'live-preview' ? 'bg-[#0284C7] text-white shadow-xs' : 'text-slate-600 hover:text-heading'
             }`}
           >
             Published State
@@ -356,12 +406,21 @@ export default function VisualEditor() {
 
         {/* Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <Link
+            to="/admin/seo"
+            title="Manage page SEO"
+            className="hidden lg:inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-slate-200 hover:border-[#0284C7] hover:bg-[#F4F9FD] text-xs font-bold text-heading"
+          >
+            <Search className="w-3.5 h-3.5 text-[#0284C7]" />
+            <span>SEO</span>
+          </Link>
+
           <button
             type="button"
             onClick={() => setHistoryOpen(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-heading cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 hover:border-[#0284C7] hover:bg-[#F4F9FD] text-xs font-bold text-heading cursor-pointer"
           >
-            <History className="w-3.5 h-3.5" />
+            <History className="w-3.5 h-3.5 text-[#0284C7]" />
             <span className="hidden sm:inline">Revisions</span>
           </button>
 
@@ -369,9 +428,9 @@ export default function VisualEditor() {
             type="button"
             onClick={handleManualSave}
             disabled={saveState === 'saving'}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-heading disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-slate-200 hover:border-[#0284C7] hover:bg-[#F4F9FD] text-xs font-bold text-heading disabled:opacity-50 cursor-pointer"
           >
-            <Save className="w-3.5 h-3.5" />
+            <Save className="w-3.5 h-3.5 text-[#0284C7]" />
             <span className="hidden sm:inline">Save Draft</span>
           </button>
 
@@ -380,7 +439,7 @@ export default function VisualEditor() {
             target="_blank"
             rel="noopener noreferrer"
             title="Open live page"
-            className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700"
+            className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-slate-200 hover:border-[#0284C7] hover:bg-[#F4F9FD] text-xs font-bold text-slate-700"
           >
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
@@ -388,10 +447,12 @@ export default function VisualEditor() {
           <button
             type="button"
             onClick={() => handleOpenPublishModal()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-2 pl-4 pr-1.5 py-1 rounded-full bg-[#CEFB3D] hover:bg-[#BEF264] text-heading text-xs font-extrabold shadow-xs cursor-pointer"
           >
-            <Rocket className="w-3.5 h-3.5" />
-            Publish
+            <span>Publish</span>
+            <span className="w-6 h-6 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
+              <Rocket className="w-3 h-3" />
+            </span>
           </button>
         </div>
       </header>
@@ -402,7 +463,7 @@ export default function VisualEditor() {
           <div className="flex items-center gap-2 font-medium">
             <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
             <span>
-              <strong>Co-Admin Update Detected:</strong> {conflictState.author} saved Draft v
+              <strong>Co-Owner Update Detected:</strong> {conflictState.author} saved Draft v
               {conflictState.latestDraft.draftVersion}. Choose how to resolve before saving.
             </span>
           </div>
@@ -410,16 +471,16 @@ export default function VisualEditor() {
             <button
               type="button"
               onClick={handleLoadRemoteDraft}
-              className="px-3 py-1 rounded-lg bg-white border border-amber-300 font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full bg-white border border-amber-300 font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
             >
               Load Their Changes
             </button>
             <button
               type="button"
               onClick={handleOverwriteWithMine}
-              className="px-3 py-1 rounded-lg bg-amber-800 text-white font-bold hover:bg-amber-900 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full bg-amber-800 text-white font-bold hover:bg-amber-900 cursor-pointer"
             >
-              Keep Mine & Overwrite
+              Keep Mine &amp; Overwrite
             </button>
           </div>
         </div>
@@ -448,8 +509,8 @@ export default function VisualEditor() {
 
         {previewTab === 'draft-preview' && (
           <div className="bg-white min-h-[calc(100vh-56px)] overflow-y-auto">
-            <div className="bg-sky-50 border-b border-sky-200 px-4 py-2 text-center text-xs font-semibold text-[#0284C7]">
-              Draft Preview — Showing unpublished edits for {pageTitle} ({pageSlug})
+            <div className="bg-[#F4F9FD] border-b border-sky-200 px-4 py-2 text-center text-xs font-bold text-[#0284C7]">
+              Draft Preview — Unpublished edits for {pageTitle} ({pageSlug})
             </div>
             <Render config={puckConfig} data={localData} />
           </div>
@@ -457,15 +518,15 @@ export default function VisualEditor() {
 
         {previewTab === 'live-preview' && (
           <div className="bg-white min-h-[calc(100vh-56px)] overflow-y-auto">
-            <div className="bg-emerald-50 border-b border-emerald-200 px-4 py-2 text-center text-xs font-semibold text-emerald-800">
+            <div className="bg-emerald-50 border-b border-emerald-200 px-4 py-2 text-center text-xs font-bold text-emerald-800">
               {activePageMeta?.publishedData
-                ? `Published Snapshot (v${activePageMeta.publishedVersion}) currently served to visitors`
+                ? `Published Snapshot (v${activePageMeta.publishedVersion}) currently live for visitors`
                 : 'No CMS override published yet — visitors currently see the built-in template.'}
             </div>
             {activePageMeta?.publishedData ? (
               <Render config={puckConfig} data={activePageMeta.publishedData} />
             ) : (
-              <div className="py-20 text-center text-sm text-muted">
+              <div className="py-20 text-center text-sm text-slate-500">
                 Publish your draft to activate live CMS rendering for {pageSlug}.
               </div>
             )}
@@ -482,15 +543,15 @@ export default function VisualEditor() {
           aria-label="Revision History"
         >
           <div className="w-full max-w-md bg-white h-full shadow-2xl border-l border-slate-200 flex flex-col">
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F4F9FD]">
               <div>
-                <h2 className="text-base font-bold text-heading">Revision History</h2>
-                <p className="text-xs text-muted">Restore any published version back into your draft.</p>
+                <h2 className="font-krisha text-2xl text-heading tracking-wide">Revision History</h2>
+                <p className="text-xs text-slate-500">Restore any published snapshot back into your draft.</p>
               </div>
               <button
                 type="button"
                 onClick={() => setHistoryOpen(false)}
-                className="p-1.5 rounded-lg text-muted hover:text-heading cursor-pointer"
+                className="p-1.5 rounded-full text-slate-500 hover:text-heading hover:bg-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -498,7 +559,7 @@ export default function VisualEditor() {
 
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {revisions.length === 0 ? (
-                <p className="text-xs text-muted py-8 text-center">
+                <p className="text-xs text-slate-500 py-8 text-center">
                   No revision snapshots yet. Publishing creates an immutable snapshot automatically.
                 </p>
               ) : (
@@ -507,26 +568,26 @@ export default function VisualEditor() {
                   return (
                     <div
                       key={rev.id}
-                      className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2"
+                      className="p-4 rounded-2xl border border-slate-200 bg-[#F4F9FD]/75 space-y-2"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-heading uppercase">
+                        <span className="text-xs font-bold text-[#0284C7] uppercase tabular-nums">
                           {rev.kind} · v{rev.version}
                         </span>
-                        <span className="text-[11px] text-muted">
+                        <span className="text-[11px] text-slate-500 tabular-nums">
                           {dt ? dt.toLocaleString() : 'Just now'}
                         </span>
                       </div>
-                      <p className="text-xs text-body">{rev.note || 'Snapshot saved'}</p>
-                      <p className="text-[11px] text-muted">By {rev.authorEmail}</p>
+                      <p className="text-xs font-medium text-heading">{rev.note || 'Snapshot saved'}</p>
+                      <p className="text-[11px] text-slate-500">By {rev.authorEmail}</p>
                       <button
                         type="button"
                         disabled={restoringId === rev.id}
                         onClick={() => handleRestoreRevision(rev)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-primary text-xs font-semibold text-heading cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#0284C7] text-xs font-bold text-heading cursor-pointer disabled:opacity-50"
                       >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        {restoringId === rev.id ? 'Restoring...' : 'Restore to Draft'}
+                        <RotateCcw className="w-3.5 h-3.5 text-[#0284C7]" />
+                        <span>{restoringId === rev.id ? 'Restoring...' : 'Restore to Draft'}</span>
                       </button>
                     </div>
                   );
@@ -546,25 +607,25 @@ export default function VisualEditor() {
           aria-label="Publish page changes"
         >
           <div className="bg-white border border-slate-200 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-heading">Publish Live Changes</h2>
+            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F4F9FD]">
+              <h2 className="font-krisha text-2xl text-heading tracking-wide">Publish Live Changes</h2>
               <button
                 type="button"
                 onClick={() => setPublishModalOpen(false)}
-                className="p-1.5 rounded-lg text-muted hover:text-heading cursor-pointer"
+                className="p-1.5 rounded-full text-slate-500 hover:text-heading hover:bg-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="p-6 space-y-4">
-              <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-slate-700 leading-relaxed">
+              <div className="p-4 rounded-2xl bg-[#F4F9FD] border border-sky-200 text-xs text-body leading-relaxed">
                 Publishing updates <strong className="text-heading">{pageTitle}</strong> ({pageSlug})
                 immediately for all live visitors across the website with zero redeploy required.
               </div>
 
               <div>
-                <label htmlFor="publish-note" className="block text-xs font-semibold text-heading mb-1.5">
+                <label htmlFor="publish-note" className="block text-xs font-bold text-heading mb-1.5">
                   Revision Note (Optional)
                 </label>
                 <input
@@ -573,7 +634,7 @@ export default function VisualEditor() {
                   value={publishNote}
                   onChange={(e) => setPublishNote(e.target.value)}
                   placeholder="e.g. Updated hero CTA copy and seasonal offer"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-heading outline-none focus:border-primary"
+                  className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-[#F4F9FD] text-sm text-heading outline-none focus:ring-2 focus:ring-[#0284C7]"
                 />
               </div>
 
@@ -581,7 +642,7 @@ export default function VisualEditor() {
                 <button
                   type="button"
                   onClick={() => setPublishModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-body hover:text-heading cursor-pointer"
+                  className="px-4 py-2 rounded-full border border-slate-200 text-xs font-bold text-body hover:text-heading cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -589,17 +650,19 @@ export default function VisualEditor() {
                   type="button"
                   disabled={publishing}
                   onClick={handleConfirmPublish}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-2 pl-5 pr-2 py-1.5 rounded-full bg-[#CEFB3D] hover:bg-[#BEF264] text-heading text-xs font-extrabold disabled:opacity-50 cursor-pointer"
                 >
                   {publishing ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Publishing...
+                      <span>Publishing...</span>
                     </>
                   ) : (
                     <>
-                      <Rocket className="w-4 h-4" />
-                      Publish Now
+                      <span>Publish Now</span>
+                      <span className="w-7 h-7 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
+                        <Rocket className="w-3.5 h-3.5" />
+                      </span>
                     </>
                   )}
                 </button>

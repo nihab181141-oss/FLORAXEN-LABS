@@ -36,8 +36,36 @@ interface CurrencyContextValue {
 
 const CurrencyContext = createContext<CurrencyContextValue | null>(null);
 
+const CURRENCY_STORAGE_KEY = 'floraxen_selected_currency';
+const VALID_CURRENCIES: ReadonlySet<string> = new Set(['BDT', 'USD', 'EUR']);
+
+function getInitialCurrency(): Currency {
+  if (typeof window === 'undefined') return 'BDT';
+  try {
+    const stored = window.sessionStorage.getItem(CURRENCY_STORAGE_KEY);
+    if (stored && VALID_CURRENCIES.has(stored)) {
+      return stored as Currency;
+    }
+  } catch {
+    // sessionStorage unavailable in restricted contexts
+  }
+  return 'BDT';
+}
+
 export function CurrencyProvider({ children }: { children: ReactNode }) {
-  const [currency, setCurrency] = useState<Currency>('BDT');
+  const [currency, setCurrencyState] = useState<Currency>(getInitialCurrency);
+
+  const setCurrency = (next: Currency) => {
+    setCurrencyState(next);
+    if (typeof window !== 'undefined') {
+      try {
+        window.sessionStorage.setItem(CURRENCY_STORAGE_KEY, next);
+      } catch {
+        // Ignore storage write restrictions
+      }
+    }
+  };
+
   return (
     <CurrencyContext.Provider value={{ currency, setCurrency, symbol: CURRENCY_SYMBOLS[currency] }}>
       {children}
