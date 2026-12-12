@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { collection, deleteDoc, doc, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { buildWhatsAppUrl } from '@/config/contact';
+import { buildSafeMailtoHref, sanitizeEmailAddress } from '@/lib/sanitize';
 import { Loader2, Mail, MessageSquare, MessageCircle, Search, Trash2, AlertCircle } from 'lucide-react';
 
 interface ContactMessageRecord {
@@ -199,12 +200,17 @@ export default function Messages() {
                     {msg.name || 'Unnamed sender'}
                   </h2>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1">
-                    {msg.email && (
-                      <a href={`mailto:${msg.email}`} className="inline-flex items-center gap-1 text-[#0284C7] hover:underline font-bold">
+                    {sanitizeEmailAddress(msg.email) ? (
+                      <a href={buildSafeMailtoHref(msg.email)} className="inline-flex items-center gap-1 text-[#0284C7] hover:underline font-bold">
                         <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{msg.email}</span>
                       </a>
-                    )}
+                    ) : msg.email ? (
+                      <span className="inline-flex items-center gap-1 text-slate-600 font-semibold">
+                        <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{msg.email}</span>
+                      </span>
+                    ) : null}
                     {msg.phone && (
                       <>
                         <span aria-hidden="true">·</span>
@@ -245,9 +251,9 @@ export default function Messages() {
 
               <div className="pt-3 border-t border-slate-200/75 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  {msg.email && (
+                  {sanitizeEmailAddress(msg.email) && (
                     <a
-                      href={`mailto:${msg.email}?subject=${encodeURIComponent('Re: Your inquiry with Floraxen Labs')}`}
+                      href={buildSafeMailtoHref(msg.email, 'Re: Your inquiry with Floraxen Labs')}
                       className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#0284C7] text-white text-xs font-bold"
                     >
                       <Mail className="w-3.5 h-3.5" />

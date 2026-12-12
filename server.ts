@@ -3,12 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer as createViteServer } from 'vite';
-import { handleContactSubmission } from './server/contactService';
+import { handleContactSubmission } from './server/contactService.js';
 import {
   checkWebsitePreviewability,
   proxySafeImage,
   resolveThumbnailFromUrl,
-} from './server/previewCheckService';
+} from './server/previewCheckService.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function resolvePort(): number {
@@ -31,8 +31,26 @@ const disableHmr = process.env.DISABLE_HMR !== 'false';
 
 async function startServer() {
   const app = express();
+  app.disable('x-powered-by');
   app.set('trust proxy', 1);
+
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
+
   app.use(express.json({ limit: '32kb' }));
+  app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (err && typeof err === 'object' && 'type' in err && (err as { type?: string }).type === 'entity.parse.failed') {
+      if (req.path.startsWith('/api/')) {
+        return res.status(400).json({ ok: false, error: 'Invalid JSON payload.' });
+      }
+      return res.status(400).type('text/plain').send('Invalid JSON payload.');
+    }
+    return next(err);
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
@@ -140,6 +158,20 @@ async function startServer() {
     });
 
     app.use(async (req, res, next) => {
+      if (
+        req.path.startsWith('/assets/') ||
+        req.path.startsWith('/brand/') ||
+        req.path.startsWith('/images/')
+      ) {
+        const publicAssetPath = path.resolve(__dirname, 'public', req.path.replace(/^\/+/, ''));
+        const publicDir = path.resolve(__dirname, 'public');
+        if (
+          !publicAssetPath.startsWith(publicDir + path.sep) ||
+          !fs.existsSync(publicAssetPath)
+        ) {
+          return res.status(404).type('text/plain').send('Not Found');
+        }
+      }
       try {
         const vite = await vitePromise;
         vite.middlewares(req, res, next);
@@ -175,12 +207,13 @@ async function startServer() {
       res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
 
       if (req.path !== '/') {
-        const cleanHtml = path.join(distDir, `${req.path.replace(/^\/+|\/+$/g, '')}.html`);
-        if (fs.existsSync(cleanHtml)) {
+        const safeRel = req.path.replace(/^\/+|\/+$/g, '');
+        const cleanHtml = path.resolve(distDir, `${safeRel}.html`);
+        if (cleanHtml.startsWith(distDir + path.sep) && fs.existsSync(cleanHtml)) {
           return res.sendFile(cleanHtml);
         }
-        const nestedIndex = path.join(distDir, req.path, 'index.html');
-        if (fs.existsSync(nestedIndex)) {
+        const nestedIndex = path.resolve(distDir, safeRel, 'index.html');
+        if (nestedIndex.startsWith(distDir + path.sep) && fs.existsSync(nestedIndex)) {
           return res.sendFile(nestedIndex);
         }
       }

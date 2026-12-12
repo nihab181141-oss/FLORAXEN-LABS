@@ -71,6 +71,7 @@ export default function Seo({
     solutions: 'Solutions',
     industries: 'Industries',
     pricing: 'Pricing',
+    projects: 'Projects',
     portfolio: 'Portfolio',
     book: 'Book a Consultation',
     audit: 'Free Audit',

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Palette,
   Type,
@@ -34,9 +34,16 @@ export default function DesignControls() {
   const [savedNotice, setSavedNotice] = useState('');
   const [error, setError] = useState('');
   const [ogPickerOpen, setOgPickerOpen] = useState(false);
+  const noticeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    return subscribeGlobalSettings(setSettings);
+    const unsubscribe = subscribeGlobalSettings(setSettings);
+    return () => {
+      unsubscribe();
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+    };
   }, []);
 
   const handleSave = async () => {
@@ -46,7 +53,13 @@ export default function DesignControls() {
     try {
       await saveGlobalSiteSettings(settings);
       setSavedNotice('Global theme, navigation, footer & SEO defaults published live across all pages.');
-      setTimeout(() => setSavedNotice(''), 3500);
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+      noticeTimerRef.current = window.setTimeout(() => {
+        setSavedNotice('');
+        noticeTimerRef.current = null;
+      }, 3500);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save global settings.');
     } finally {

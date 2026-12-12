@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   FileText,
@@ -47,6 +47,7 @@ export default function PagesManager() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const navigate = useNavigate();
+  const noticeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -64,12 +65,21 @@ export default function PagesManager() {
     return () => {
       active = false;
       unsubscribe();
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
     };
   }, []);
 
   const flashNotice = (msg: string) => {
     setNotice(msg);
-    setTimeout(() => setNotice((curr) => (curr === msg ? '' : curr)), 3200);
+    if (noticeTimerRef.current !== null) {
+      window.clearTimeout(noticeTimerRef.current);
+    }
+    noticeTimerRef.current = window.setTimeout(() => {
+      setNotice((curr) => (curr === msg ? '' : curr));
+      noticeTimerRef.current = null;
+    }, 3200);
   };
 
   const filteredPages = useMemo(() => {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -49,6 +49,7 @@ export default function ProjectsManager() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [reordering, setReordering] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -63,13 +64,22 @@ export default function ProjectsManager() {
         setLoading(false);
       }
     );
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+    };
   }, []);
 
   const flashNotice = (msg: string) => {
     setNotice(msg);
-    window.setTimeout(() => {
+    if (noticeTimerRef.current !== null) {
+      window.clearTimeout(noticeTimerRef.current);
+    }
+    noticeTimerRef.current = window.setTimeout(() => {
       setNotice((curr) => (curr === msg ? '' : curr));
+      noticeTimerRef.current = null;
     }, 3500);
   };
 

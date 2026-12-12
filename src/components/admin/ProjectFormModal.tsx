@@ -69,8 +69,14 @@ export default function ProjectFormModal({
   const [error, setError] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const fetchAbortRef = useRef<AbortController | null>(null);
+  const asyncSeqRef = useRef(0);
 
   useEffect(() => {
+    asyncSeqRef.current += 1;
+    fetchAbortRef.current?.abort();
+    fetchAbortRef.current = null;
+
     if (!isOpen) return;
 
     if (project) {
@@ -113,6 +119,12 @@ export default function ProjectFormModal({
     setSaving(false);
     setUploadingThumb(false);
     setShowMediaPicker(false);
+
+    return () => {
+      asyncSeqRef.current += 1;
+      fetchAbortRef.current?.abort();
+      fetchAbortRef.current = null;
+    };
   }, [isOpen, project]);
 
   // Automatically trigger live preview shortly after typing a valid URL
@@ -158,19 +170,24 @@ export default function ProjectFormModal({
       return;
     }
 
+    const seq = ++asyncSeqRef.current;
     setError('');
     setThumbNotice('');
     setThumbImageError('');
     setUploadingThumb(true);
     try {
       const asset = await uploadMediaAsset(file, title.trim() || file.name);
+      if (seq !== asyncSeqRef.current) return;
       setThumbnail(asset.url);
       setThumbImageStatus('loading');
       setThumbNotice('Thumbnail uploaded to Firebase Storage.');
     } catch (err) {
+      if (seq !== asyncSeqRef.current) return;
       setError(err instanceof Error ? err.message : 'Unable to upload thumbnail image.');
     } finally {
-      setUploadingThumb(false);
+      if (seq === asyncSeqRef.current) {
+        setUploadingThumb(false);
+      }
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
@@ -178,6 +195,10 @@ export default function ProjectFormModal({
   };
 
   const handleThumbnailInputChange = (rawValue: string) => {
+    asyncSeqRef.current += 1;
+    fetchAbortRef.current?.abort();
+    fetchAbortRef.current = null;
+    setFetchingSiteThumb(false);
     setThumbnail(rawValue);
     setThumbNotice('');
     setThumbImageError('');
@@ -201,19 +222,29 @@ export default function ProjectFormModal({
       return;
     }
 
+    const seq = ++asyncSeqRef.current;
+    fetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
+
     setFetchingSiteThumb(true);
     setThumbNotice('');
     setThumbImageError('');
 
     try {
       const res = await fetch(
-        `/api/resolve-thumbnail?url=${encodeURIComponent(siteCheck.normalizedUrl)}`
+        `/api/resolve-thumbnail?url=${encodeURIComponent(siteCheck.normalizedUrl)}`,
+        { signal: controller.signal }
       );
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
       const data = (await res.json()) as {
         ok?: boolean;
         imageUrl?: string;
         error?: string;
       };
+      if (seq !== asyncSeqRef.current) return;
 
       if (data.ok && data.imageUrl) {
         setThumbnail(data.imageUrl);
@@ -225,10 +256,18 @@ export default function ProjectFormModal({
             'That website does not expose a preview image. Please paste an image URL or upload one.'
         );
       }
-    } catch {
-      setThumbImageError('Could not fetch preview image from that website.');
+    } catch (err) {
+      if (controller.signal.aborted || seq !== asyncSeqRef.current) return;
+      setThumbImageError(
+        err instanceof Error && err.message.startsWith('HTTP ')
+          ? 'Could not fetch preview image from that website right now.'
+          : 'Could not fetch preview image from that website.'
+      );
     } finally {
-      setFetchingSiteThumb(false);
+      if (seq === asyncSeqRef.current) {
+        setFetchingSiteThumb(false);
+        fetchAbortRef.current = null;
+      }
     }
   };
 

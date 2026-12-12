@@ -111,17 +111,40 @@ function isRateLimited(clientIp: string): boolean {
   return false;
 }
 
-function cleanText(value: unknown, maxLen: number): string {
+function cleanSingleLineText(value: unknown, maxLen: number): string {
   if (typeof value !== 'string') return '';
-  return value.trim().slice(0, maxLen);
+  return value.replace(/[\r\n\u0000-\u001F\u007F]+/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, maxLen);
+}
+
+function cleanMultilineText(value: unknown, maxLen: number): string {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .trim()
+    .slice(0, maxLen);
+}
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs = 9000
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function cleanServiceDetails(raw: unknown): Array<[string, string]> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return [];
   const out: Array<[string, string]> = [];
   for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-    const key = cleanText(k, 60);
-    const val = cleanText(v, 1000);
+    const key = cleanSingleLineText(k, 60);
+    const val = cleanMultilineText(v, 1000);
     if (key && val) {
       out.push([key, val]);
     }
@@ -183,7 +206,9 @@ async function dispatchEmailNotification(params: {
 
   if (resendApiKey) {
     try {
-      const resendResponse = await fetch('https://api.resend.com/emails', {
+      const safeSubject = cleanSingleLineText(params.subject, 240);
+      const safeReplyTo = cleanSingleLineText(params.replyTo, 200);
+      const resendResponse = await fetchWithTimeout('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${resendApiKey}`,
@@ -192,8 +217,8 @@ async function dispatchEmailNotification(params: {
         body: JSON.stringify({
           from: resendFrom,
           to: [OFFICIAL_EMAIL],
-          reply_to: params.replyTo,
-          subject: params.subject,
+          reply_to: safeReplyTo,
+          subject: safeSubject,
           html: params.html,
           text: params.text,
         }),
@@ -233,15 +258,20 @@ async function dispatchEmailNotification(params: {
 
   if (gmailUser && gmailPass) {
     try {
+      const safeSubject = cleanSingleLineText(params.subject, 240);
+      const safeReplyTo = cleanSingleLineText(params.replyTo, 200);
       const transporter = nodemailer.createTransport({
         service: 'gmail',
         auth: { user: gmailUser, pass: gmailPass },
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        socketTimeout: 10000,
       });
       await transporter.sendMail({
         from: `Floraxen Labs <${gmailUser}>`,
         to: OFFICIAL_EMAIL,
-        replyTo: params.replyTo,
-        subject: params.subject,
+        replyTo: safeReplyTo,
+        subject: safeSubject,
         text: params.text,
         html: params.html,
       });
@@ -316,21 +346,21 @@ export async function handleContactSubmission(
     ? (rawType as InquiryType)
     : 'contact';
 
-  const fullName = cleanText(input.name ?? input.firstName, 120);
-  const company = cleanText(input.company, 140);
-  const email = cleanText(input.email, 200);
-  const phone = cleanText(input.phone, 40);
-  const country = cleanText(input.country, 80);
-  const website = cleanText(input.website, 300);
-  const interest = cleanText(input.interest, 120);
-  const industry = cleanText(input.industry, 100);
-  const preferredDate = cleanText(input.preferredDate, 40);
-  const preferredTime = cleanText(input.preferredTime, 40);
-  const budgetRange = cleanText(input.budgetRange, 80);
-  const challenges = cleanText(input.challenges, 2500);
-  const goals = cleanText(input.goals, 2500);
-  const message = cleanText(input.message, 3000);
-  const sourcePage = cleanText(input.sourcePage, 160) || '/';
+  const fullName = cleanSingleLineText(input.name ?? input.firstName, 120);
+  const company = cleanSingleLineText(input.company, 140);
+  const email = cleanSingleLineText(input.email, 200);
+  const phone = cleanSingleLineText(input.phone, 40);
+  const country = cleanSingleLineText(input.country, 80);
+  const website = cleanSingleLineText(input.website, 300);
+  const interest = cleanSingleLineText(input.interest, 120);
+  const industry = cleanSingleLineText(input.industry, 100);
+  const preferredDate = cleanSingleLineText(input.preferredDate, 40);
+  const preferredTime = cleanSingleLineText(input.preferredTime, 40);
+  const budgetRange = cleanSingleLineText(input.budgetRange, 80);
+  const challenges = cleanMultilineText(input.challenges, 2500);
+  const goals = cleanMultilineText(input.goals, 2500);
+  const message = cleanMultilineText(input.message, 3000);
+  const sourcePage = cleanSingleLineText(input.sourcePage, 160) || '/';
 
   const serviceDetails = cleanServiceDetails(input.serviceDetails);
 
@@ -446,7 +476,10 @@ export async function handleContactSubmission(
   const formattedMessage = whatsappSummaryLines.join('\n');
   const prefillUrl = `https://wa.me/${WHATSAPP_INTL}?text=${encodeURIComponent(formattedMessage)}`;
 
-  const emailSubject = `New ${inquiryLabel} — ${fullName}${company ? ` (${company})` : ''}`;
+  const emailSubject = cleanSingleLineText(
+    `New ${inquiryLabel} — ${fullName}${company ? ` (${company})` : ''}`,
+    240
+  );
   const mailtoFallbackUrl = `mailto:${OFFICIAL_EMAIL}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(plainTextBody)}`;
 
   const htmlRows = detailRows
@@ -484,7 +517,7 @@ export async function handleContactSubmission(
   const whatsappPromise = (async (): Promise<WhatsAppDeliveryStatus> => {
     if (waAccessToken && waPhoneNumberId && waRecipient) {
       try {
-        const waResponse = await fetch(
+        const waResponse = await fetchWithTimeout(
           `https://graph.facebook.com/v21.0/${encodeURIComponent(waPhoneNumberId)}/messages`,
           {
             method: 'POST',

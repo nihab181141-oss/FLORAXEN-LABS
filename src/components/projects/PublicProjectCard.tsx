@@ -17,7 +17,7 @@ export default function PublicProjectCard({
   onOpenPreview,
 }: PublicProjectCardProps) {
   const [imageStatus, setImageStatus] = useState<'loading' | 'loaded' | 'failed'>(
-    project.thumbnail?.trim() ? 'loaded' : 'failed'
+    project.thumbnail?.trim() ? 'loading' : 'failed'
   );
 
   useEffect(() => {

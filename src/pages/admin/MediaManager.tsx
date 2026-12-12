@@ -39,6 +39,8 @@ export function MediaLibraryPanel({ onSelectAsset, pickerMode = false }: MediaLi
   const [editingAltValue, setEditingAltValue] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const unsubscribe = subscribeMediaLibrary(
@@ -51,12 +53,22 @@ export function MediaLibraryPanel({ onSelectAsset, pickerMode = false }: MediaLi
         setLoading(false);
       }
     );
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
   }, []);
 
   const flashNotice = (msg: string) => {
     setNotice(msg);
-    setTimeout(() => setNotice((curr) => (curr === msg ? '' : curr)), 3000);
+    if (noticeTimerRef.current !== null) {
+      window.clearTimeout(noticeTimerRef.current);
+    }
+    noticeTimerRef.current = window.setTimeout(() => {
+      setNotice((curr) => (curr === msg ? '' : curr));
+      noticeTimerRef.current = null;
+    }, 3000);
   };
 
   const filteredItems = useMemo(() => {
@@ -117,7 +129,13 @@ export function MediaLibraryPanel({ onSelectAsset, pickerMode = false }: MediaLi
     try {
       await navigator.clipboard.writeText(asset.url);
       setCopiedId(asset.id);
-      setTimeout(() => setCopiedId((prev) => (prev === asset.id ? null : prev)), 1800);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedId((prev) => (prev === asset.id ? null : prev));
+        copyTimerRef.current = null;
+      }, 1800);
     } catch {
       setError('Unable to copy URL to clipboard.');
     }

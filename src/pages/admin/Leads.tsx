@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { collection, deleteDoc, doc, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { buildWhatsAppUrl } from '@/config/contact';
+import { buildSafeMailtoHref, sanitizeEmailAddress } from '@/lib/sanitize';
 import {
   Loader2,
   Search,
@@ -460,9 +461,9 @@ export default function Leads() {
 
               <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  {selectedLead.email && (
+                  {sanitizeEmailAddress(selectedLead.email) && (
                     <a
-                      href={`mailto:${selectedLead.email}?subject=${encodeURIComponent('Regarding your Floraxen Labs request')}`}
+                      href={buildSafeMailtoHref(selectedLead.email, 'Regarding your Floraxen Labs request')}
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0284C7] text-white text-xs font-bold"
                     >
                       <Mail className="w-3.5 h-3.5" />

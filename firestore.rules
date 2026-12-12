@@ -233,6 +233,7 @@ service cloud.firestore {
         ])
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
         && (!('firstName' in data) || (data.firstName is string && data.firstName.size() <= 160))
         && (!('company' in data) || (data.company is string && data.company.size() <= 160))
         && (!('phone' in data) || (data.phone is string && data.phone.size() <= 60))
@@ -255,6 +256,7 @@ service cloud.firestore {
         ])
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
         && (!('inquiryType' in data) || (data.inquiryType is string && data.inquiryType.size() <= 40))
         && (!('company' in data) || (data.company is string && data.company.size() <= 160))
         && (!('phone' in data) || (data.phone is string && data.phone.size() <= 60))
@@ -277,6 +279,7 @@ service cloud.firestore {
       return data.keys().hasAll(['email', 'createdAt'])
         && data.keys().hasOnly(['email', 'source', 'createdAt'])
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
         && (!('source' in data) || (data.source is string && data.source.size() <= 160))
         && data.createdAt == request.time;
     }

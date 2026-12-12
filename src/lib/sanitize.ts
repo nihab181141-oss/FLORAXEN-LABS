@@ -83,3 +83,17 @@ export function sanitizeText(raw: unknown, maxLen = 4000): string {
   if (typeof raw !== 'string') return '';
   return raw.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').slice(0, maxLen);
 }
+
+const STRICT_EMAIL_REGEX = /^[^\s@<>()[\]\\,;:'"]+@[^\s@<>()[\]\\,;:'"]+\.[^\s@<>()[\]\\,;:'"]{2,}$/;
+
+export function sanitizeEmailAddress(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const cleaned = raw.replace(/[\r\n\u0000-\u001F\u007F\s]+/g, '').trim().slice(0, 200);
+  return STRICT_EMAIL_REGEX.test(cleaned) ? cleaned : '';
+}
+
+export function buildSafeMailtoHref(rawEmail: unknown, subject?: string): string {
+  const safeEmail = sanitizeEmailAddress(rawEmail);
+  if (!safeEmail) return '#';
+  return subject ? `mailto:${safeEmail}?subject=${encodeURIComponent(subject)}` : `mailto:${safeEmail}`;
+}

@@ -124,4 +124,13 @@ export const DIRTY_DOZEN_ASSERTIONS = [
     payload: { title: 'Test', url: 'javascript:alert(1)' },
     expected: 'PERMISSION_DENIED',
   },
+  {
+    id: 15,
+    name: 'Whitespace / CRLF injection inside visitor email field on contact_messages',
+    path: '/contact_messages/msg-crlf',
+    operation: 'create',
+    auth: null,
+    payload: { name: 'Visitor', email: 'user@example.com\nBcc:evil@attacker.com' },
+    expected: 'PERMISSION_DENIED',
+  },
 ] as const;

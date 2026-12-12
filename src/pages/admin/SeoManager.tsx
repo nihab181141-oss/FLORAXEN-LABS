@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Save, Check, Loader2, Image as ImageIcon, Globe, AlertCircle, Rocket, Paintbrush } from 'lucide-react';
 import {
@@ -29,17 +29,24 @@ export default function SeoManager() {
   const [savedMsg, setSavedMsg] = useState('');
   const [error, setError] = useState('');
   const [pickerOpen, setPickerOpen] = useState(false);
+  const noticeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     ensureCmsInitialized().catch((err) => {
       setError(err instanceof Error ? err.message : 'Unable to load pages.');
     });
-    return subscribeAllCmsPages((list) => {
+    const unsubscribe = subscribeAllCmsPages((list) => {
       setPages(list);
       if (list.length > 0 && !list.some((p) => p.id === selectedId)) {
         setSelectedId(list[0].id);
       }
     });
+    return () => {
+      unsubscribe();
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -71,7 +78,13 @@ export default function SeoManager() {
     try {
       await updatePageSeo(selectedPage.id, seoDraft);
       setSavedMsg('SEO metadata saved to page settings.');
-      setTimeout(() => setSavedMsg(''), 3500);
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+      noticeTimerRef.current = window.setTimeout(() => {
+        setSavedMsg('');
+        noticeTimerRef.current = null;
+      }, 3500);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save SEO metadata.');
     } finally {
@@ -87,7 +100,13 @@ export default function SeoManager() {
     try {
       const ver = await publishPageSeoLive(selectedPage.id, seoDraft);
       setSavedMsg(`SEO metadata published live (v${ver}) on ${selectedPage.slug}.`);
-      setTimeout(() => setSavedMsg(''), 3500);
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+      noticeTimerRef.current = window.setTimeout(() => {
+        setSavedMsg('');
+        noticeTimerRef.current = null;
+      }, 3500);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to publish SEO live.');
     } finally {

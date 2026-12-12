@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Loader2,
@@ -31,9 +31,18 @@ function isValidHttpUrl(value: string): boolean {
 }
 
 function downloadIcsEvent(dateStr: string, timeStr: string, company: string) {
+  const digitsDate = dateStr.replace(/\D/g, '');
   const cleanDate =
-    dateStr.replace(/-/g, '') || new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  const cleanTime = (timeStr ? timeStr.replace(/:/g, '') : '1000') + '00';
+    digitsDate.length === 8
+      ? digitsDate
+      : new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const rawDigitsTime = timeStr.replace(/\D/g, '');
+  const cleanTime = (rawDigitsTime ? rawDigitsTime.padEnd(6, '0').slice(0, 6) : '100000');
+  const safeCompany = (company || 'Discovery Call')
+    .replace(/[\r\n\u0000-\u001F\u007F]+/g, ' ')
+    .replace(/[,;\\]/g, ' ')
+    .trim()
+    .slice(0, 80);
   const start = `${cleanDate}T${cleanTime}`;
   const ics = [
     'BEGIN:VCALENDAR',
@@ -44,7 +53,7 @@ function downloadIcsEvent(dateStr: string, timeStr: string, company: string) {
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
     `DTSTART:${start}`,
     'DURATION:PT30M',
-    `SUMMARY:Floraxen Labs AI Strategy Consultation (${company || 'Discovery Call'})`,
+    `SUMMARY:Floraxen Labs AI Strategy Consultation (${safeCompany})`,
     `DESCRIPTION:30-minute discovery and automation architecture consultation with Floraxen Labs (${CONTACT_INFO.email}).`,
     'LOCATION:Online Video Call',
     'END:VEVENT',
@@ -80,11 +89,20 @@ export default function UniversalInquiryForm({
 }: UniversalInquiryFormProps) {
   const location = useLocation();
   const isSubmittingRef = useRef(false);
+  const copyTimerRef = useRef<number | null>(null);
 
   const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted'>('idle');
   const [error, setError] = useState('');
   const [result, setResult] = useState<ContactDeliveryResult | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -175,9 +193,9 @@ export default function UniversalInquiryForm({
         ? 'consultation'
         : mode === 'audit'
           ? 'audit'
-          : formData.interest === 'quote'
+          : formData.interest === 'quote' || formData.interest === 'Request a Quote'
             ? 'quote'
-            : formData.interest === 'consulting'
+            : formData.interest === 'consulting' || formData.interest === 'AI Strategy Consulting'
               ? 'strategy'
               : 'contact');
 
@@ -221,7 +239,13 @@ export default function UniversalInquiryForm({
     try {
       await navigator.clipboard.writeText(result.formattedMessage);
       setCopiedSummary(true);
-      setTimeout(() => setCopiedSummary(false), 2000);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedSummary(false);
+        copyTimerRef.current = null;
+      }, 2000);
     } catch {
       // Clipboard unavailable in restricted browser context
     }

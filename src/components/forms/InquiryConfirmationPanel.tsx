@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   AlertCircle,
@@ -26,15 +26,30 @@ export function InquiryConfirmationPanel({
   onReset: () => void;
 }) {
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
   const emailDelivered = result.email.sent;
   const whatsappDelivered = result.whatsapp.sent;
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleCopySummary = async () => {
     if (!result.formattedMessage) return;
     try {
       await navigator.clipboard.writeText(result.formattedMessage);
       setCopiedSummary(true);
-      setTimeout(() => setCopiedSummary(false), 2000);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedSummary(false);
+        copyTimerRef.current = null;
+      }, 2000);
     } catch {
       // Clipboard unavailable in restricted browser context
     }

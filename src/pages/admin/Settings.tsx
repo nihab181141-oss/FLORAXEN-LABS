@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Database, ExternalLink, Activity, RefreshCw, CheckCircle2, AlertCircle } from 'lucide-react';
 import { ALLOWED_ADMIN_EMAILS, auth, db, storage } from '@/lib/firebase';
@@ -13,9 +13,16 @@ export default function Settings() {
   const [syncing, setSyncing] = useState(false);
   const [syncNotice, setSyncNotice] = useState('');
   const [syncError, setSyncError] = useState('');
+  const noticeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    return subscribeAdminLogs(setLogs);
+    const unsubscribe = subscribeAdminLogs(setLogs);
+    return () => {
+      unsubscribe();
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+    };
   }, []);
 
   const filteredLogs = useMemo(() => {
@@ -40,7 +47,13 @@ export default function Settings() {
     try {
       await ensureCmsInitialized();
       setSyncNotice('All built-in system pages and global CMS settings are synced cleanly.');
-      setTimeout(() => setSyncNotice(''), 3500);
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+      noticeTimerRef.current = window.setTimeout(() => {
+        setSyncNotice('');
+        noticeTimerRef.current = null;
+      }, 3500);
     } catch (err) {
       setSyncError(err instanceof Error ? err.message : 'Unable to sync CMS pages.');
     } finally {

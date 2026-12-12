@@ -143,6 +143,7 @@ function breadcrumbSchema(route, title, breadcrumbName = title) {
     solutions: 'Solutions',
     industries: 'Industries',
     pricing: 'Pricing',
+    projects: 'Projects',
     portfolio: 'Portfolio',
     book: 'Book a Consultation',
     audit: 'Free Audit',

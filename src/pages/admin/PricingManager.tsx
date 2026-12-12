@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -130,6 +130,15 @@ export default function PricingManager() {
   const [savedNotice, setSavedNotice] = useState('');
   const [error, setError] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
+  const noticeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!dirty) {
@@ -150,7 +159,13 @@ export default function PricingManager() {
       const ver = await savePricingCatalog(draft);
       setDirty(false);
       setSavedNotice(`All pricing updates published live (v${ver}) across Home, /pricing, and all service pages.`);
-      setTimeout(() => setSavedNotice(''), 4500);
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+      noticeTimerRef.current = window.setTimeout(() => {
+        setSavedNotice('');
+        noticeTimerRef.current = null;
+      }, 4500);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save pricing updates.');
     } finally {
@@ -178,7 +193,13 @@ export default function PricingManager() {
       setDraft({ ...nextDefault, version: ver });
       setDirty(false);
       setSavedNotice(`Restored original Floraxen Labs pricing catalog (v${ver}).`);
-      setTimeout(() => setSavedNotice(''), 4500);
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+      noticeTimerRef.current = window.setTimeout(() => {
+        setSavedNotice('');
+        noticeTimerRef.current = null;
+      }, 4500);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to reset pricing defaults.');
     } finally {
