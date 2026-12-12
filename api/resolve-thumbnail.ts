@@ -50,5 +50,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       : req.socket?.remoteAddress || 'unknown';
 
   const result = await resolveThumbnailFromUrl(rawUrl, clientIp);
+  if (result.statusCode === 200 && result.body.ok) {
+    res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400');
+  }
   return sendJson(res, result.statusCode, result.body);
 }

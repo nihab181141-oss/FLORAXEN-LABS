@@ -2,19 +2,22 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, Eye, Globe, Sparkles } from 'lucide-react';
 import type { ShowcaseProject } from '@/lib/projectsService';
 import { validateAndNormalizeProjectUrl } from '@/lib/projectUrl';
+import { prefetchPreviewCompatibility } from '@/lib/projectsPrefetch';
 import SmartProjectImage from '@/components/projects/SmartProjectImage';
 
 interface PublicProjectCardProps {
   project: ShowcaseProject;
+  priority?: boolean;
   onOpenPreview: (project: ShowcaseProject) => void;
 }
 
 export default function PublicProjectCard({
   project,
+  priority = false,
   onOpenPreview,
 }: PublicProjectCardProps) {
   const [imageStatus, setImageStatus] = useState<'loading' | 'loaded' | 'failed'>(
-    project.thumbnail ? 'loading' : 'failed'
+    project.thumbnail?.trim() ? 'loaded' : 'failed'
   );
 
   useEffect(() => {
@@ -28,6 +31,8 @@ export default function PublicProjectCard({
 
   return (
     <article
+      onMouseEnter={() => void prefetchPreviewCompatibility(project.url)}
+      onTouchStart={() => void prefetchPreviewCompatibility(project.url)}
       className={`group rounded-3xl bg-white border transition-all duration-300 overflow-hidden flex flex-col hover:-translate-y-1 ${
         project.featured
           ? 'border-[#0284C7]/45 ring-1 ring-[#0284C7]/20 shadow-[0_14px_34px_rgba(2,132,199,0.12)] hover:shadow-[0_20px_44px_rgba(2,132,199,0.18)]'
@@ -70,13 +75,14 @@ export default function PublicProjectCard({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Open live project ${project.title}`}
-            className="block w-full h-full focus-visible:outline-none"
+            className="absolute inset-0 block w-full h-full focus-visible:outline-none"
           >
             {showImage ? (
               <SmartProjectImage
                 src={project.thumbnail}
                 alt={`${project.title} showcase thumbnail`}
-                loading="lazy"
+                loading={priority ? 'eager' : 'lazy'}
+                priority={priority}
                 onStatusChange={(nextStatus) => setImageStatus(nextStatus)}
                 className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
               />
@@ -114,27 +120,7 @@ export default function PublicProjectCard({
               </div>
             )}
 
-            {showImage && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/45 via-slate-950/10 to-transparent opacity-60 group-hover:opacity-85 transition-opacity duration-300"
-              />
-            )}
           </a>
-
-          {/* Sleek Live Preview Trigger */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              onOpenPreview(project);
-            }}
-            className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-950/80 hover:bg-[#CEFB3D] backdrop-blur-xs text-white hover:text-heading text-xs font-extrabold shadow-md border border-white/20 hover:border-[#CEFB3D] transition-all duration-200 cursor-pointer min-h-[36px]"
-          >
-            <Eye className="w-3.5 h-3.5 text-[#CEFB3D] group-hover:text-current" aria-hidden="true" />
-            <span>Live Preview</span>
-          </button>
         </div>
       </div>
 

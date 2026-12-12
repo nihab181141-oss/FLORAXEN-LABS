@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Component, Suspense, lazy, type ReactNode } from 'react';
+import { Component, Suspense, lazy, useEffect, type ReactNode } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
@@ -12,6 +12,7 @@ import CmsRouteWrapper from './components/cms/CmsRouteWrapper';
 import { CurrencyProvider } from './context/CurrencyContext';
 import { CmsProvider } from './context/CmsContext';
 import { PricingProvider } from './context/PricingContext';
+import { warmupPublishedProjectsShowcase } from './lib/projectsPrefetch';
 
 const Services = lazy(() => import('./pages/Services'));
 const LogoBranding = lazy(() => import('./pages/LogoBranding'));
@@ -93,6 +94,25 @@ function RouteFallback() {
 }
 
 export default function App() {
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(() => warmupPublishedProjectsShowcase(), {
+        timeout: 1200,
+      });
+      return () => {
+        win.cancelIdleCallback?.(idleId);
+      };
+    }
+
+    const timerId = window.setTimeout(() => warmupPublishedProjectsShowcase(), 500);
+    return () => window.clearTimeout(timerId);
+  }, []);
+
   return (
     <AppErrorBoundary>
       <HelmetProvider>

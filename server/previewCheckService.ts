@@ -12,7 +12,7 @@ export interface PreviewCheckResult {
 }
 
 const RATE_WINDOW_MS = 10 * 60 * 1000;
-const MAX_CHECKS_PER_WINDOW = 45;
+const MAX_CHECKS_PER_WINDOW = 120;
 const rateBuckets = new Map<string, number[]>();
 
 function isRateLimited(clientIp: string): boolean {
@@ -436,6 +436,9 @@ export interface ResolveThumbnailResult {
   };
 }
 
+const THUMB_META_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const thumbMetaCache = new Map<string, { expiresAt: number; result: ResolveThumbnailResult }>();
+
 export async function resolveThumbnailFromUrl(
   rawUrl: string | undefined,
   clientIp = 'unknown'
@@ -463,6 +466,12 @@ export async function resolveThumbnailFromUrl(
         error: code === 'BLOCKED_HOST' ? 'Private or local network addresses are not allowed.' : 'Invalid URL.',
       },
     };
+  }
+
+  const cacheKey = target.toString();
+  const cached = thumbMetaCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.result;
   }
 
   const controller = new AbortController();
@@ -515,7 +524,7 @@ export async function resolveThumbnailFromUrl(
           ? `https://${verifiedImageTarget.toString().slice('http://'.length)}`
           : verifiedImageTarget.toString();
 
-      return {
+      const successResult: ResolveThumbnailResult = {
         statusCode: 200,
         body: {
           ok: true,
@@ -523,6 +532,12 @@ export async function resolveThumbnailFromUrl(
           resolvedFromPage: true,
         },
       };
+      if (thumbMetaCache.size > 300) thumbMetaCache.clear();
+      thumbMetaCache.set(cacheKey, {
+        expiresAt: Date.now() + THUMB_META_CACHE_TTL_MS,
+        result: successResult,
+      });
+      return successResult;
     }
 
     void response.body?.cancel().catch(() => undefined);

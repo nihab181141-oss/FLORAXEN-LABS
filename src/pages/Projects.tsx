@@ -6,13 +6,18 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import FinalCTA from '@/components/home/FinalCTA';
 import PublicProjectCard from '@/components/projects/PublicProjectCard';
 import ProjectPreviewModal from '@/components/projects/ProjectPreviewModal';
-import { subscribePublishedProjects, type ShowcaseProject } from '@/lib/projectsService';
+import { type ShowcaseProject } from '@/lib/projectsService';
+import {
+  getInitialCachedProjects,
+  subscribePublishedProjectsCached,
+} from '@/lib/projectsPrefetch';
 
 const PAGE_SIZE = 12;
 
 export default function ProjectsPage() {
-  const [projects, setProjects] = useState<ShowcaseProject[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initialCached = getInitialCachedProjects();
+  const [projects, setProjects] = useState<ShowcaseProject[]>(() => initialCached ?? []);
+  const [loading, setLoading] = useState(() => initialCached === null);
   const [error, setError] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [featuredOnly, setFeaturedOnly] = useState(false);
@@ -21,9 +26,8 @@ export default function ProjectsPage() {
   const [previewProject, setPreviewProject] = useState<ShowcaseProject | null>(null);
 
   useEffect(() => {
-    setLoading(true);
     setError('');
-    const unsubscribe = subscribePublishedProjects(
+    const unsubscribe = subscribePublishedProjectsCached(
       (items) => {
         setProjects(items);
         setLoading(false);
@@ -238,10 +242,11 @@ export default function ProjectsPage() {
           ) : (
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
-                {displayedProjects.map((project) => (
+                {displayedProjects.map((project, index) => (
                   <PublicProjectCard
                     key={project.id}
                     project={project}
+                    priority={index < 6}
                     onOpenPreview={setPreviewProject}
                   />
                 ))}

@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { ArrowRight, Facebook, Mail, Instagram, MessageSquare, X } from 'lucide-react';
 import Logo from '../Logo';
 import { CONTACT_INFO, buildMailtoUrl } from '@/config/contact';
+import { warmupPublishedProjectsShowcase } from '@/lib/projectsPrefetch';
 
 const mainLinks = [
   { name: 'Home', href: '/' },
@@ -33,6 +34,7 @@ export default function MobileNav({
 
   useEffect(() => {
     if (!isOpen) return;
+    warmupPublishedProjectsShowcase();
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {

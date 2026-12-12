@@ -1,106 +1,166 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { normalizeShareImageUrl } from '@/lib/projectUrl';
+import {
+  buildImageProxyUrl,
+  getCachedResolvedThumb,
+  isImageMarkedLoaded,
+  markImageLoaded,
+  resolveThumbnailRemote,
+  shouldResolvePageFirst,
+} from '@/lib/projectsPrefetch';
 
 interface SmartProjectImageProps {
   src: string;
   alt: string;
   className?: string;
   loading?: 'lazy' | 'eager';
+  priority?: boolean;
   onStatusChange?: (status: 'loading' | 'loaded' | 'failed', message?: string) => void;
   onResolvedUrl?: (resolvedUrl: string) => void;
 }
 
-type LoadStage = 'direct-no-ref' | 'direct-with-ref' | 'resolving' | 'resolved-direct' | 'proxied' | 'failed';
+type LoadStage =
+  | 'direct-no-ref'
+  | 'direct-with-ref'
+  | 'resolving'
+  | 'resolved-direct'
+  | 'proxied'
+  | 'failed';
+
+function computeInitialState(normalizedInitial: string): {
+  stage: LoadStage;
+  activeSrc: string;
+  preloaded: boolean;
+} {
+  if (!normalizedInitial) {
+    return { stage: 'failed', activeSrc: '', preloaded: false };
+  }
+
+  const cached = getCachedResolvedThumb(normalizedInitial);
+  if (cached) {
+    const resolvedSrc = cached.needsProxy
+      ? buildImageProxyUrl(cached.imageUrl)
+      : cached.imageUrl;
+    return {
+      stage: cached.needsProxy ? 'proxied' : 'resolved-direct',
+      activeSrc: resolvedSrc,
+      preloaded: isImageMarkedLoaded(resolvedSrc),
+    };
+  }
+
+  if (shouldResolvePageFirst(normalizedInitial)) {
+    return { stage: 'resolving', activeSrc: '', preloaded: false };
+  }
+
+  return {
+    stage: 'direct-no-ref',
+    activeSrc: normalizedInitial,
+    preloaded: isImageMarkedLoaded(normalizedInitial),
+  };
+}
 
 export default function SmartProjectImage({
   src,
   alt,
   className = 'w-full h-full object-cover',
   loading = 'lazy',
+  priority = false,
   onStatusChange,
   onResolvedUrl,
 }: SmartProjectImageProps) {
   const normalizedInitial = useMemo(() => normalizeShareImageUrl(src), [src]);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const lastInitialRef = useRef(normalizedInitial);
 
-  const [stage, setStage] = useState<LoadStage>('direct-no-ref');
-  const [activeSrc, setActiveSrc] = useState<string>(normalizedInitial);
-  const [loaded, setLoaded] = useState(false);
+  const initialPlan = useMemo(
+    () => computeInitialState(normalizedInitial),
+    [normalizedInitial]
+  );
+
+  const [stage, setStage] = useState<LoadStage>(initialPlan.stage);
+  const [activeSrc, setActiveSrc] = useState<string>(initialPlan.activeSrc);
+  const [loaded, setLoaded] = useState<boolean>(initialPlan.preloaded);
 
   useEffect(() => {
-    setLoaded(false);
-    if (!normalizedInitial) {
-      setStage('failed');
-      setActiveSrc('');
-      onStatusChange?.('failed');
+    if (lastInitialRef.current === normalizedInitial) {
+      if (initialPlan.preloaded) {
+        onStatusChange?.('loaded');
+      }
       return;
     }
+    lastInitialRef.current = normalizedInitial;
 
-    setStage('direct-no-ref');
-    setActiveSrc(normalizedInitial);
-    onStatusChange?.('loading');
-  }, [normalizedInitial]); // eslint-disable-line react-hooks/exhaustive-deps
+    const plan = computeInitialState(normalizedInitial);
+    setStage(plan.stage);
+    setActiveSrc(plan.activeSrc);
+    setLoaded(plan.preloaded);
+
+    if (plan.stage === 'failed') {
+      onStatusChange?.('failed');
+    } else if (plan.preloaded) {
+      onStatusChange?.('loaded');
+    } else {
+      onStatusChange?.('loading');
+    }
+  }, [normalizedInitial, initialPlan.preloaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (stage !== 'resolving' || !normalizedInitial) return;
 
-    const controller = new AbortController();
     let cancelled = false;
 
     async function resolveRemote() {
-      try {
-        const res = await fetch(
-          `/api/resolve-thumbnail?url=${encodeURIComponent(normalizedInitial)}`,
-          { signal: controller.signal }
-        );
-        if (cancelled) return;
-        const data = (await res.json()) as {
-          ok?: boolean;
-          imageUrl?: string;
-          resolvedFromPage?: boolean;
-          needsProxy?: boolean;
-          error?: string;
-        };
-        if (cancelled) return;
+      const resolved = await resolveThumbnailRemote(normalizedInitial);
+      if (cancelled) return;
 
-        if (data.ok && data.imageUrl) {
-          if (data.resolvedFromPage) {
-            onResolvedUrl?.(data.imageUrl);
-          }
-          if (data.needsProxy) {
-            setActiveSrc(`/api/image-proxy?url=${encodeURIComponent(data.imageUrl)}`);
-            setStage('proxied');
-          } else {
-            setActiveSrc(data.imageUrl);
-            setStage('resolved-direct');
-          }
-          return;
+      if (resolved && resolved.imageUrl) {
+        if (resolved.resolvedFromPage) {
+          onResolvedUrl?.(resolved.imageUrl);
         }
-
-        setStage('failed');
-        onStatusChange?.(
-          'failed',
-          data.error || 'Could not load an image from this link. Use a direct image URL or upload one.'
-        );
-      } catch {
-        if (cancelled) return;
-        setActiveSrc(`/api/image-proxy?url=${encodeURIComponent(normalizedInitial)}`);
-        setStage('proxied');
+        const targetSrc = resolved.needsProxy
+          ? buildImageProxyUrl(resolved.imageUrl)
+          : resolved.imageUrl;
+        setActiveSrc(targetSrc);
+        setStage(resolved.needsProxy ? 'proxied' : 'resolved-direct');
+        if (isImageMarkedLoaded(targetSrc)) {
+          setLoaded(true);
+          onStatusChange?.('loaded');
+        }
+        return;
       }
+
+      setStage('failed');
+      onStatusChange?.(
+        'failed',
+        'Could not load an image from this link. Use a direct image URL or upload one.'
+      );
     }
 
     void resolveRemote();
 
     return () => {
       cancelled = true;
-      controller.abort();
     };
   }, [stage, normalizedInitial]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!activeSrc || stage === 'failed') {
+  // Catch instant memory/HTTP cache hits immediately
+  useEffect(() => {
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0) {
+      markImageLoaded(activeSrc);
+      if (!loaded) {
+        setLoaded(true);
+        onStatusChange?.('loaded');
+      }
+    }
+  }, [activeSrc, stage]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (stage === 'failed') {
     return null;
   }
 
   const handleLoad = () => {
+    markImageLoaded(activeSrc);
     setLoaded(true);
     onStatusChange?.('loaded');
   };
@@ -112,7 +172,7 @@ export default function SmartProjectImage({
     } else if (stage === 'direct-with-ref') {
       setStage('resolving');
     } else if (stage === 'resolved-direct') {
-      setActiveSrc(`/api/image-proxy?url=${encodeURIComponent(activeSrc)}`);
+      setActiveSrc(buildImageProxyUrl(activeSrc));
       setStage('proxied');
     } else {
       setStage('failed');
@@ -135,16 +195,19 @@ export default function SmartProjectImage({
         />
       )}
 
-      {stage !== 'resolving' && (
+      {stage !== 'resolving' && activeSrc && (
         <img
+          key={`${activeSrc}::${stage}`}
+          ref={imgRef}
           src={activeSrc}
           alt={alt}
-          loading={loading}
-          decoding="async"
+          loading={priority ? 'eager' : loading}
+          decoding={priority ? 'sync' : 'async'}
+          fetchPriority={priority ? 'high' : 'auto'}
           referrerPolicy={referrerPolicy}
           onLoad={handleLoad}
           onError={handleError}
-          className={`${className} transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+          className={`${className} ${loaded ? 'opacity-100' : 'opacity-0 transition-opacity duration-75'}`}
         />
       )}
     </div>

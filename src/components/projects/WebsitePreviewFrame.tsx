@@ -12,6 +12,10 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { validateAndNormalizeProjectUrl } from '@/lib/projectUrl';
+import {
+  getCachedPreviewCompatibility,
+  prefetchPreviewCompatibility,
+} from '@/lib/projectsPrefetch';
 import SmartProjectImage from '@/components/projects/SmartProjectImage';
 
 export type PreviewViewport = 'desktop' | 'tablet' | 'mobile';
@@ -85,33 +89,52 @@ export default function WebsitePreviewFrame({
       return;
     }
 
-    const controller = new AbortController();
     let cancelled = false;
-    setStatus('checking');
     setBlockReason('');
 
-    async function inspectHeadersAndLoad() {
-      try {
-        const res = await fetch(
-          `/api/preview-check?url=${encodeURIComponent(validation.normalizedUrl)}`,
-          { signal: controller.signal }
+    const cached = getCachedPreviewCompatibility(validation.normalizedUrl);
+    if (cached) {
+      if (cached.embeddable === 'blocked') {
+        setStatus('blocked');
+        setBlockReason(
+          cached.reason ||
+            'This website sends X-Frame-Options or Content-Security-Policy headers that disallow iframe embedding.'
         );
-        if (cancelled) return;
-        if (res.ok) {
-          const data = (await res.json()) as PreviewCheckApiResponse;
-          if (cancelled) return;
-          if (data.embeddable === 'blocked') {
-            setStatus('blocked');
+        return;
+      }
+      setStatus('loading');
+      timeoutRef.current = window.setTimeout(() => {
+        setStatus((curr) => {
+          if (curr === 'loading') {
             setBlockReason(
-              data.reason ||
-                'This website sends X-Frame-Options or Content-Security-Policy headers that disallow iframe embedding.'
+              'The live preview took too long or was refused by the destination site’s frame security policy.'
             );
-            return;
+            return 'timeout';
           }
+          return curr;
+        });
+      }, 9000);
+      return () => {
+        cancelled = true;
+        if (timeoutRef.current !== null) {
+          window.clearTimeout(timeoutRef.current);
+          timeoutRef.current = null;
         }
-      } catch {
-        if (cancelled) return;
-        // Header check is advisory; continue with sandboxed iframe attempt + timeout fallback.
+      };
+    }
+
+    setStatus('checking');
+
+    async function inspectHeadersAndLoad() {
+      const data = await prefetchPreviewCompatibility(validation.normalizedUrl);
+      if (cancelled) return;
+      if (data && data.embeddable === 'blocked') {
+        setStatus('blocked');
+        setBlockReason(
+          data.reason ||
+            'This website sends X-Frame-Options or Content-Security-Policy headers that disallow iframe embedding.'
+        );
+        return;
       }
 
       if (cancelled) return;
@@ -133,7 +156,6 @@ export default function WebsitePreviewFrame({
 
     return () => {
       cancelled = true;
-      controller.abort();
       if (timeoutRef.current !== null) {
         window.clearTimeout(timeoutRef.current);
         timeoutRef.current = null;

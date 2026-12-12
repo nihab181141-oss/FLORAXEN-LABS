@@ -6,6 +6,7 @@ import MobileNav from './MobileNav';
 import Logo from '../Logo';
 import { useCms } from '@/context/CmsContext';
 import { sanitizeUrl } from '@/lib/sanitize';
+import { warmupPublishedProjectsShowcase } from '@/lib/projectsPrefetch';
 
 const lightPagePrefixes = ['/admin'];
 
@@ -45,6 +46,9 @@ export default function Navbar() {
                   <Link
                     key={`${safeHref}-${link.name}`}
                     to={safeHref}
+                    onMouseEnter={safeHref === '/projects' ? warmupPublishedProjectsShowcase : undefined}
+                    onFocus={safeHref === '/projects' ? warmupPublishedProjectsShowcase : undefined}
+                    onTouchStart={safeHref === '/projects' ? warmupPublishedProjectsShowcase : undefined}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
                       'relative text-[13px] xl:text-sm font-bold transition-colors whitespace-nowrap shrink-0 py-1.5',
