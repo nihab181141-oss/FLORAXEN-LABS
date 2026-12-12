@@ -98,8 +98,17 @@ function readCachedProjectsFromStorage(): ShowcaseProject[] | null {
     const parsed = JSON.parse(raw) as { ts?: number; items?: ShowcaseProject[] };
     if (!parsed || !Array.isArray(parsed.items)) return null;
     if (Date.now() - (parsed.ts || 0) > PROJECTS_CACHE_TTL_MS) return null;
-    sharedProjectsSnapshot = parsed.items;
-    return parsed.items;
+    const validItems = parsed.items.filter(
+      (p): p is ShowcaseProject =>
+        Boolean(p) &&
+        typeof p.id === 'string' &&
+        typeof p.title === 'string' &&
+        typeof p.url === 'string' &&
+        typeof p.description === 'string' &&
+        typeof p.category === 'string'
+    );
+    sharedProjectsSnapshot = validItems;
+    return validItems;
   } catch {
     return null;
   }

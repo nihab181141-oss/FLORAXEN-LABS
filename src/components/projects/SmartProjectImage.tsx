@@ -207,7 +207,7 @@ export default function SmartProjectImage({
           referrerPolicy={referrerPolicy}
           onLoad={handleLoad}
           onError={handleError}
-          className={`${className} ${loaded ? 'opacity-100' : 'opacity-0 transition-opacity duration-75'}`}
+          className={`relative z-10 ${className}`}
         />
       )}
     </div>
