@@ -12,6 +12,7 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { validateAndNormalizeProjectUrl } from '@/lib/projectUrl';
+import SmartProjectImage from '@/components/projects/SmartProjectImage';
 
 export type PreviewViewport = 'desktop' | 'tablet' | 'mobile';
 
@@ -294,11 +295,11 @@ export default function WebsitePreviewFrame({
         {(status === 'blocked' || status === 'timeout') && (
           <div className={`${heightClass} flex flex-col items-center justify-center text-center p-6 bg-[#F4F9FD] relative overflow-hidden`}>
             {thumbnail ? (
-              <div className="w-full max-w-md mb-4 rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-xs">
-                <img
+              <div className="w-full max-w-md mb-4 rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-xs h-36">
+                <SmartProjectImage
                   src={thumbnail}
                   alt={title}
-                  referrerPolicy="no-referrer"
+                  loading="eager"
                   className="w-full h-36 object-cover"
                 />
               </div>

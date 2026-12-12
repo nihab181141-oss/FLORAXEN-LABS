@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import ProjectFormModal from '@/components/admin/ProjectFormModal';
 import ProjectPreviewModal from '@/components/projects/ProjectPreviewModal';
+import SmartProjectImage from '@/components/projects/SmartProjectImage';
 import { PROJECT_CATEGORIES, validateAndNormalizeProjectUrl } from '@/lib/projectUrl';
 import {
   deleteProject,
@@ -484,10 +485,9 @@ export default function ProjectsManager() {
                           <div className="flex items-center gap-3 min-w-0">
                             <div className="w-16 h-11 rounded-xl border border-slate-200 bg-[#F4F9FD] overflow-hidden shrink-0 flex items-center justify-center">
                               {project.thumbnail ? (
-                                <img
+                                <SmartProjectImage
                                   src={project.thumbnail}
                                   alt={project.title}
-                                  referrerPolicy="no-referrer"
                                   className="w-full h-full object-cover"
                                 />
                               ) : (
@@ -636,10 +636,9 @@ export default function ProjectsManager() {
                   <div className="flex items-start gap-3">
                     <div className="w-20 h-14 rounded-2xl border border-slate-200 bg-[#F4F9FD] overflow-hidden shrink-0 flex items-center justify-center">
                       {project.thumbnail ? (
-                        <img
+                        <SmartProjectImage
                           src={project.thumbnail}
                           alt={project.title}
-                          referrerPolicy="no-referrer"
                           className="w-full h-full object-cover"
                         />
                       ) : (

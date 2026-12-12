@@ -8,14 +8,17 @@ import {
   Sparkles,
   Trash2,
   UploadCloud,
+  Wand2,
   X,
 } from 'lucide-react';
 import WebsitePreviewFrame from '@/components/projects/WebsitePreviewFrame';
+import SmartProjectImage from '@/components/projects/SmartProjectImage';
 import { MediaPickerModal } from '@/pages/admin/MediaManager';
 import { uploadMediaAsset } from '@/lib/mediaStorage';
 import { validateImageFile } from '@/lib/sanitize';
 import {
   PROJECT_CATEGORIES,
+  normalizeShareImageUrl,
   validateAndNormalizeProjectUrl,
   validateThumbnailUrl,
 } from '@/lib/projectUrl';
@@ -57,6 +60,9 @@ export default function ProjectFormModal({
   const [uploadingThumb, setUploadingThumb] = useState(false);
   const [isDraggingThumb, setIsDraggingThumb] = useState(false);
   const [thumbNotice, setThumbNotice] = useState('');
+  const [thumbImageStatus, setThumbImageStatus] = useState<'idle' | 'loading' | 'loaded' | 'failed'>('idle');
+  const [thumbImageError, setThumbImageError] = useState('');
+  const [fetchingSiteThumb, setFetchingSiteThumb] = useState(false);
   const [showMediaPicker, setShowMediaPicker] = useState(false);
 
   const [saving, setSaving] = useState(false);
@@ -82,7 +88,9 @@ export default function ProjectFormModal({
         setCustomCategory(project.category);
       }
 
-      setThumbnail(project.thumbnail || '');
+      const initialThumb = project.thumbnail ? normalizeShareImageUrl(project.thumbnail) : '';
+      setThumbnail(initialThumb);
+      setThumbImageStatus(initialThumb ? 'loading' : 'idle');
       setFeatured(Boolean(project.featured));
       setPublished(Boolean(project.published));
     } else {
@@ -93,12 +101,15 @@ export default function ProjectFormModal({
       setCategorySelect(PROJECT_CATEGORIES[0]);
       setCustomCategory('');
       setThumbnail('');
+      setThumbImageStatus('idle');
       setFeatured(false);
       setPublished(true);
     }
 
     setError('');
     setThumbNotice('');
+    setThumbImageError('');
+    setFetchingSiteThumb(false);
     setSaving(false);
     setUploadingThumb(false);
     setShowMediaPicker(false);
@@ -149,10 +160,12 @@ export default function ProjectFormModal({
 
     setError('');
     setThumbNotice('');
+    setThumbImageError('');
     setUploadingThumb(true);
     try {
       const asset = await uploadMediaAsset(file, title.trim() || file.name);
       setThumbnail(asset.url);
+      setThumbImageStatus('loading');
       setThumbNotice('Thumbnail uploaded to Firebase Storage.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to upload thumbnail image.');
@@ -161,6 +174,61 @@ export default function ProjectFormModal({
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
+    }
+  };
+
+  const handleThumbnailInputChange = (rawValue: string) => {
+    setThumbnail(rawValue);
+    setThumbNotice('');
+    setThumbImageError('');
+    setThumbImageStatus(rawValue.trim() ? 'loading' : 'idle');
+  };
+
+  const handleThumbnailBlur = () => {
+    const trimmed = thumbnail.trim();
+    if (!trimmed) return;
+    const normalized = normalizeShareImageUrl(trimmed);
+    if (normalized !== thumbnail) {
+      setThumbnail(normalized);
+      setThumbNotice('Converted share link into a direct https:// image URL.');
+    }
+  };
+
+  const handleFetchFromWebsite = async () => {
+    const siteCheck = validateAndNormalizeProjectUrl(urlInput);
+    if (!siteCheck.valid) {
+      setThumbImageError('Enter a valid Website URL above first to fetch its preview image.');
+      return;
+    }
+
+    setFetchingSiteThumb(true);
+    setThumbNotice('');
+    setThumbImageError('');
+
+    try {
+      const res = await fetch(
+        `/api/resolve-thumbnail?url=${encodeURIComponent(siteCheck.normalizedUrl)}`
+      );
+      const data = (await res.json()) as {
+        ok?: boolean;
+        imageUrl?: string;
+        error?: string;
+      };
+
+      if (data.ok && data.imageUrl) {
+        setThumbnail(data.imageUrl);
+        setThumbImageStatus('loading');
+        setThumbNotice('Fetched website preview image automatically.');
+      } else {
+        setThumbImageError(
+          data.error ||
+            'That website does not expose a preview image. Please paste an image URL or upload one.'
+        );
+      }
+    } catch {
+      setThumbImageError('Could not fetch preview image from that website.');
+    } finally {
+      setFetchingSiteThumb(false);
     }
   };
 
@@ -379,7 +447,7 @@ export default function ProjectFormModal({
                   />
                 </div>
 
-                {/* Thumbnail Upload + Media Library Picker */}
+                {/* Thumbnail Upload + Smart URL Resolver + Media Library Picker */}
                 <div className="space-y-2.5 p-4 rounded-2xl bg-[#F4F9FD] border border-slate-200/85">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-heading flex items-center gap-1.5">
@@ -392,6 +460,8 @@ export default function ProjectFormModal({
                         onClick={() => {
                           setThumbnail('');
                           setThumbNotice('');
+                          setThumbImageError('');
+                          setThumbImageStatus('idle');
                         }}
                         className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 hover:underline cursor-pointer"
                       >
@@ -402,17 +472,47 @@ export default function ProjectFormModal({
                   </div>
 
                   <p className="text-[11px] text-slate-600 leading-relaxed">
-                    Recommended when a target website blocks iframe previews or when you want a custom hero screenshot on the public card.
+                    Upload a screenshot or paste any image link (direct `.png`/`.jpg`/`.webp`, Google Drive, Dropbox, ImgBB, Postimg, or auto-fetch from the website URL).
                   </p>
 
-                  {thumbnail && (
-                    <div className="rounded-2xl overflow-hidden border border-slate-200 bg-white aspect-[16/9]">
-                      <img
-                        src={thumbnail}
-                        alt={title || 'Project thumbnail preview'}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
-                      />
+                  {thumbnail.trim() && (
+                    <div className="rounded-2xl overflow-hidden border border-slate-200 bg-white aspect-[16/9] relative">
+                      {thumbImageStatus === 'failed' ? (
+                        <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-amber-50/70">
+                          <AlertCircle className="w-6 h-6 text-amber-600 mb-1.5" aria-hidden="true" />
+                          <p className="text-xs font-bold text-heading">Image failed to preview</p>
+                          <p className="text-[11px] text-amber-800 mt-1 max-w-xs">
+                            {thumbImageError ||
+                              'Make sure the URL points to an image, or upload an image file directly.'}
+                          </p>
+                        </div>
+                      ) : (
+                        <SmartProjectImage
+                          src={thumbnail}
+                          alt={title || 'Project thumbnail preview'}
+                          loading="eager"
+                          onResolvedUrl={(resolved) => {
+                            setThumbnail(resolved);
+                            setThumbNotice('Resolved direct preview image URL automatically.');
+                          }}
+                          onStatusChange={(nextStatus, msg) => {
+                            setThumbImageStatus(nextStatus);
+                            if (nextStatus === 'failed') {
+                              setThumbImageError(msg || '');
+                            } else if (nextStatus === 'loaded') {
+                              setThumbImageError('');
+                            }
+                          }}
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                    </div>
+                  )}
+
+                  {thumbImageStatus === 'loaded' && !thumbNotice && (
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>Thumbnail preview verified and ready for public cards.</span>
                     </div>
                   )}
 
@@ -460,7 +560,7 @@ export default function ProjectFormModal({
                         ) : (
                           <>
                             <UploadCloud className="w-3.5 h-3.5 text-[#075985]" aria-hidden="true" />
-                            <span>Upload Thumbnail</span>
+                            <span>Upload Image</span>
                           </>
                         )}
                       </button>
@@ -473,20 +573,38 @@ export default function ProjectFormModal({
                         <FolderOpen className="w-3.5 h-3.5 text-[#0284C7]" aria-hidden="true" />
                         <span>Media Library</span>
                       </button>
+
+                      <button
+                        type="button"
+                        disabled={fetchingSiteThumb || !urlInput.trim()}
+                        onClick={() => void handleFetchFromWebsite()}
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-[#E0F2FE]/60 border border-slate-200 text-heading text-xs font-bold transition-colors cursor-pointer disabled:opacity-45 min-h-[40px]"
+                      >
+                        {fetchingSiteThumb ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0284C7]" />
+                            <span>Fetching...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Wand2 className="w-3.5 h-3.5 text-[#0284C7]" aria-hidden="true" />
+                            <span>Fetch Site Image</span>
+                          </>
+                        )}
+                      </button>
                     </div>
                   </div>
 
                   <div>
                     <input
-                      type="url"
+                      type="text"
+                      inputMode="url"
                       value={thumbnail}
-                      onChange={(e) => {
-                        setThumbnail(e.target.value);
-                        setThumbNotice('');
-                      }}
-                      placeholder="Or paste an https:// thumbnail URL..."
-                      aria-label="Optional thumbnail https URL"
-                      className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-heading outline-none focus:ring-2 focus:ring-[#0284C7]"
+                      onChange={(e) => handleThumbnailInputChange(e.target.value)}
+                      onBlur={handleThumbnailBlur}
+                      placeholder="Paste image URL, Google Drive, Dropbox, ImgBB, or Postimg link..."
+                      aria-label="Optional thumbnail image URL"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-heading outline-none focus:ring-2 focus:ring-[#0284C7] min-h-[40px]"
                     />
                   </div>
 
@@ -621,6 +739,8 @@ export default function ProjectFormModal({
         onClose={() => setShowMediaPicker(false)}
         onSelect={(asset) => {
           setThumbnail(asset.url);
+          setThumbImageStatus('loading');
+          setThumbImageError('');
           setThumbNotice(`Selected "${asset.name}" from Media Library.`);
         }}
       />

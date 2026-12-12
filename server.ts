@@ -4,7 +4,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer as createViteServer } from 'vite';
 import { handleContactSubmission } from './server/contactService';
-import { checkWebsitePreviewability } from './server/previewCheckService';
+import {
+  checkWebsitePreviewability,
+  proxySafeImage,
+  resolveThumbnailFromUrl,
+} from './server/previewCheckService';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function resolvePort(): number {
@@ -73,6 +77,50 @@ async function startServer() {
         embeddable: 'unknown',
         reason: 'Could not verify embed headers ahead of time.',
       });
+    }
+  });
+
+  app.get('/api/resolve-thumbnail', async (req, res) => {
+    try {
+      const rawUrl = typeof req.query.url === 'string' ? req.query.url : undefined;
+      const forwarded = req.headers['x-forwarded-for'];
+      const clientIp = Array.isArray(forwarded)
+        ? forwarded[0]
+        : typeof forwarded === 'string'
+          ? forwarded.split(',')[0].trim()
+          : req.ip || 'unknown';
+
+      const result = await resolveThumbnailFromUrl(rawUrl, clientIp);
+      res.status(result.statusCode).json(result.body);
+    } catch (error) {
+      console.error('Unhandled /api/resolve-thumbnail error:', error);
+      res.status(200).json({ ok: false, error: 'Unable to resolve thumbnail URL.' });
+    }
+  });
+
+  app.get('/api/image-proxy', async (req, res) => {
+    try {
+      const rawUrl = typeof req.query.url === 'string' ? req.query.url : undefined;
+      const forwarded = req.headers['x-forwarded-for'];
+      const clientIp = Array.isArray(forwarded)
+        ? forwarded[0]
+        : typeof forwarded === 'string'
+          ? forwarded.split(',')[0].trim()
+          : req.ip || 'unknown';
+
+      const result = await proxySafeImage(rawUrl, clientIp);
+      if (result.statusCode !== 200 || !result.buffer || !result.contentType) {
+        return res.status(result.statusCode).json({ ok: false, error: result.error || 'Unable to load image.' });
+      }
+
+      res.setHeader('Content-Type', result.contentType);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+      res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+      return res.status(200).send(result.buffer);
+    } catch (error) {
+      console.error('Unhandled /api/image-proxy error:', error);
+      return res.status(502).json({ ok: false, error: 'Unable to load image.' });
     }
   });
 

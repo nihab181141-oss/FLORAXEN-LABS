@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, Eye, Globe, Sparkles } from 'lucide-react';
 import type { ShowcaseProject } from '@/lib/projectsService';
 import { validateAndNormalizeProjectUrl } from '@/lib/projectUrl';
+import SmartProjectImage from '@/components/projects/SmartProjectImage';
 
 interface PublicProjectCardProps {
   project: ShowcaseProject;
@@ -12,96 +13,142 @@ export default function PublicProjectCard({
   project,
   onOpenPreview,
 }: PublicProjectCardProps) {
-  const [imageFailed, setImageFailed] = useState(false);
+  const [imageStatus, setImageStatus] = useState<'loading' | 'loaded' | 'failed'>(
+    project.thumbnail ? 'loading' : 'failed'
+  );
+
+  useEffect(() => {
+    setImageStatus(project.thumbnail?.trim() ? 'loading' : 'failed');
+  }, [project.thumbnail]);
 
   const urlCheck = validateAndNormalizeProjectUrl(project.url);
   const safeHref = urlCheck.valid ? urlCheck.normalizedUrl : '#';
   const hostname = urlCheck.hostname || 'Website';
-  const hasThumbnail = Boolean(project.thumbnail && !imageFailed);
+  const showImage = Boolean(project.thumbnail?.trim()) && imageStatus !== 'failed';
 
   return (
     <article
-      className={`group bento-tile bg-white overflow-hidden flex flex-col ${
+      className={`group rounded-3xl bg-white border transition-all duration-300 overflow-hidden flex flex-col hover:-translate-y-1 ${
         project.featured
-          ? 'ring-1 ring-[#0284C7]/35 shadow-[0_12px_32px_rgba(2,132,199,0.12)]'
-          : 'shadow-xs'
+          ? 'border-[#0284C7]/45 ring-1 ring-[#0284C7]/20 shadow-[0_14px_34px_rgba(2,132,199,0.12)] hover:shadow-[0_20px_44px_rgba(2,132,199,0.18)]'
+          : 'border-slate-200/90 shadow-[0_6px_22px_rgba(15,23,42,0.05)] hover:border-[#0284C7]/40 hover:shadow-[0_16px_36px_rgba(2,132,199,0.12)]'
       }`}
     >
-      {/* Card Visual: Uploaded Thumbnail or Branded Domain Poster (Zero Eager Iframes) */}
-      <div className="relative aspect-[16/10] bg-[#F4F9FD] border-b border-slate-200/80 overflow-hidden">
-        <a
-          href={safeHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Open live project ${project.title}`}
-          className="block w-full h-full focus-visible:outline-none"
-        >
-          {hasThumbnail ? (
-            <img
-              src={project.thumbnail}
-              alt={`${project.title} showcase thumbnail`}
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={() => setImageFailed(true)}
-              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            />
-          ) : (
-            <div className="w-full h-full flex flex-col justify-between p-5 bg-gradient-to-br from-[#075985] via-[#0284C7] to-[#0EA5E9] text-white">
-              <div className="flex items-center justify-between gap-2 text-xs font-semibold text-sky-100/90">
-                <span className="inline-flex items-center gap-1.5 truncate">
-                  <Globe className="w-3.5 h-3.5 text-[#CEFB3D] shrink-0" aria-hidden="true" />
-                  <span className="truncate">{hostname}</span>
-                </span>
-                <ArrowUpRight
-                  className="w-4 h-4 text-[#CEFB3D] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+      {/* Framed Showcase Browser Header + 16:10 Interactive Preview Stage */}
+      <div className="bg-[#F4F9FD] border-b border-slate-200/85">
+        <div className="px-3.5 py-2 flex items-center justify-between gap-2 border-b border-slate-200/75 bg-white/80">
+          <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+            <span className="w-2 h-2 rounded-full bg-slate-300" />
+            <span className="w-2 h-2 rounded-full bg-slate-300" />
+            <span className="w-2 h-2 rounded-full bg-[#0284C7]/55" />
+          </div>
+
+          <a
+            href={safeHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F4F9FD] border border-slate-200/80 text-[11px] font-semibold text-slate-600 hover:text-[#0284C7] hover:border-[#0284C7]/40 transition-colors min-w-0 max-w-[72%]"
+          >
+            <Globe className="w-3 h-3 text-[#0284C7] shrink-0" aria-hidden="true" />
+            <span className="truncate">{hostname}</span>
+          </a>
+
+          <a
+            href={safeHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Visit ${project.title} in new tab`}
+            className="p-1 rounded-full text-slate-400 hover:text-[#0284C7] transition-colors shrink-0"
+          >
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
+        </div>
+
+        <div className="relative aspect-[16/10] bg-[#E8F3FC] overflow-hidden">
+          <a
+            href={safeHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open live project ${project.title}`}
+            className="block w-full h-full focus-visible:outline-none"
+          >
+            {showImage ? (
+              <SmartProjectImage
+                src={project.thumbnail}
+                alt={`${project.title} showcase thumbnail`}
+                loading="lazy"
+                onStatusChange={(nextStatus) => setImageStatus(nextStatus)}
+                className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              />
+            ) : (
+              <div className="relative w-full h-full flex flex-col justify-between p-5 bg-gradient-to-br from-[#075985] via-[#0284C7] to-[#0EA5E9] text-white overflow-hidden">
+                {/* Subtle Architectural Grid & Glow */}
+                <div
                   aria-hidden="true"
+                  className="absolute inset-0 opacity-20 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]"
                 />
-              </div>
+                <div
+                  aria-hidden="true"
+                  className="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-[#CEFB3D]/20 blur-2xl"
+                />
 
-              <div className="my-auto py-2">
-                <p className="font-sugo text-3xl sm:text-4xl font-black uppercase tracking-tight leading-[0.94] text-white line-clamp-2 [text-wrap:balance]">
-                  {project.title}
-                </p>
-              </div>
+                {/* Stylised Interface Wireframe Preview Motif */}
+                <div className="relative z-10 flex items-center justify-between gap-2 text-[11px] font-bold text-sky-100/90">
+                  <span className="truncate">{project.category}</span>
+                  <span className="text-[#CEFB3D] font-extrabold">{hostname}</span>
+                </div>
 
-              <div className="text-[11px] font-bold text-[#CEFB3D] truncate">
-                {project.category}
+                <div className="relative z-10 my-auto rounded-2xl bg-white/10 backdrop-blur-xs border border-white/20 p-3.5 shadow-inner space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="h-2 w-20 rounded-full bg-[#CEFB3D]" />
+                    <div className="h-2 w-8 rounded-full bg-white/40" />
+                  </div>
+                  <p className="font-sugo text-2xl sm:text-3xl font-black uppercase tracking-tight leading-[0.95] text-white line-clamp-2 [text-wrap:balance]">
+                    {project.title}
+                  </p>
+                  <div className="grid grid-cols-3 gap-1.5 pt-1" aria-hidden="true">
+                    <div className="h-1.5 rounded-full bg-white/30 col-span-2" />
+                    <div className="h-1.5 rounded-full bg-white/20" />
+                  </div>
+                </div>
               </div>
-            </div>
-          )}
-        </a>
+            )}
 
-        {/* Quick Live Preview Trigger (Single On-Demand Sandboxed Iframe Modal) */}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            onOpenPreview(project);
-          }}
-          className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/95 hover:bg-[#CEFB3D] text-heading text-xs font-extrabold shadow-sm border border-slate-200/80 transition-colors cursor-pointer min-h-[36px]"
-        >
-          <Eye className="w-3.5 h-3.5 text-[#0284C7]" aria-hidden="true" />
-          <span>Live Preview</span>
-        </button>
+            {showImage && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/45 via-slate-950/10 to-transparent opacity-60 group-hover:opacity-85 transition-opacity duration-300"
+              />
+            )}
+          </a>
+
+          {/* Sleek Live Preview Trigger */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onOpenPreview(project);
+            }}
+            className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-950/80 hover:bg-[#CEFB3D] backdrop-blur-xs text-white hover:text-heading text-xs font-extrabold shadow-md border border-white/20 hover:border-[#CEFB3D] transition-all duration-200 cursor-pointer min-h-[36px]"
+          >
+            <Eye className="w-3.5 h-3.5 text-[#CEFB3D] group-hover:text-current" aria-hidden="true" />
+            <span>Live Preview</span>
+          </button>
+        </div>
       </div>
 
       {/* Card Body */}
       <div className="p-5 sm:p-6 flex-1 flex flex-col">
-        {/* Clean Unboxed Metadata Line (Zero Pill Clutter) */}
+        {/* Clean Unboxed Metadata Line */}
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold text-[#0284C7] mb-2">
           <span>{project.category}</span>
-          <span aria-hidden="true" className="text-slate-300">
-            ·
-          </span>
-          <span className="text-slate-500 font-semibold truncate max-w-[190px]">{hostname}</span>
           {project.featured && (
             <>
               <span aria-hidden="true" className="text-slate-300">
                 ·
               </span>
-              <span className="inline-flex items-center gap-1 text-heading">
+              <span className="inline-flex items-center gap-1 text-[#075985]">
                 <Sparkles className="w-3.5 h-3.5 text-[#0284C7]" aria-hidden="true" />
                 <span>Featured</span>
               </span>
@@ -139,9 +186,10 @@ export default function PublicProjectCard({
             type="button"
             onClick={() => onOpenPreview(project)}
             aria-label={`Preview ${project.title} inside modal`}
-            className="inline-flex items-center justify-center px-3.5 py-2.5 rounded-full bg-[#F4F9FD] hover:bg-[#E0F2FE] border border-slate-200/90 text-heading text-xs font-bold transition-colors cursor-pointer whitespace-nowrap min-h-[42px]"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#F4F9FD] hover:bg-[#E0F2FE] border border-slate-200/90 text-heading text-xs font-bold transition-colors cursor-pointer whitespace-nowrap min-h-[42px]"
           >
-            Preview
+            <Eye className="w-3.5 h-3.5 text-[#0284C7]" aria-hidden="true" />
+            <span>Preview</span>
           </button>
         </div>
       </div>
