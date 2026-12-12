@@ -15,6 +15,7 @@ const staticPages = [
   ['/solutions', 'monthly', '0.8'],
   ['/industries', 'monthly', '0.8'],
   ['/pricing', 'monthly', '0.9'],
+  ['/projects', 'weekly', '0.9'],
   ['/portfolio', 'monthly', '0.8'],
   ['/book', 'monthly', '0.8'],
   ['/audit', 'monthly', '0.7'],

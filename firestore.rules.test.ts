@@ -106,4 +106,22 @@ export const DIRTY_DOZEN_ASSERTIONS = [
     payload: { name: 'Spam', email: 'spam@example.com', role: 'admin' },
     expected: 'PERMISSION_DENIED',
   },
+  {
+    id: 13,
+    name: 'Anonymous visitor get/list on unpublished project doc',
+    path: '/projects/draft-proj-1',
+    operation: 'read',
+    auth: null,
+    existingDoc: { published: false },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 14,
+    name: 'Unsafe javascript: URL scheme injection on projects create',
+    path: '/projects/xss-proj',
+    operation: 'create',
+    auth: { uid: 'admin-1', email: 'floraxenlabs@gmail.com', email_verified: true },
+    payload: { title: 'Test', url: 'javascript:alert(1)' },
+    expected: 'PERMISSION_DENIED',
+  },
 ] as const;

@@ -177,6 +177,33 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'url', 'description', 'category',
+          'thumbnail', 'featured', 'published', 'displayOrder',
+          'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'url', 'description', 'category',
+          'thumbnail', 'featured', 'published', 'displayOrder',
+          'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.url is string && data.url.size() >= 8 && data.url.size() <= 1000
+        && data.url.matches('^https?://[^\\s]+$')
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 1200
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.thumbnail is string && data.thumbnail.size() <= 1000
+        && (data.thumbnail == '' || data.thumbnail.matches('^https://[^\\s]+$'))
+        && data.featured is bool
+        && data.published is bool
+        && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 100000
+        && data.updatedBy is string && data.updatedBy.size() >= 3 && data.updatedBy.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     function isValidAdminUser(data) {
       return data.keys().hasAll(['email', 'role', 'lastLoginAt'])
         && data.keys().hasOnly(['email', 'displayName', 'role', 'lastLoginAt'])
@@ -252,6 +279,39 @@ service cloud.firestore {
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
         && (!('source' in data) || (data.source is string && data.source.size() <= 160))
         && data.createdAt == request.time;
+    }
+
+    // 0. Dynamic Showcase Projects (/projects)
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (isAllowlistedAdmin() || existing().published == true);
+      allow list: if isAllowlistedAdmin() || existing().published == true;
+
+      allow create: if isAllowlistedAdmin()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().id == projectId
+        && incoming().updatedBy == userEmailLower()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAllowlistedAdmin()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedBy == userEmailLower()
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['published', 'updatedBy', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['featured', 'updatedBy', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['displayOrder', 'updatedBy', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'url', 'description', 'category', 'thumbnail',
+            'featured', 'published', 'displayOrder', 'updatedBy', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isAllowlistedAdmin() && isValidId(projectId);
     }
 
     // 1. Published CMS Pages & Revision Subcollection

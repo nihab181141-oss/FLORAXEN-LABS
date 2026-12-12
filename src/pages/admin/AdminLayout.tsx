@@ -17,6 +17,7 @@ import {
   ArrowRight,
   Loader2,
   DollarSign,
+  FolderKanban,
 } from 'lucide-react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
@@ -26,6 +27,7 @@ import Seo from '@/components/Seo';
 
 const navItems = [
   { name: 'Overview', href: '/admin', icon: LayoutDashboard, exact: true },
+  { name: 'Projects Management', href: '/admin/projects', icon: FolderKanban },
   { name: 'Pricing Editor', href: '/admin/pricing', icon: DollarSign },
   { name: 'Pages & Builder', href: '/admin/pages', icon: FileText },
   { name: 'Visual Editor', href: '/admin/editor/home', icon: Paintbrush, matchPrefix: '/admin/editor' },

@@ -22,6 +22,7 @@ const Solutions = lazy(() => import('./pages/Solutions'));
 const Industries = lazy(() => import('./pages/Industries'));
 const Pricing = lazy(() => import('./pages/Pricing'));
 const Portfolio = lazy(() => import('./pages/Portfolio'));
+const Projects = lazy(() => import('./pages/Projects'));
 const CaseStudy = lazy(() => import('./pages/CaseStudy'));
 const BookConsultation = lazy(() => import('./pages/BookConsultation'));
 const FreeAudit = lazy(() => import('./pages/FreeAudit'));
@@ -41,6 +42,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 const Login = lazy(() => import('./pages/admin/Login'));
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
+const ProjectsManager = lazy(() => import('./pages/admin/ProjectsManager'));
 const PagesManager = lazy(() => import('./pages/admin/PagesManager'));
 const VisualEditor = lazy(() => import('./pages/admin/VisualEditor'));
 const MediaManager = lazy(() => import('./pages/admin/MediaManager'));
@@ -112,6 +114,7 @@ export default function App() {
                       <Route path="/industries" element={<CmsRouteWrapper slug="/industries" fallback={<Industries />} />} />
                       <Route path="/pricing" element={<CmsRouteWrapper slug="/pricing" fallback={<Pricing />} />} />
                       <Route path="/portfolio" element={<CmsRouteWrapper slug="/portfolio" fallback={<Portfolio />} />} />
+                      <Route path="/projects" element={<CmsRouteWrapper slug="/projects" fallback={<Projects />} />} />
                       <Route path="/case-study/:id" element={<CaseStudy />} />
                       <Route path="/book" element={<CmsRouteWrapper slug="/book" fallback={<BookConsultation />} />} />
                       <Route path="/audit" element={<CmsRouteWrapper slug="/audit" fallback={<FreeAudit />} />} />
@@ -133,6 +136,7 @@ export default function App() {
                     <Route path="/admin/login" element={<Login />} />
                     <Route path="/admin" element={<AdminLayout />}>
                       <Route index element={<Dashboard />} />
+                      <Route path="projects" element={<ProjectsManager />} />
                       <Route path="pages" element={<PagesManager />} />
                       <Route path="editor" element={<VisualEditor />} />
                       <Route path="editor/:pageId" element={<VisualEditor />} />

@@ -10,6 +10,7 @@ import {
   Globe,
   RefreshCw,
   DollarSign,
+  FolderKanban,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -180,6 +181,14 @@ export default function Dashboard() {
           </button>
 
           <Link
+            to="/admin/projects"
+            className="inline-flex items-center gap-2 bg-white/95 hover:bg-white text-heading px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold shadow-xs transition-all min-h-[44px]"
+          >
+            <FolderKanban className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
+            <span>Manage Projects</span>
+          </Link>
+
+          <Link
             to="/admin/pricing"
             className="inline-flex items-center gap-2 bg-white/95 hover:bg-white text-heading px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold shadow-xs transition-all min-h-[44px]"
           >
@@ -276,7 +285,20 @@ export default function Dashboard() {
       </div>
 
       {/* Quick Studio Tools Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <Link
+          to="/admin/projects"
+          className="bento-tile bg-white p-5 flex items-start gap-3.5"
+        >
+          <div className="w-11 h-11 rounded-2xl bg-[#CEFB3D] text-[#075985] flex items-center justify-center shrink-0">
+            <FolderKanban className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h2 className="font-krisha text-xl text-heading tracking-wide leading-tight">Projects Showcase</h2>
+            <p className="text-xs text-body mt-1">Live previews, order &amp; publish</p>
+          </div>
+        </Link>
+
         <Link
           to="/admin/pages"
           className="bento-tile bg-white p-5 flex items-start gap-3.5"

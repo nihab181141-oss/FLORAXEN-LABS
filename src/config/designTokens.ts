@@ -150,6 +150,7 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSiteSettings = {
     links: [
       { name: 'AI Automation', href: '/ai-automation' },
       { name: 'Web Development', href: '/web-development' },
+      { name: 'Projects', href: '/projects' },
       { name: 'Social Media', href: '/social-media' },
       { name: 'Logo & Branding', href: '/logo-branding' },
       { name: 'Consulting', href: '/book' },
@@ -176,6 +177,7 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSiteSettings = {
       {
         title: 'Company & Explore',
         links: [
+          { name: 'Our Projects', href: '/projects' },
           { name: 'About', href: '/about' },
           { name: 'Meet the Founder', href: '/founder' },
           { name: 'AI Solutions', href: '/solutions' },
@@ -215,7 +217,7 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSiteSettings = {
     canonicalBase: CONTACT_INFO.websiteUrl,
   },
   updatedBy: CONTACT_INFO.email,
-  version: 2,
+  version: 3,
 };
 
 export type SectionSurfaceToken = 'white' | 'mist' | 'sky-hero' | 'sky-compact' | 'cobalt' | 'dark' | 'lime-tint';

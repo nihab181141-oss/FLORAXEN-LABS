@@ -1048,22 +1048,46 @@ export function subscribeGlobalSettings(
       const data = snap.data() as Partial<GlobalSiteSettings>;
       const savedLinks = data.navigation?.links || [];
       const hasDedicatedServiceLinks = savedLinks.some((l) => l.href === '/logo-branding');
+      const hasProjectsLink = savedLinks.some((l) => l.href === '/projects');
       const isLegacyNav = (data.version || 1) < 2 && !hasDedicatedServiceLinks;
+      const shouldAppendProjects = (data.version || 1) < 3 && !isLegacyNav && !hasProjectsLink;
+
+      const resolvedLinks = isLegacyNav
+        ? DEFAULT_GLOBAL_SETTINGS.navigation.links
+        : shouldAppendProjects
+          ? [
+              ...savedLinks.slice(0, 2),
+              { name: 'Projects', href: '/projects' },
+              ...savedLinks.slice(2),
+            ]
+          : savedLinks.length > 0
+            ? savedLinks
+            : DEFAULT_GLOBAL_SETTINGS.navigation.links;
+
+      const resolvedFooterColumns = isLegacyNav
+        ? DEFAULT_GLOBAL_SETTINGS.navigation.footerColumns
+        : (data.navigation?.footerColumns || DEFAULT_GLOBAL_SETTINGS.navigation.footerColumns).map(
+            (col, idx) =>
+              idx === 1 && shouldAppendProjects && !col.links.some((l) => l.href === '/projects')
+                ? {
+                    ...col,
+                    links: [{ name: 'Our Projects', href: '/projects' }, ...col.links],
+                  }
+                : col
+          );
 
       onSettings({
         theme: { ...DEFAULT_GLOBAL_SETTINGS.theme, ...data.theme },
-        navigation: isLegacyNav
-          ? {
-              ...DEFAULT_GLOBAL_SETTINGS.navigation,
-              ...data.navigation,
-              links: DEFAULT_GLOBAL_SETTINGS.navigation.links,
-              footerColumns: DEFAULT_GLOBAL_SETTINGS.navigation.footerColumns,
-            }
-          : { ...DEFAULT_GLOBAL_SETTINGS.navigation, ...data.navigation },
+        navigation: {
+          ...DEFAULT_GLOBAL_SETTINGS.navigation,
+          ...data.navigation,
+          links: resolvedLinks,
+          footerColumns: resolvedFooterColumns,
+        },
         announcement: { ...DEFAULT_GLOBAL_SETTINGS.announcement, ...data.announcement },
         seoDefaults: { ...DEFAULT_GLOBAL_SETTINGS.seoDefaults, ...data.seoDefaults },
         updatedBy: data.updatedBy || DEFAULT_GLOBAL_SETTINGS.updatedBy,
-        version: data.version || 2,
+        version: data.version || 3,
         updatedAt: data.updatedAt,
       });
     },

@@ -16,6 +16,7 @@ const mainLinks = [
   { name: 'Logo & Branding', href: '/logo-branding' },
   { name: 'Consulting', href: '/book' },
   { name: 'Pricing', href: '/pricing' },
+  { name: 'Projects', href: '/projects' },
   { name: 'Portfolio', href: '/portfolio' },
   { name: 'About', href: '/about' },
   { name: 'Contact', href: '/contact' },

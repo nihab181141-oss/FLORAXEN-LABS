@@ -160,9 +160,46 @@
         "version",
         "updatedAt"
       ]
+    },
+    "Project": {
+      "title": "Showcase Project",
+      "description": "Dynamic portfolio project displayed on /projects when published and managed by allowlisted administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "url": { "type": "string", "minLength": 8, "maxLength": 1000, "pattern": "^https?://[^\\s]+$" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "thumbnail": { "type": "string", "maxLength": 1000 },
+        "featured": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "title",
+        "url",
+        "description",
+        "category",
+        "thumbnail",
+        "featured",
+        "published",
+        "displayOrder",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Publicly readable showcase projects when published=true; full CRUD reserved exclusively for allowlisted verified admins."
+    },
     "/cms_pages/{pageId}": {
       "schema": { "$ref": "#/entities/CmsPage" },
       "description": "Published page layouts readable publicly when published; writable only by the two allowlisted verified admins."

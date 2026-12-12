@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer as createViteServer } from 'vite';
 import { handleContactSubmission } from './server/contactService';
+import { checkWebsitePreviewability } from './server/previewCheckService';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function resolvePort(): number {
@@ -49,6 +50,28 @@ async function startServer() {
       res.status(500).json({
         ok: false,
         error: 'Internal server error while processing your request.',
+      });
+    }
+  });
+
+  app.get('/api/preview-check', async (req, res) => {
+    try {
+      const rawUrl = typeof req.query.url === 'string' ? req.query.url : undefined;
+      const forwarded = req.headers['x-forwarded-for'];
+      const clientIp = Array.isArray(forwarded)
+        ? forwarded[0]
+        : typeof forwarded === 'string'
+          ? forwarded.split(',')[0].trim()
+          : req.ip || 'unknown';
+
+      const result = await checkWebsitePreviewability(rawUrl, clientIp);
+      res.status(result.statusCode).json(result.body);
+    } catch (error) {
+      console.error('Unhandled /api/preview-check error:', error);
+      res.status(200).json({
+        ok: true,
+        embeddable: 'unknown',
+        reason: 'Could not verify embed headers ahead of time.',
       });
     }
   });

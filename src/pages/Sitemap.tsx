@@ -15,6 +15,7 @@ const corePages = [
   { label: 'Solutions', to: '/solutions', desc: 'Ready-to-deploy systems for support, sales, and operations.' },
   { label: 'Industries', to: '/industries', desc: 'Automation blueprints tailored across 22+ business sectors.' },
   { label: 'Pricing', to: '/pricing', desc: 'Transparent setup and monthly plan pricing in BDT, USD, and EUR.' },
+  { label: 'Our Projects', to: '/projects', desc: 'Live showcase of websites, platforms, and AI automation solutions built by Floraxen Labs.' },
   { label: 'Portfolio', to: '/portfolio', desc: 'Verified automation case studies and measurable outcomes.' },
   { label: 'Book a Consultation', to: '/book', desc: 'Schedule a discovery call to plan your website or automation.' },
   { label: 'Free AI Audit', to: '/audit', desc: 'Get a workflow assessment identifying high-ROI automation wins.' },
