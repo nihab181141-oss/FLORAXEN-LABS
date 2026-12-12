@@ -27,7 +27,7 @@ function resolvePort(): number {
 
 const PORT = resolvePort();
 const isProduction = process.env.NODE_ENV === 'production';
-const disableHmr = process.env.DISABLE_HMR === 'true';
+const disableHmr = process.env.DISABLE_HMR !== 'false';
 
 async function startServer() {
   const app = express();
@@ -131,7 +131,7 @@ async function startServer() {
     const vitePromise = createViteServer({
       server: {
         middlewareMode: true,
-        ...(disableHmr ? { hmr: false, ws: false } : {}),
+        ...(disableHmr ? { hmr: false, ws: false, watch: null } : {}),
       },
       appType: 'spa',
     }).catch((err) => {
@@ -149,8 +149,31 @@ async function startServer() {
     });
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
+    const ASSET_EXTENSION_REGEX = /\.(?:js|mjs|cjs|css|map|png|jpe?g|webp|gif|avif|svg|ico|woff2?|ttf|eot|json|xml|txt)$/i;
+
+    app.use(
+      express.static(distDir, {
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+          } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          }
+        },
+      })
+    );
+
     app.get('/{*splat}', (req, res) => {
+      if (
+        req.path.startsWith('/assets/') ||
+        req.path.startsWith('/api/') ||
+        ASSET_EXTENSION_REGEX.test(req.path)
+      ) {
+        return res.status(404).type('text/plain').send('Not Found');
+      }
+
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+
       if (req.path !== '/') {
         const cleanHtml = path.join(distDir, `${req.path.replace(/^\/+|\/+$/g, '')}.html`);
         if (fs.existsSync(cleanHtml)) {

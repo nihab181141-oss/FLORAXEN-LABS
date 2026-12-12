@@ -61,6 +61,10 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: bo
     return { hasError: true };
   }
 
+  componentDidCatch(error: Error) {
+    console.error('AppErrorBoundary caught error:', error);
+  }
+
   render() {
     if (this.state.hasError) {
       return (
@@ -95,13 +99,21 @@ function RouteFallback() {
 
 export default function App() {
   useEffect(() => {
+    const runWarmup = () => {
+      try {
+        warmupPublishedProjectsShowcase();
+      } catch {
+        // Ignore warmup failures so initial render is never impacted
+      }
+    };
+
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
 
     if (typeof win.requestIdleCallback === 'function') {
-      const idleId = win.requestIdleCallback(() => warmupPublishedProjectsShowcase(), {
+      const idleId = win.requestIdleCallback(runWarmup, {
         timeout: 1200,
       });
       return () => {
@@ -109,7 +121,7 @@ export default function App() {
       };
     }
 
-    const timerId = window.setTimeout(() => warmupPublishedProjectsShowcase(), 500);
+    const timerId = window.setTimeout(runWarmup, 500);
     return () => window.clearTimeout(timerId);
   }, []);
 

@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { resolveThumbnailFromUrl } from '../server/previewCheckService';
+import { resolveThumbnailFromUrl } from '../server/previewCheckService.js';
 
 interface VercelRequest extends IncomingMessage {
   method?: string;

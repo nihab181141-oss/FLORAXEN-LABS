@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { proxySafeImage } from '../server/previewCheckService';
+import { proxySafeImage } from '../server/previewCheckService.js';
 
 interface VercelRequest extends IncomingMessage {
   method?: string;
