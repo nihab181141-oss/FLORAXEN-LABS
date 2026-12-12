@@ -195,13 +195,13 @@ export default function AiAutomation() {
             transition={{ duration: 0.4 }}
           >
             <h1 className="font-sugo text-[2.75rem] sm:text-6xl lg:text-[4.5rem] font-black uppercase leading-[0.98] sm:leading-[0.94] tracking-tight mb-4 [text-wrap:balance] text-white max-w-4xl mx-auto">
-              AI Automation &amp;{' '}
+              AI Automation That Can{' '}
               <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
-                digital workflows
+                automate anything
               </span>
             </h1>
             <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-7">
-              Eliminate slow manual follow-ups. Connect WhatsApp, Instagram, Facebook Messenger, email, calendars, and your CRM into one reliable automation architecture running 24/7.
+              AI automation is our flagship business. Whether you want 24/7 WhatsApp &amp; social DMs, custom AI employees, CRM pipelines, or a bespoke workflow built from scratch — if your team does it repeatedly, we can automate it.
             </p>
 
             <div className="flex flex-wrap justify-center items-center gap-3.5 mb-9">
@@ -490,11 +490,14 @@ export default function AiAutomation() {
             })}
           </div>
 
-          <div className="rounded-3xl bg-white border border-slate-200/90 p-6 text-center">
-            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-2">
-              Supported Messaging &amp; Pipeline Channels
+          <div className="rounded-3xl bg-white border border-slate-200/90 p-6 text-center space-y-2.5">
+            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7]">
+              Custom Workflow Automation — Anything You Need
             </p>
-            <p className="text-xs sm:text-sm font-semibold text-heading leading-relaxed max-w-3xl mx-auto">
+            <p className="text-sm text-body max-w-3xl mx-auto leading-relaxed">
+              Need invoice sync, automated reporting, inventory triggers, internal approvals, or multi-API webhooks? Tell us your exact process — we engineer custom AI automation around any stack.
+            </p>
+            <p className="text-xs sm:text-sm font-semibold text-heading leading-relaxed max-w-3xl mx-auto pt-1">
               {SUPPORTED_CHANNELS.join('  ·  ')}
             </p>
           </div>

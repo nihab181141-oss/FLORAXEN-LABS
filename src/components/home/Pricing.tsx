@@ -51,10 +51,10 @@ export default function Pricing() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
           <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-2.5">
-            Special Launch Pricing · First 50 Qualified Clients
+            AI Automation Plans · First 50 Qualified Clients
           </p>
           <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-3.5 leading-[0.98] sm:leading-[0.95]">
-            Simple, Transparent{' '}
+            AI Automation{' '}
             <span className="font-kage lowercase italic text-[#0284C7]">pricing</span>
           </h2>
           <p className="text-sm sm:text-base text-body font-medium mb-6 leading-relaxed">
@@ -224,7 +224,7 @@ export default function Pricing() {
 
         <div className="mt-9 text-center">
           <Link to="/pricing" className="inline-flex items-center gap-1.5 text-sm font-bold text-heading hover:text-[#0284C7] transition-colors">
-            <span>Compare Websites, AI Automation &amp; Early Client Offers</span>
+            <span>Compare AI Automation, Custom Workflows, Web, Social &amp; Brand Pricing</span>
             <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
           </Link>
         </div>

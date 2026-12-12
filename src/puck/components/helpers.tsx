@@ -10,6 +10,8 @@ import {
   Sparkles,
   ShieldCheck,
   TrendingUp,
+  Cpu,
+  Layers,
 } from 'lucide-react';
 import { isExternalHref, sanitizeUrl } from '@/lib/sanitize';
 
@@ -22,7 +24,9 @@ export type IconKey =
   | 'mail'
   | 'sparkles'
   | 'shield'
-  | 'trending';
+  | 'trending'
+  | 'cpu'
+  | 'layers';
 
 export function renderFloraxenIcon(icon: IconKey | undefined, className = 'w-5 h-5') {
   switch (icon) {
@@ -42,6 +46,10 @@ export function renderFloraxenIcon(icon: IconKey | undefined, className = 'w-5 h
       return <ShieldCheck className={className} aria-hidden="true" />;
     case 'trending':
       return <TrendingUp className={className} aria-hidden="true" />;
+    case 'cpu':
+      return <Cpu className={className} aria-hidden="true" />;
+    case 'layers':
+      return <Layers className={className} aria-hidden="true" />;
     case 'bot':
     default:
       return <Bot className={className} aria-hidden="true" />;

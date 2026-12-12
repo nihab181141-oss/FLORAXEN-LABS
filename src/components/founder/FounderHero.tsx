@@ -33,7 +33,7 @@ export default function FounderHero() {
           transition={{ duration: 0.45, delay: 0.14 }}
           className="text-sm sm:text-base md:text-lg text-sky-50/95 leading-relaxed max-w-2xl mx-auto mb-7"
         >
-          Nihab Al Mahjabin is building Floraxen Labs around modern websites, AI, and practical automation systems that help businesses operate and scale efficiently.
+          Nihab Al Mahjabin leads Floraxen Labs as an AI automation agency engineered to automate anything clients need — supported by modern websites, social growth, and brand systems.
         </motion.p>
 
         <motion.div

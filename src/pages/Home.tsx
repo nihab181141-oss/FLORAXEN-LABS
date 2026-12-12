@@ -21,10 +21,10 @@ export default function Home() {
   return (
     <>
       <Seo
-        title="Floraxen Labs | AI Automation & Business Systems"
-        description="Floraxen Labs is an AI automation and digital solutions studio building AI agents, chatbots, custom websites, and connected business systems for growing businesses."
+        title="Floraxen Labs | AI Automation Agency — Automate Anything"
+        description="Floraxen Labs is an AI automation agency built to automate anything your business runs — custom AI agents, WhatsApp & social bots, CRM pipelines, and end-to-end workflows, plus web, social & branding."
         path="/"
-        keywords={['Floraxen Labs', 'AI automation agency', 'AI agents', 'AI chatbots', 'business automation', 'custom website development', 'CRM automation', 'workflow automation']}
+        keywords={['Floraxen Labs', 'AI automation agency', 'automate anything', 'custom AI agents', 'AI chatbots', 'WhatsApp automation', 'CRM automation', 'workflow automation', 'web development', 'social media marketing']}
       />
 
       <Hero />

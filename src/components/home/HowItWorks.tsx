@@ -3,24 +3,24 @@ import { motion } from 'motion/react';
 const phases = [
   {
     num: '01',
-    title: 'Discovery & Audit',
-    desc: 'We pinpoint where leads leak and where hours are wasted across your channels, then map a clear ROI-first plan.',
-    items: ['Free Strategy Call', 'Workflow & Stack Audit'],
+    title: 'Audit Anything Manual',
+    desc: 'Tell us what slows your team down. We map every repetitive task, lead leak, and manual handoff into an ROI-first AI automation plan.',
+    items: ['Free AI Strategy Call', 'Workflow & Stack Audit'],
     cls: 'bg-white border-slate-200/90 text-heading',
     numCls: 'text-[#0284C7]',
   },
   {
     num: '02',
-    title: 'Design & Build',
-    desc: 'We engineer your website, AI agents, and CRM integrations from start to finish — rigorously tested before launch.',
-    items: ['Custom Architecture', 'End-to-End QA Testing'],
+    title: 'Build Custom AI & Systems',
+    desc: 'We engineer your AI agents, omnichannel bots, API automations, and connected web or CRM tools — tested end-to-end before launch.',
+    items: ['Bespoke AI Architecture', 'End-to-End QA Testing'],
     cls: 'bg-[#CEFB3D] border-lime-400 text-heading',
     numCls: 'text-heading',
   },
   {
     num: '03',
-    title: 'Launch & Care',
-    desc: 'Go live within 7–14 days with zero disruption, backed by continuous monitoring and proactive optimization.',
+    title: 'Launch 24/7 Automation',
+    desc: 'Go live within 7–14 days with zero disruption, backed by continuous monitoring and proactive optimization as you grow.',
     items: ['Seamless Deployment', 'Dedicated Ongoing Care'],
     cls: 'bg-[#075985] border-[#075985] text-white',
     numCls: 'text-[#CEFB3D]',
@@ -34,11 +34,11 @@ export default function HowItWorks() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
           <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-3 leading-[0.98] sm:leading-[0.95] [text-wrap:balance]">
-            From Discovery to{' '}
-            <span className="font-kage lowercase italic text-[#0284C7]">live system</span>
+            From Manual Work to{' '}
+            <span className="font-kage lowercase italic text-[#0284C7]">live automation</span>
           </h2>
           <p className="text-sm sm:text-base text-body font-medium leading-relaxed">
-            A transparent, done-for-you three-stage rollout engineered to deliver reliable results without disrupting daily work.
+            A done-for-you three-stage rollout engineered to automate anything repetitive without disrupting your daily operations.
           </p>
         </div>
 

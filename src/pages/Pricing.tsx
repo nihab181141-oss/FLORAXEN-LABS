@@ -9,8 +9,8 @@ export default function PricingPage() {
   return (
     <>
       <Seo
-        title="AI Automation & Website Pricing | Floraxen Labs"
-        description="Explore transparent pricing for custom websites, AI automation, chatbots, and business systems from Floraxen Labs. Compare project and ongoing service options."
+        title="AI Automation & Agency Pricing | Floraxen Labs"
+        description="Explore transparent BDT, USD, and EUR pricing for AI automation, omnichannel bots, custom AI systems, websites, social media management, and brand identity from Floraxen Labs."
         path="/pricing"
       />
 

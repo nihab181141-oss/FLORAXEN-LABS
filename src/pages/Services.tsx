@@ -24,7 +24,7 @@ export default function Services() {
     <>
       <Seo
         title="AI Automation Services | Floraxen Labs"
-        description="Explore Floraxen Labs services: AI agents, chatbots, WhatsApp and social automation, CRM integrations, and workflow automation for growing businesses."
+        description="Explore Floraxen Labs services: custom AI agents, WhatsApp & social automation, CRM pipelines, and bespoke workflows to automate anything you run — plus web development, social media, and branding."
         path="/services"
         jsonLd={serviceSchema}
       />

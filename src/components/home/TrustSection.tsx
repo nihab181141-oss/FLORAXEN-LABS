@@ -14,10 +14,10 @@ export default function TrustSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
         <div className="text-center max-w-4xl mx-auto mb-10 sm:mb-12">
           <h2 className="font-sugo text-4xl sm:text-6xl lg:text-[4.25rem] font-black uppercase text-heading leading-[0.98] sm:leading-[0.95] tracking-tight [text-wrap:balance]">
-            An Automation Studio Built For{' '}
-            <span className="font-kage lowercase italic font-extrabold text-[#0284C7]">smarter</span>{' '}
-            Workflows &amp;{' '}
-            <span className="text-[#0284C7]">faster</span> Scale
+            An AI Automation Agency Built To{' '}
+            <span className="font-kage lowercase italic font-extrabold text-[#0284C7]">automate</span>{' '}
+            Every{' '}
+            <span className="text-[#0284C7]">workflow</span>
           </h2>
         </div>
 
@@ -36,7 +36,7 @@ export default function TrustSection() {
                 <Counter end={50} suffix="+" />
               </div>
               <p className="text-sm font-medium text-sky-50 leading-relaxed">
-                Production AI agents, support bots, and websites delivered for growing businesses.
+                Custom AI agents, omnichannel bots, end-to-end workflows, and integrated web systems built for growing businesses.
               </p>
             </div>
           </div>
@@ -88,7 +88,7 @@ export default function TrustSection() {
                 </div>
               </div>
               <p className="text-xs sm:text-sm font-semibold text-heading/85 mt-3 leading-relaxed">
-                Running daily across WhatsApp, Instagram, CRM pipelines, and web chat.
+                Automating sales, customer support, WhatsApp, CRM pipelines, and internal ops daily.
               </p>
             </div>
 

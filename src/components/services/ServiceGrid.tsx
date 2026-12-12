@@ -22,35 +22,6 @@ interface Service {
 }
 
 const services: Service[] = [
-  // ---- Websites ----
-  {
-    icon: Globe,
-    category: 'Websites',
-    title: 'Website Development',
-    who: 'For new and existing businesses without a website. We design and build a modern, fast site that turns visitors into customers.',
-    benefits: ['Custom design', 'Mobile-responsive', 'SEO-ready structure', 'Fast load times', 'Launch-ready in weeks'],
-  },
-  {
-    icon: Wrench,
-    category: 'Websites',
-    title: 'Website Fix & Technical Consultation',
-    who: 'For businesses with a broken, slow, or outdated site. We diagnose the issue and fix it, or advise on the right technical path forward.',
-    benefits: ['Bug & error fixes', 'Performance audit', 'Technical consultation', 'Hosting & domain support'],
-  },
-  {
-    icon: RefreshCw,
-    category: 'Websites',
-    title: 'Website Redesign',
-    who: 'For businesses whose site no longer reflects their brand. We modernize the design and experience without starting from zero.',
-    benefits: ['Modern visual refresh', 'Improved UX & navigation', 'Mobile optimization', 'Preserves existing content'],
-  },
-  {
-    icon: Wand2,
-    category: 'Websites',
-    title: 'Existing Website Automation',
-    who: 'For businesses with a website that just sits there. We add AI chat, lead capture, and workflows to a site you already have.',
-    benefits: ['AI chat integration', 'Lead capture automation', 'Form & CRM sync', 'No rebuild required'],
-  },
   // ---- AI Systems ----
   {
     icon: Bot,
@@ -84,8 +55,8 @@ const services: Service[] = [
     icon: Code2,
     category: 'AI Systems',
     title: 'Custom AI Solutions',
-    who: "For businesses with a need that doesn't fit a template. We design and build tailor-made AI systems and API integrations from scratch.",
-    benefits: ['Tailor-made automations', 'Enterprise integrations', 'API development', 'AI consulting'],
+    who: 'If you can describe the workflow, we can automate it. We design and engineer tailor-made AI systems and custom API integrations from scratch.',
+    benefits: ['Automate anything repeatable', 'Enterprise integrations', 'API development', 'AI consulting'],
   },
   // ---- Channel Automation ----
   {
@@ -168,7 +139,7 @@ const services: Service[] = [
     icon: Settings2,
     category: 'Operations',
     title: 'Custom Business Automation',
-    who: 'For businesses with processes spanning multiple tools and departments. We design a bespoke automation system across your whole operation.',
+    who: 'We can automate anything across multiple tools and departments — bespoke AI workflows engineered around your exact daily operations.',
     benefits: ['Cross-department automation', 'Multi-tool orchestration', 'Scoped to your operations', 'Built to scale with you'],
   },
   {
@@ -206,9 +177,38 @@ const services: Service[] = [
     who: 'For doctors and clinicians without a professional online presence. We build a complete digital profile — bio, credentials, and booking, in one place.',
     benefits: ['Professional bio & credentials', 'Chamber & clinic details', 'Appointment booking', 'SEO-ready profile'],
   },
+  // ---- Websites ----
+  {
+    icon: Globe,
+    category: 'Websites',
+    title: 'Website Development',
+    who: 'For new and existing businesses without a website. We design and build a modern, fast site that turns visitors into customers.',
+    benefits: ['Custom design', 'Mobile-responsive', 'SEO-ready structure', 'Fast load times', 'Launch-ready in weeks'],
+  },
+  {
+    icon: Wrench,
+    category: 'Websites',
+    title: 'Website Fix & Technical Consultation',
+    who: 'For businesses with a broken, slow, or outdated site. We diagnose the issue and fix it, or advise on the right technical path forward.',
+    benefits: ['Bug & error fixes', 'Performance audit', 'Technical consultation', 'Hosting & domain support'],
+  },
+  {
+    icon: RefreshCw,
+    category: 'Websites',
+    title: 'Website Redesign',
+    who: 'For businesses whose site no longer reflects their brand. We modernize the design and experience without starting from zero.',
+    benefits: ['Modern visual refresh', 'Improved UX & navigation', 'Mobile optimization', 'Preserves existing content'],
+  },
+  {
+    icon: Wand2,
+    category: 'Websites',
+    title: 'Existing Website Automation',
+    who: 'For businesses with a website that just sits there. We add AI chat, lead capture, and workflows to a site you already have.',
+    benefits: ['AI chat integration', 'Lead capture automation', 'Form & CRM sync', 'No rebuild required'],
+  },
 ];
 
-const categories: Category[] = ['All', 'Websites', 'AI Systems', 'Channels', 'Operations'];
+const categories: Category[] = ['All', 'AI Systems', 'Channels', 'Operations', 'Websites'];
 
 const surfacePalette = [
   'bg-white border-sky-100 text-[#000000]',

@@ -8,16 +8,16 @@ import { CONTACT_INFO, buildMailtoUrl } from '@/config/contact';
 
 const mainLinks = [
   { name: 'Home', href: '/' },
-  { name: 'Logo & Branding', href: '/logo-branding' },
-  { name: 'Social Media', href: '/social-media' },
   { name: 'AI Automation', href: '/ai-automation' },
+  { name: 'All Capabilities', href: '/services' },
+  { name: 'AI Solutions', href: '/solutions' },
   { name: 'Web Development', href: '/web-development' },
+  { name: 'Social Media', href: '/social-media' },
+  { name: 'Logo & Branding', href: '/logo-branding' },
   { name: 'Consulting', href: '/book' },
-  { name: 'All Services', href: '/services' },
   { name: 'Pricing', href: '/pricing' },
   { name: 'Portfolio', href: '/portfolio' },
   { name: 'About', href: '/about' },
-  { name: 'Blog', href: '/blog' },
   { name: 'Contact', href: '/contact' },
 ];
 

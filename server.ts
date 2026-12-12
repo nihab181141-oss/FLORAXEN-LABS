@@ -6,8 +6,23 @@ import { createServer as createViteServer } from 'vite';
 import { handleContactSubmission } from './server/contactService';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PORT = Number(process.env.PORT) || 3000;
+function resolvePort(): number {
+  const portArgIndex = process.argv.findIndex((arg) => arg === '--port' || arg.startsWith('--port='));
+  if (portArgIndex !== -1) {
+    const arg = process.argv[portArgIndex];
+    const rawPort = arg.startsWith('--port=') ? arg.slice('--port='.length) : process.argv[portArgIndex + 1];
+    const parsed = Number(rawPort);
+    if (Number.isInteger(parsed) && parsed > 0 && parsed < 65536) {
+      return parsed;
+    }
+  }
+  const envPort = Number(process.env.PORT);
+  return Number.isInteger(envPort) && envPort > 0 && envPort < 65536 ? envPort : 3000;
+}
+
+const PORT = resolvePort();
 const isProduction = process.env.NODE_ENV === 'production';
+const disableHmr = process.env.DISABLE_HMR === 'true';
 
 async function startServer() {
   const app = express();
@@ -39,15 +54,29 @@ async function startServer() {
   });
 
   if (!isProduction) {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
+    const vitePromise = createViteServer({
+      server: {
+        middlewareMode: true,
+        ...(disableHmr ? { hmr: false, ws: false } : {}),
+      },
       appType: 'spa',
+    }).catch((err) => {
+      console.error('Failed to initialize Vite middleware:', err);
+      process.exit(1);
     });
-    app.use(vite.middlewares);
+
+    app.use(async (req, res, next) => {
+      try {
+        const vite = await vitePromise;
+        vite.middlewares(req, res, next);
+      } catch (err) {
+        next(err);
+      }
+    });
   } else {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
-    app.get('*', (req, res) => {
+    app.get('/{*splat}', (req, res) => {
       if (req.path !== '/') {
         const cleanHtml = path.join(distDir, `${req.path.replace(/^\/+|\/+$/g, '')}.html`);
         if (fs.existsSync(cleanHtml)) {

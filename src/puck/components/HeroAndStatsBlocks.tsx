@@ -70,12 +70,12 @@ export const HeroBannerConfig: ComponentConfig<HeroBannerProps> = {
     headlinePrefix: 'Building the Future with',
     headlineHighlight: 'AI & Strategy',
     subtitle:
-      'Stop losing leads to slow manual replies. We build conversion-ready websites, custom AI agents, and automated workflows for growth-focused businesses — running 24/7.',
+      'If your team does it repeatedly, our AI automation agency can automate it. Custom AI agents, WhatsApp & DM bots, CRM pipelines, and bespoke workflows running 24/7 — plus web, social & branding.',
     primaryCtaLabel: 'Start Your Project',
     primaryCtaHref: '/book',
     secondaryCtaLabel: 'See Live System',
     secondaryCtaHref: '#demo',
-    ratingText: 'Rated 4.9/5 across 50+ delivered client systems',
+    ratingText: 'Rated 4.9/5 across 50+ deployed AI automation systems',
     heroImageUrl: '',
     heroImageAlt: 'Floraxen Labs AI automation system preview',
     surface: 'sky-hero',
@@ -96,12 +96,15 @@ export const HeroBannerConfig: ComponentConfig<HeroBannerProps> = {
     surface,
     puck,
   }) => {
+    const matchesLegacyDefault =
+      headlinePrefix === 'Building the Future with' && headlineHighlight === 'AI & Strategy';
+    const matchesCurrentDefault =
+      headlinePrefix === 'AI Automation Built To' && headlineHighlight === 'automate anything';
     const isDefaultCopy =
       mode === 'studio-carousel' &&
       !eyebrow &&
       !heroImageUrl &&
-      headlinePrefix === 'Building the Future with' &&
-      headlineHighlight === 'AI & Strategy' &&
+      (matchesLegacyDefault || matchesCurrentDefault) &&
       surface === 'sky-hero';
 
     if (isDefaultCopy && !puck.isEditing) {
@@ -271,12 +274,12 @@ export const StatsBentoConfig: ComponentConfig<StatsBentoProps> = {
   },
   defaultProps: {
     showTechMarquee: true,
-    headingPrefix: 'An Automation Studio Built For',
-    headingHighlight: 'smarter',
-    headingSuffix: 'Workflows & faster Scale',
+    headingPrefix: 'An AI Automation Agency Built To',
+    headingHighlight: 'automate',
+    headingSuffix: 'Every workflow',
     stat1Value: 50,
     stat1Suffix: '+',
-    stat1Desc: 'Production AI agents, support bots, and websites delivered for growing businesses.',
+    stat1Desc: 'Custom AI agents, omnichannel bots, end-to-end workflows, and integrated web systems built for growing businesses.',
     stat2Value: 99,
     stat2Suffix: '%',
     stat2Label: 'Client Satisfaction',
@@ -284,7 +287,7 @@ export const StatsBentoConfig: ComponentConfig<StatsBentoProps> = {
     stat3Label: 'Workflows Built',
     stat3Value: 200,
     stat3Suffix: '+',
-    stat3Desc: 'Running daily across WhatsApp, Instagram, CRM pipelines, and web chat.',
+    stat3Desc: 'Automating sales, customer support, WhatsApp, CRM pipelines, and internal ops daily.',
     stat4Label: 'Hours Reclaimed',
     stat4Sublabel: 'For client operations',
     stat4Value: 10,
@@ -293,8 +296,8 @@ export const StatsBentoConfig: ComponentConfig<StatsBentoProps> = {
   render: (props) => (
     <section className="bg-white border-b border-slate-200/80">
       {props.showTechMarquee && (
-        <div className="bg-white/80 border-y border-slate-200/70 py-5 sm:py-7">
-          <TechMarquee />
+        <div className="bg-white border-y border-slate-200/80 overflow-hidden">
+          <TechMarquee showExtendedRows />
         </div>
       )}
 
@@ -452,9 +455,9 @@ export const CTABannerConfig: ComponentConfig<CTABannerProps> = {
   defaultProps: {
     eyebrow: 'Exclusive Early Client Program · First 50 Qualified Clients',
     headingPrefix: 'Ready to Automate',
-    headingHighlight: 'your operations?',
+    headingHighlight: 'anything you run?',
     description:
-      'Stop losing hours and qualified leads to manual follow-ups. Book a free strategy consultation or request a custom audit to map your high-ROI roadmap.',
+      'Tell us what your team still does manually — from AI agents and WhatsApp workflows to custom web, social, and brand systems. Book a free strategy consultation or claim a custom AI audit.',
     primaryLabel: 'Book Free Consultation',
     primaryHref: '/book',
     secondaryLabel: 'Claim Free AI Audit',

@@ -94,12 +94,12 @@ interface EditorialStatement {
 }
 
 const editorialStatements: EditorialStatement[] = [
-  { primary: 'AI WORKFLOWS', accent: 'running 24/7' },
+  { primary: 'AI AUTOMATION AGENCY', accent: 'automate anything' },
+  { primary: 'CUSTOM AI AGENTS', accent: 'running 24/7' },
   { primary: 'WHATSAPP & SOCIAL DMS', accent: 'instant replies' },
-  { primary: 'CUSTOM WEB SYSTEMS', accent: 'built to convert' },
-  { primary: 'CRM & CALENDAR SYNC', accent: 'zero manual entry' },
-  { primary: 'BRAND & LOGO IDENTITY', accent: 'vector precision' },
-  { primary: 'META & GOOGLE GROWTH', accent: 'disciplined execution' },
+  { primary: 'CRM & OPS WORKFLOWS', accent: 'zero manual entry' },
+  { primary: 'END-TO-END SYSTEMS', accent: 'n8n · make · apis' },
+  { primary: 'WEB · SOCIAL · BRANDING', accent: 'complete studio support' },
 ];
 
 interface BenchmarkItem {
@@ -109,12 +109,12 @@ interface BenchmarkItem {
 }
 
 const benchmarkItems: BenchmarkItem[] = [
-  { metric: '< 2s', label: 'Lead Response Speed', detail: 'Instant omnichannel triage' },
+  { metric: '< 2s', label: 'Lead Response Speed', detail: 'Instant omnichannel AI triage' },
   { metric: '8+', label: 'Connected Channels', detail: 'WhatsApp, IG, FB, Email & Web' },
-  { metric: '7–14 Days', label: 'Production Launch', detail: 'Rapid milestone delivery' },
-  { metric: '24/7', label: 'Booking & Intake Sync', detail: 'Google Calendar & CRM ready' },
+  { metric: '7–14 Days', label: 'Automation Launch', detail: 'Rapid milestone delivery' },
+  { metric: 'Anything', label: 'Custom Workflows', detail: 'Sales, Support, Ops & CRM' },
   { metric: '3 Currencies', label: 'BDT · USD · EUR', detail: 'Transparent market rates' },
-  { metric: '99%', label: 'Client Satisfaction', detail: '50+ live systems shipped' },
+  { metric: '99%', label: 'Client Satisfaction', detail: '50+ live AI systems shipped' },
 ];
 
 export default function TechMarquee({ showExtendedRows = false }: { showExtendedRows?: boolean }) {

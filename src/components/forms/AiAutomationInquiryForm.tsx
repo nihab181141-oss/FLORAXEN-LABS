@@ -325,7 +325,7 @@ export default function AiAutomationInquiryForm({
           </div>
           <div className="space-y-1.5">
             <label htmlFor="ai-requirements" className="block text-sm font-semibold text-heading">Automation Requirements *</label>
-            <textarea id="ai-requirements" name="automationRequirements" required rows={3} value={formData.automationRequirements} onChange={handleChange} className={`${serviceFormInputCls} resize-none`} placeholder="Describe instant replies, lead qualification rules, appointment booking, or CRM sync you need..." />
+            <textarea id="ai-requirements" name="automationRequirements" required rows={3} value={formData.automationRequirements} onChange={handleChange} className={`${serviceFormInputCls} resize-none`} placeholder="Describe anything you want automated — instant replies, lead scoring, bookings, invoices, internal ops, or custom API sync..." />
           </div>
         </div>
 

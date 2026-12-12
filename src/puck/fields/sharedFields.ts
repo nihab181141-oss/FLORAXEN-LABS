@@ -41,6 +41,8 @@ export const iconField: SelectField = {
     { label: 'AI Bot', value: 'bot' },
     { label: 'Messaging / Chat', value: 'message' },
     { label: 'Workflow / Zap', value: 'workflow' },
+    { label: 'AI Engine / CPU', value: 'cpu' },
+    { label: 'Full Studio Layers', value: 'layers' },
     { label: 'Calendar / Booking', value: 'calendar' },
     { label: 'CRM / Users', value: 'users' },
     { label: 'Email / Nurture', value: 'mail' },

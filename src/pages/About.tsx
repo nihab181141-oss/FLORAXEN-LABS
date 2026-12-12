@@ -15,8 +15,8 @@ export default function About() {
   return (
     <>
       <Seo
-        title="About Floraxen Labs | AI Automation Studio"
-        description="Learn about Floraxen Labs, a digital solutions studio focused on AI automation, modern websites, and connected systems that help businesses operate more effectively."
+        title="About Floraxen Labs | AI Automation Agency"
+        description="Learn about Floraxen Labs, an AI automation agency built to automate anything your business runs — supported by custom websites, CRM pipelines, social media, and brand identity."
         path="/about"
       />
 

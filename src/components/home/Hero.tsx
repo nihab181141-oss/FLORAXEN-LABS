@@ -79,7 +79,7 @@ const heroCards: HeroCardSpec[] = [
             ALWAYS-ON OPERATIONS
           </div>
           <p className="text-xs sm:text-sm text-sky-100/90 leading-snug">
-            Combines AI workflows with dependable web systems.
+            Custom AI workflows engineered to automate any business process.
           </p>
         </div>
         <div className="bg-white/10 rounded-2xl px-3.5 py-2.5 sm:p-3.5 flex items-center justify-between gap-2 shrink-0">
@@ -206,7 +206,7 @@ export default function Hero() {
         </h1>
 
         <p className="text-sm sm:text-base lg:text-lg text-[#FFFFFF]/92 font-medium max-w-xl mx-auto mb-6 sm:mb-7 leading-relaxed">
-          Stop losing leads to slow manual replies. We build conversion-ready websites, custom AI agents, and automated workflows for growth-focused businesses — running 24/7.
+          If your team does it repeatedly, our AI automation agency can automate it. Custom AI agents, WhatsApp &amp; DM bots, CRM pipelines, and bespoke workflows running 24/7 — plus web, social &amp; branding.
         </p>
 
         {/* Centered Dual Rounded Pill Actions */}
@@ -307,7 +307,7 @@ export default function Hero() {
 
         {/* Rating Summary */}
         <div className="flex flex-wrap items-center justify-center gap-2 pt-1.5 text-xs sm:text-sm font-bold text-heading">
-          <span>Rated 4.9/5 across 50+ delivered client systems</span>
+          <span>Rated 4.9/5 across 50+ deployed AI automation systems</span>
           <div className="flex items-center gap-0.5 text-amber-600" aria-label="4.9 out of 5 stars">
             {[1, 2, 3, 4, 5].map((i) => (
               <Star key={i} className="w-3.5 h-3.5 fill-current" aria-hidden="true" />

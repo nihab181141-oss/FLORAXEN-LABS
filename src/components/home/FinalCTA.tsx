@@ -11,10 +11,10 @@ export default function FinalCTA() {
           </p>
           <h2 className="font-sugo text-4xl sm:text-6xl lg:text-7xl font-black uppercase tracking-tight mb-4 max-w-4xl mx-auto [text-wrap:balance] leading-[0.98] sm:leading-[0.94]">
             Ready to Automate{' '}
-            <span className="font-kage lowercase italic text-[#CEFB3D]">your operations?</span>
+            <span className="font-kage lowercase italic text-[#CEFB3D]">anything you run?</span>
           </h2>
           <p className="text-sm sm:text-base lg:text-lg text-sky-50/90 mb-7 max-w-2xl mx-auto leading-relaxed">
-            Stop losing hours and qualified leads to manual follow-ups. Book a free strategy consultation or request a custom audit to map your high-ROI roadmap.
+            Tell us what your team still does manually — from AI agents and WhatsApp workflows to custom web, social, and brand systems. Book a free strategy consultation or claim a custom AI audit.
           </p>
 
           <div className="flex flex-wrap justify-center items-center gap-3">

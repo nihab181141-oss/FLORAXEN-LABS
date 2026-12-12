@@ -13,11 +13,11 @@ export default function ContactHero() {
           transition={{ duration: 0.45 }}
         >
           <h1 className="font-sugo text-4xl sm:text-5xl lg:text-6xl font-black uppercase leading-[0.9] tracking-tight mb-4 [text-wrap:balance] text-white">
-            Let&apos;s Build Something{' '}
-            <span className="font-kage lowercase italic text-[#CEFB3D]">intelligent together</span>
+            Automate Anything{' '}
+            <span className="font-kage lowercase italic text-[#CEFB3D]">with Floraxen Labs</span>
           </h1>
           <p className="text-sm sm:text-base md:text-lg text-sky-50/95 leading-relaxed max-w-2xl mx-auto">
-            Have questions about websites, custom AI workflows, or early client availability? Message us directly for honest guidance and clear next steps.
+            Have a repetitive workflow you want automated, or looking for websites, social media, and branding? Message us directly for honest guidance and clear next steps.
           </p>
         </motion.div>
       </div>

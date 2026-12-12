@@ -16,13 +16,13 @@ const storyEvents = [
   {
     step: '03 · The Founding',
     title: 'Floraxen Labs Was Born',
-    desc: 'We launched Floraxen Labs to bridge advanced AI engineering and everyday business execution with measurable ROI.',
+    desc: 'We launched Floraxen Labs as an AI automation agency built to automate anything repetitive while supporting clients with web, social, and branding.',
     cls: 'bg-[#ECFCCB] border-lime-300/80 text-[#000000]',
   },
   {
     step: '04 · The Future',
-    title: '10x Operational Leverage',
-    desc: 'Our goal is simple: equip modern teams with intelligent digital systems that run cleanly 24/7.',
+    title: 'Automate Anything at Scale',
+    desc: 'Our goal is simple: turn every manual workflow across sales, support, and ops into intelligent AI systems running cleanly 24/7.',
     cls: 'bg-[#075985] border-sky-900 text-white',
     dark: true,
   },

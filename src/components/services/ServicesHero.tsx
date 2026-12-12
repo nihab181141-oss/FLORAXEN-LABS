@@ -24,11 +24,11 @@ export default function ServicesHero() {
           <h1 className="font-sugo text-[2.75rem] sm:text-6xl lg:text-[4.5rem] font-black uppercase leading-[0.98] sm:leading-[0.94] tracking-tight mb-4 [text-wrap:balance] text-white max-w-4xl mx-auto">
             AI Automation Services{' '}
             <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
-              built to scale
+              automate anything
             </span>
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium mb-7 leading-relaxed max-w-2xl mx-auto">
-            Stop losing leads and payroll hours to manual tasks. We design, engineer, and deploy reliable websites and AI systems built for measurable business growth.
+            We automate anything repetitive in your business — AI agents, WhatsApp &amp; social DMs, CRM pipelines, and bespoke workflows — alongside conversion-ready websites, social growth, and brand identity.
           </p>
 
           <div className="flex flex-wrap justify-center items-center gap-3.5 mb-9">

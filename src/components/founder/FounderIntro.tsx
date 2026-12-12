@@ -1,12 +1,12 @@
 import { motion } from 'motion/react';
 
 const focusAreas = [
-  'Digital experiences',
-  'Business automation',
-  'AI systems',
-  'Websites',
-  'CRM systems',
-  'Digital infrastructure',
+  'Custom AI Automation',
+  '24/7 AI Agents & Chatbots',
+  'Omnichannel DM Workflows',
+  'CRM & Business Software',
+  'Conversion Websites',
+  'Brand & Social Growth',
 ];
 
 export default function FounderIntro() {
@@ -20,26 +20,19 @@ export default function FounderIntro() {
           transition={{ duration: 0.45 }}
         >
           <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9] mb-5">
-            Building More Than{' '}
-            <span className="font-kage lowercase italic text-[#0284C7]">websites</span>
+            AI Automation First, Full{' '}
+            <span className="font-kage lowercase italic text-[#0284C7]">digital systems</span>
           </h2>
           <p className="text-sm sm:text-base md:text-lg text-body leading-relaxed mb-7 max-w-2xl mx-auto">
-            Floraxen Labs isn&apos;t just about building websites. It&apos;s about the digital experiences, automation, and infrastructure businesses need to actually run — the systems behind the website, not just the website itself.
+            At Floraxen Labs, AI automation is the core business — if your team repeats a task, we can automate it. Alongside custom AI agents and workflows, we craft the websites, CRMs, social marketing, and brand identity behind your growth.
           </p>
 
-          <div className="flex flex-wrap justify-center gap-2.5 mb-8">
-            {focusAreas.map((area) => (
-              <span
-                key={area}
-                className="px-4 py-2 rounded-full bg-sky-50 border border-sky-200/80 text-xs sm:text-sm font-bold text-heading"
-              >
-                {area}
-              </span>
-            ))}
-          </div>
+          <p className="text-xs sm:text-sm font-bold text-heading mb-8 leading-relaxed">
+            {focusAreas.join('  ·  ')}
+          </p>
 
-          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-[#ECFCCB] border border-lime-300/80 text-[#000000]">
-            <span className="font-krisha text-lg sm:text-xl tracking-wide">Build</span>
+          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-[#ECFCCB] border border-lime-300/80 text-[#000000]">
+            <span className="font-krisha text-lg sm:text-xl tracking-wide">Audit</span>
             <span className="text-[#0284C7] font-black">&rarr;</span>
             <span className="font-krisha text-lg sm:text-xl tracking-wide">Automate</span>
             <span className="text-[#0284C7] font-black">&rarr;</span>

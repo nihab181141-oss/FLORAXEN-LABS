@@ -148,26 +148,27 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSiteSettings = {
   },
   navigation: {
     links: [
-      { name: 'Logo & Branding', href: '/logo-branding' },
-      { name: 'Social Media', href: '/social-media' },
       { name: 'AI Automation', href: '/ai-automation' },
       { name: 'Web Development', href: '/web-development' },
+      { name: 'Social Media', href: '/social-media' },
+      { name: 'Logo & Branding', href: '/logo-branding' },
       { name: 'Consulting', href: '/book' },
       { name: 'About', href: '/about' },
       { name: 'Contact', href: '/contact' },
     ],
-    ctaLabel: 'Get Started',
+    ctaLabel: 'Automate With Us',
     ctaHref: '/book',
     footerDescription:
-      'Floraxen Labs builds custom brand identities, social marketing systems, AI automation workflows, and conversion websites for growing businesses.',
+      'Floraxen Labs is an AI automation agency built to automate anything your business runs — custom AI agents, omnichannel bots, and CRM workflows, plus web development, social media, and branding.',
     footerColumns: [
       {
         title: 'Services',
         links: [
-          { name: 'Logo & Branding', href: '/logo-branding' },
-          { name: 'Social Media', href: '/social-media' },
           { name: 'AI Automation', href: '/ai-automation' },
+          { name: 'All AI Capabilities', href: '/services' },
           { name: 'Web Development', href: '/web-development' },
+          { name: 'Social Media', href: '/social-media' },
+          { name: 'Logo & Branding', href: '/logo-branding' },
           { name: 'Consulting', href: '/book' },
           { name: 'Plans & Pricing', href: '/pricing' },
         ],
@@ -177,7 +178,7 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSiteSettings = {
         links: [
           { name: 'About', href: '/about' },
           { name: 'Meet the Founder', href: '/founder' },
-          { name: 'All AI Capabilities', href: '/services' },
+          { name: 'AI Solutions', href: '/solutions' },
           { name: 'Portfolio & Case Studies', href: '/portfolio' },
           { name: 'Free AI Audit', href: '/audit' },
           { name: 'Contact', href: '/contact' },
@@ -200,7 +201,7 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSiteSettings = {
   announcement: {
     enabled: false,
     badge: 'New',
-    text: 'Claim a complimentary AI Workflow & Conversion Audit for your business.',
+    text: 'Claim a complimentary AI Workflow & Automation Audit for your business.',
     ctaLabel: 'Get Free Audit',
     ctaHref: '/audit',
     variant: 'lime',
@@ -209,7 +210,7 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSiteSettings = {
     siteName: 'Floraxen Labs',
     titleTemplate: '%s | Floraxen Labs',
     defaultDescription:
-      'Floraxen Labs is an AI automation and digital solutions studio building AI agents, chatbots, custom websites, brand identities, and social marketing systems.',
+      'Floraxen Labs is an AI automation agency building custom AI agents, chatbots, CRM pipelines, and end-to-end workflow automation — alongside custom websites, social marketing, and branding.',
     defaultOgImage: `${CONTACT_INFO.websiteUrl}/og-image.jpg`,
     canonicalBase: CONTACT_INFO.websiteUrl,
   },

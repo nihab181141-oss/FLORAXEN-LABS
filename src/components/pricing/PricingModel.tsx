@@ -139,10 +139,10 @@ export default function PricingModel() {
         {/* Intro + Currency Switcher */}
         <motion.div {...fadeUp} transition={{ duration: 0.45 }} className="text-center max-w-2xl mx-auto mb-6">
           <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-2.5">
-            Exclusive Early Client Program · First 50 Qualified Clients
+            AI Automation First · First 50 Qualified Clients
           </p>
           <p className="text-body leading-relaxed">
-            Transparent pricing across Websites, AI Automation, Logo &amp; Brand Identity, and Social Media Marketing. Select your market currency below.
+            Transparent BDT, USD, and EUR pricing led by AI Automation &amp; Custom AI Systems — alongside Websites, Social Media Marketing, and Brand Identity.
           </p>
         </motion.div>
         <div className="flex justify-center mb-7">
@@ -152,11 +152,11 @@ export default function PricingModel() {
         {/* Category nav */}
         <div className="flex flex-wrap justify-center gap-3 mb-14 sm:mb-16 text-xs sm:text-sm font-bold">
           {[
-            { id: 'websites', label: 'Websites' },
             { id: 'automation', label: 'AI Automation' },
-            { id: 'logo-branding', label: 'Logo & Branding' },
-            { id: 'social-media', label: 'Social Media' },
             { id: 'ai-software', label: 'AI & Software' },
+            { id: 'websites', label: 'Websites' },
+            { id: 'social-media', label: 'Social Media' },
+            { id: 'logo-branding', label: 'Logo & Branding' },
             { id: 'doctor-portfolio', label: 'Doctor Portfolio' },
           ].map((cat) => (
             <a
@@ -169,128 +169,16 @@ export default function PricingModel() {
           ))}
         </div>
 
-        {/* ---------------- 1. WEBSITES ---------------- */}
-        <div className="mb-20">
-          <SectionHeader
-            id="websites"
-            eyebrow="Websites"
-            title="Modern Websites, Priced Fairly"
-            serviceLink={{ label: 'Explore Web Development & 9 Build Categories', to: '/web-development' }}
-          />
-
-          <motion.div {...fadeUp} transition={{ duration: 0.45 }} className="max-w-6xl mx-auto mb-10">
-            <div className="text-center mb-6">
-              <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-1.5">
-                Special Launch Pricing · Best for Growing Teams
-              </p>
-              <h3 className="font-krisha text-2xl sm:text-3xl tracking-wide text-heading leading-snug">Business Website</h3>
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
-              {businessWebsiteTiers.map((tier, idx) => {
-                const popular = Boolean(tier.recommended);
-                const isLime = idx === 2;
-                return (
-                  <div
-                    key={tier.id}
-                    className={cn(
-                      'rounded-3xl p-6 sm:p-7 flex flex-col bento-tile min-w-0',
-                      popular
-                        ? 'bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#075985] border-[#0284C7]/40 text-white shadow-[0_14px_34px_rgba(30,73,99,0.18)]'
-                        : isLime
-                          ? 'bg-[#CEFB3D] border-lime-400 text-heading'
-                          : 'bg-white border-slate-200/90 text-heading shadow-sm'
-                    )}
-                  >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
-                      <h4 className="font-krisha text-2xl tracking-wide leading-[1.1] break-words min-w-0">{tier.name}</h4>
-                      {popular && (
-                        <span className="text-xs font-extrabold text-[#CEFB3D] shrink-0">
-                          Popular
-                        </span>
-                      )}
-                    </div>
-                    <p className={cn('text-sm font-semibold mb-5', popular ? 'text-sky-100' : 'text-[#0284C7]')}>
-                      {tier.pages}
-                    </p>
-                    <div className="mb-6 pb-5 border-b border-current/15">
-                      <div className="font-sugo text-4xl sm:text-5xl xl:text-[3.5rem] font-black tabular-nums leading-[0.98] break-words">
-                        <AnimatedPrice
-                          currencyKey={`${tier.id}-${currency}`}
-                          value={
-                            <span className={popular ? 'text-[#CEFB3D]' : 'text-heading'}>
-                              {tier.price[currency]}
-                            </span>
-                          }
-                        />
-                      </div>
-                      <div
-                        className="mt-3.5 flex flex-wrap items-center gap-1.5"
-                        aria-label={`${tier.name} prices in BDT, USD, and EUR`}
-                      >
-                        {CURRENCIES.map((code) => {
-                          const isActive = currency === code;
-                          return (
-                            <button
-                              key={code}
-                              type="button"
-                              onClick={() => setCurrency(code)}
-                              className={cn(
-                                'px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums transition-all cursor-pointer',
-                                popular
-                                  ? isActive
-                                    ? 'bg-[#CEFB3D] text-[#000000]'
-                                    : 'bg-white/15 text-sky-100 hover:bg-white/25'
-                                  : isLime
-                                    ? isActive
-                                      ? 'bg-[#075985] text-[#CEFB3D]'
-                                      : 'bg-[#075985]/10 text-[#000000]/80 hover:bg-[#075985]/20'
-                                    : isActive
-                                      ? 'bg-[#0284C7] text-white'
-                                      : 'bg-sky-50 text-slate-700 hover:bg-sky-100'
-                              )}
-                            >
-                              {code} {tier.price[code]}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                    <Link
-                      to="/web-development#inquiry-form"
-                      className={cn(
-                        'mt-auto flex items-center justify-center w-full py-3 px-5 rounded-full text-center text-xs sm:text-sm font-extrabold transition-all leading-snug min-h-[44px]',
-                        popular
-                          ? 'bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000]'
-                          : isLime
-                            ? 'bg-[#075985] hover:bg-[#0284C7] text-[#CEFB3D]'
-                            : 'bg-[#0284C7] hover:bg-[#075985] text-white'
-                      )}
-                    >
-                      Choose {tier.name}
-                    </Link>
-                  </div>
-                );
-              })}
-            </div>
-          </motion.div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 max-w-6xl mx-auto">
-            {websiteServices.map((service, i) => (
-              <ServiceCard key={service.id} service={service} index={i} />
-            ))}
-          </div>
-        </div>
-
-        {/* ---------------- 2. AUTOMATION ---------------- */}
+        {/* ---------------- 1. AUTOMATION ---------------- */}
         <div className="mb-20">
           <SectionHeader
             id="automation"
-            eyebrow="Automation"
+            eyebrow="Flagship AI Automation"
             title="One Automation System. Multiple Channels."
             serviceLink={{ label: 'Explore Full AI Automation Workflows & Demo', to: '/ai-automation' }}
           />
           <motion.p {...fadeUp} transition={{ duration: 0.45 }} className="text-center text-body max-w-2xl mx-auto -mt-4 mb-8 text-sm sm:text-base leading-relaxed">
-            Floraxen Labs automates business communication and workflows across WhatsApp, Instagram, Facebook, LinkedIn, X/Twitter, email, and other supported channels.
+            We automate anything repetitive across WhatsApp, Instagram, Facebook, LinkedIn, X/Twitter, email, calendars, and internal CRM pipelines.
           </motion.p>
 
           <motion.div
@@ -448,122 +336,125 @@ export default function PricingModel() {
           </div>
         </div>
 
-        {/* ---------------- 3. LOGO DESIGN & BRAND IDENTITY ---------------- */}
+        {/* ---------------- 2. AI & SOFTWARE ---------------- */}
+        <div className="mb-20">
+          <SectionHeader id="ai-software" eyebrow="Custom AI & Software" title="Systems Built Around Your Business" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 max-w-5xl mx-auto">
+            {aiSoftwareServices.map((service, i) => (
+              <ServiceCard key={service.id} service={service} index={i} />
+            ))}
+          </div>
+        </div>
+
+        {/* ---------------- 3. WEBSITES ---------------- */}
         <div className="mb-20">
           <SectionHeader
-            id="logo-branding"
-            eyebrow="Branding"
-            title="Logo Design & Brand Identity"
-            serviceLink={{ label: 'View Full Brand Deliverables & Start Brand Brief', to: '/logo-branding' }}
+            id="websites"
+            eyebrow="Web Development Division"
+            title="Modern Websites, Priced Fairly"
+            serviceLink={{ label: 'Explore Web Development & 9 Build Categories', to: '/web-development' }}
           />
-          <motion.p {...fadeUp} transition={{ duration: 0.45 }} className="text-center text-body max-w-2xl mx-auto -mt-4 mb-8 text-sm sm:text-base leading-relaxed">
-            One-time custom logo &amp; visual identity packages with light/dark &amp; monochrome lockups, editable SVG vectors, and brand guidelines.
-          </motion.p>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 max-w-6xl mx-auto items-stretch">
-            {logoDesignTiers.map((tier, idx) => {
-              const popular = Boolean(tier.recommended);
-              const isLime = idx === 2;
-              return (
-                <motion.div
-                  key={tier.id}
-                  {...fadeUp}
-                  transition={{ duration: 0.4, delay: idx * 0.05 }}
-                  className={cn(
-                    'rounded-3xl p-6 sm:p-7 flex flex-col bento-tile min-w-0',
-                    popular
-                      ? 'bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#075985] border-[#0284C7]/40 text-white shadow-[0_14px_34px_rgba(30,73,99,0.18)]'
-                      : isLime
-                        ? 'bg-[#CEFB3D] border-lime-400 text-heading'
-                        : 'bg-white border-slate-200/90 text-heading shadow-sm'
-                  )}
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-                    <h3 className="font-krisha text-2xl tracking-wide leading-[1.1] break-words min-w-0">{tier.name}</h3>
-                    {popular && <span className="text-xs font-extrabold text-[#CEFB3D] shrink-0">Recommended</span>}
-                  </div>
-                  <p className={cn('text-sm leading-relaxed mb-5', popular ? 'text-sky-100/90' : 'text-body')}>
-                    {tier.subtitle}
-                  </p>
-
-                  <div className="mb-6 pb-5 border-b border-current/15">
-                    <div className="flex items-baseline flex-wrap gap-x-2">
-                      <AnimatedPrice
-                        currencyKey={`pricing-logo-${tier.id}-${currency}`}
-                        value={
-                          <span className={cn('font-sugo text-4xl sm:text-5xl xl:text-[3.5rem] font-black tabular-nums leading-[0.98] break-words', popular ? 'text-[#CEFB3D]' : 'text-heading')}>
-                            {tier.price[currency]}
-                          </span>
-                        }
-                      />
-                      <span className={cn('text-xs font-extrabold uppercase', popular ? 'text-sky-100/90' : 'text-body')}>
-                        {tier.billingCycle}
-                      </span>
-                    </div>
-                    <p className={cn('mt-2.5 text-xs font-bold leading-relaxed', popular ? 'text-sky-100' : 'text-heading/80')}>
-                      {tier.deliveryTime} · {tier.revisions}
-                    </p>
-                    <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
-                      {CURRENCIES.map((code) => {
-                        const isActive = currency === code;
-                        return (
-                          <button
-                            key={code}
-                            type="button"
-                            onClick={() => setCurrency(code)}
-                            className={cn(
-                              'px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums transition-all cursor-pointer',
-                              popular
-                                ? isActive
-                                  ? 'bg-[#CEFB3D] text-[#000000]'
-                                  : 'bg-white/15 text-sky-100 hover:bg-white/25'
-                                : isLime
-                                  ? isActive
-                                    ? 'bg-[#075985] text-[#CEFB3D]'
-                                    : 'bg-[#075985]/10 text-[#000000]/80 hover:bg-[#075985]/20'
-                                  : isActive
-                                    ? 'bg-[#0284C7] text-white'
-                                    : 'bg-sky-50 text-slate-700 hover:bg-sky-100'
-                            )}
-                          >
-                            {code} {tier.price[code]}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <ul className="space-y-2.5 mb-6 flex-1">
-                    {tier.deliverables.map((feat) => (
-                      <li key={feat} className="flex items-start gap-2.5 text-xs sm:text-sm font-semibold leading-snug">
-                        <Check className={cn('w-4 h-4 shrink-0 mt-0.5', popular ? 'text-[#CEFB3D]' : 'text-heading')} aria-hidden="true" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {tier.fileFormats && (
-                    <p className={cn('text-xs font-bold mb-6 pt-3.5 border-t border-current/15 leading-relaxed', popular ? 'text-sky-100/90' : 'text-heading/80')}>
-                      Formats: {tier.fileFormats.join(' · ')}
-                    </p>
-                  )}
-
-                  <Link
-                    to="/logo-branding#inquiry-form"
+          <motion.div {...fadeUp} transition={{ duration: 0.45 }} className="max-w-6xl mx-auto mb-10">
+            <div className="text-center mb-6">
+              <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0284C7] mb-1.5">
+                Special Launch Pricing · Best for Growing Teams
+              </p>
+              <h3 className="font-krisha text-2xl sm:text-3xl tracking-wide text-heading leading-snug">Business Website</h3>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
+              {businessWebsiteTiers.map((tier, idx) => {
+                const popular = Boolean(tier.recommended);
+                const isLime = idx === 2;
+                return (
+                  <div
+                    key={tier.id}
                     className={cn(
-                      'mt-auto flex items-center justify-center w-full py-3 px-5 rounded-full text-center text-xs sm:text-sm font-extrabold transition-all leading-snug min-h-[44px]',
+                      'rounded-3xl p-6 sm:p-7 flex flex-col bento-tile min-w-0',
                       popular
-                        ? 'bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000]'
+                        ? 'bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#075985] border-[#0284C7]/40 text-white shadow-[0_14px_34px_rgba(30,73,99,0.18)]'
                         : isLime
-                          ? 'bg-[#075985] hover:bg-[#0284C7] text-[#CEFB3D]'
-                          : 'bg-[#0284C7] hover:bg-[#075985] text-white'
+                          ? 'bg-[#CEFB3D] border-lime-400 text-heading'
+                          : 'bg-white border-slate-200/90 text-heading shadow-sm'
                     )}
                   >
-                    Choose {tier.name}
-                  </Link>
-                </motion.div>
-              );
-            })}
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
+                      <h4 className="font-krisha text-2xl tracking-wide leading-[1.1] break-words min-w-0">{tier.name}</h4>
+                      {popular && (
+                        <span className="text-xs font-extrabold text-[#CEFB3D] shrink-0">
+                          Popular
+                        </span>
+                      )}
+                    </div>
+                    <p className={cn('text-sm font-semibold mb-5', popular ? 'text-sky-100' : 'text-[#0284C7]')}>
+                      {tier.pages}
+                    </p>
+                    <div className="mb-6 pb-5 border-b border-current/15">
+                      <div className="font-sugo text-4xl sm:text-5xl xl:text-[3.5rem] font-black tabular-nums leading-[0.98] break-words">
+                        <AnimatedPrice
+                          currencyKey={`${tier.id}-${currency}`}
+                          value={
+                            <span className={popular ? 'text-[#CEFB3D]' : 'text-heading'}>
+                              {tier.price[currency]}
+                            </span>
+                          }
+                        />
+                      </div>
+                      <div
+                        className="mt-3.5 flex flex-wrap items-center gap-1.5"
+                        aria-label={`${tier.name} prices in BDT, USD, and EUR`}
+                      >
+                        {CURRENCIES.map((code) => {
+                          const isActive = currency === code;
+                          return (
+                            <button
+                              key={code}
+                              type="button"
+                              onClick={() => setCurrency(code)}
+                              className={cn(
+                                'px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums transition-all cursor-pointer',
+                                popular
+                                  ? isActive
+                                    ? 'bg-[#CEFB3D] text-[#000000]'
+                                    : 'bg-white/15 text-sky-100 hover:bg-white/25'
+                                  : isLime
+                                    ? isActive
+                                      ? 'bg-[#075985] text-[#CEFB3D]'
+                                      : 'bg-[#075985]/10 text-[#000000]/80 hover:bg-[#075985]/20'
+                                    : isActive
+                                      ? 'bg-[#0284C7] text-white'
+                                      : 'bg-sky-50 text-slate-700 hover:bg-sky-100'
+                              )}
+                            >
+                              {code} {tier.price[code]}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <Link
+                      to="/web-development#inquiry-form"
+                      className={cn(
+                        'mt-auto flex items-center justify-center w-full py-3 px-5 rounded-full text-center text-xs sm:text-sm font-extrabold transition-all leading-snug min-h-[44px]',
+                        popular
+                          ? 'bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000]'
+                          : isLime
+                            ? 'bg-[#075985] hover:bg-[#0284C7] text-[#CEFB3D]'
+                            : 'bg-[#0284C7] hover:bg-[#075985] text-white'
+                      )}
+                    >
+                      Choose {tier.name}
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 max-w-6xl mx-auto">
+            {websiteServices.map((service, i) => (
+              <ServiceCard key={service.id} service={service} index={i} />
+            ))}
           </div>
         </div>
 
@@ -691,13 +582,122 @@ export default function PricingModel() {
           </div>
         </div>
 
-        {/* ---------------- 5. AI & SOFTWARE ---------------- */}
+        {/* ---------------- 5. LOGO DESIGN & BRAND IDENTITY ---------------- */}
         <div className="mb-20">
-          <SectionHeader id="ai-software" eyebrow="AI & Software" title="Systems Built Around Your Business" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 max-w-5xl mx-auto">
-            {aiSoftwareServices.map((service, i) => (
-              <ServiceCard key={service.id} service={service} index={i} />
-            ))}
+          <SectionHeader
+            id="logo-branding"
+            eyebrow="Branding"
+            title="Logo Design & Brand Identity"
+            serviceLink={{ label: 'View Full Brand Deliverables & Start Brand Brief', to: '/logo-branding' }}
+          />
+          <motion.p {...fadeUp} transition={{ duration: 0.45 }} className="text-center text-body max-w-2xl mx-auto -mt-4 mb-8 text-sm sm:text-base leading-relaxed">
+            One-time custom logo &amp; visual identity packages with light/dark &amp; monochrome lockups, editable SVG vectors, and brand guidelines.
+          </motion.p>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 max-w-6xl mx-auto items-stretch">
+            {logoDesignTiers.map((tier, idx) => {
+              const popular = Boolean(tier.recommended);
+              const isLime = idx === 2;
+              return (
+                <motion.div
+                  key={tier.id}
+                  {...fadeUp}
+                  transition={{ duration: 0.4, delay: idx * 0.05 }}
+                  className={cn(
+                    'rounded-3xl p-6 sm:p-7 flex flex-col bento-tile min-w-0',
+                    popular
+                      ? 'bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#075985] border-[#0284C7]/40 text-white shadow-[0_14px_34px_rgba(30,73,99,0.18)]'
+                      : isLime
+                        ? 'bg-[#CEFB3D] border-lime-400 text-heading'
+                        : 'bg-white border-slate-200/90 text-heading shadow-sm'
+                  )}
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+                    <h3 className="font-krisha text-2xl tracking-wide leading-[1.1] break-words min-w-0">{tier.name}</h3>
+                    {popular && <span className="text-xs font-extrabold text-[#CEFB3D] shrink-0">Recommended</span>}
+                  </div>
+                  <p className={cn('text-sm leading-relaxed mb-5', popular ? 'text-sky-100/90' : 'text-body')}>
+                    {tier.subtitle}
+                  </p>
+
+                  <div className="mb-6 pb-5 border-b border-current/15">
+                    <div className="flex items-baseline flex-wrap gap-x-2">
+                      <AnimatedPrice
+                        currencyKey={`pricing-logo-${tier.id}-${currency}`}
+                        value={
+                          <span className={cn('font-sugo text-4xl sm:text-5xl xl:text-[3.5rem] font-black tabular-nums leading-[0.98] break-words', popular ? 'text-[#CEFB3D]' : 'text-heading')}>
+                            {tier.price[currency]}
+                          </span>
+                        }
+                      />
+                      <span className={cn('text-xs font-extrabold uppercase', popular ? 'text-sky-100/90' : 'text-body')}>
+                        {tier.billingCycle}
+                      </span>
+                    </div>
+                    <p className={cn('mt-2.5 text-xs font-bold leading-relaxed', popular ? 'text-sky-100' : 'text-heading/80')}>
+                      {tier.deliveryTime} · {tier.revisions}
+                    </p>
+                    <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+                      {CURRENCIES.map((code) => {
+                        const isActive = currency === code;
+                        return (
+                          <button
+                            key={code}
+                            type="button"
+                            onClick={() => setCurrency(code)}
+                            className={cn(
+                              'px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums transition-all cursor-pointer',
+                              popular
+                                ? isActive
+                                  ? 'bg-[#CEFB3D] text-[#000000]'
+                                  : 'bg-white/15 text-sky-100 hover:bg-white/25'
+                                : isLime
+                                  ? isActive
+                                    ? 'bg-[#075985] text-[#CEFB3D]'
+                                    : 'bg-[#075985]/10 text-[#000000]/80 hover:bg-[#075985]/20'
+                                  : isActive
+                                    ? 'bg-[#0284C7] text-white'
+                                    : 'bg-sky-50 text-slate-700 hover:bg-sky-100'
+                            )}
+                          >
+                            {code} {tier.price[code]}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <ul className="space-y-2.5 mb-6 flex-1">
+                    {tier.deliverables.map((feat) => (
+                      <li key={feat} className="flex items-start gap-2.5 text-xs sm:text-sm font-semibold leading-snug">
+                        <Check className={cn('w-4 h-4 shrink-0 mt-0.5', popular ? 'text-[#CEFB3D]' : 'text-heading')} aria-hidden="true" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {tier.fileFormats && (
+                    <p className={cn('text-xs font-bold mb-6 pt-3.5 border-t border-current/15 leading-relaxed', popular ? 'text-sky-100/90' : 'text-heading/80')}>
+                      Formats: {tier.fileFormats.join(' · ')}
+                    </p>
+                  )}
+
+                  <Link
+                    to="/logo-branding#inquiry-form"
+                    className={cn(
+                      'mt-auto flex items-center justify-center w-full py-3 px-5 rounded-full text-center text-xs sm:text-sm font-extrabold transition-all leading-snug min-h-[44px]',
+                      popular
+                        ? 'bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000]'
+                        : isLime
+                          ? 'bg-[#075985] hover:bg-[#0284C7] text-[#CEFB3D]'
+                          : 'bg-[#0284C7] hover:bg-[#075985] text-white'
+                    )}
+                  >
+                    Choose {tier.name}
+                  </Link>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
 

@@ -21,13 +21,13 @@ export default function PricingHero() {
           transition={{ duration: 0.45 }}
         >
           <h1 className="font-sugo text-[2.75rem] sm:text-6xl lg:text-[4.5rem] font-black uppercase leading-[0.98] sm:leading-[0.94] tracking-tight mb-4 [text-wrap:balance] text-white max-w-4xl mx-auto">
-            Simple, Transparent{' '}
+            AI Automation &amp; Agency{' '}
             <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
               pricing
             </span>
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-7">
-            Exclusive Early Client launch rates with clear project scope — engineered so your websites and AI workflows pay for themselves in reclaimed hours and captured leads.
+            Exclusive Early Client rates for custom AI automation, 24/7 omnichannel bots, websites, social growth, and brand identity — built so every workflow pays for itself in reclaimed hours.
           </p>
 
           <div className="flex flex-wrap justify-center items-center gap-3.5 mb-9">

@@ -5,12 +5,16 @@ import { cn } from '@/lib/utils';
 
 const faqs = [
   {
-    q: 'What is AI Automation, and how does it help my business?',
-    a: 'AI Automation uses dependable software workflows and trained assistants to handle repetitive tasks — replying to inquiries in seconds, qualifying leads, updating your CRM, and booking calls so your team stays focused on high-value client work.',
+    q: 'What processes can your AI automation agency automate for my business?',
+    a: 'Almost anything repeatable across sales, WhatsApp & social DMs, customer support, CRM updates, calendar booking, invoicing, reporting, or custom internal APIs — if your team handles it manually, we can build an AI workflow around it.',
+  },
+  {
+    q: 'Do you still build websites, handle social media, and design logos?',
+    a: 'Yes. AI automation is our core business, and our studio also builds high-converting websites, custom CRMs, social media marketing systems, and brand identities so your digital foundation works seamlessly with your automations.',
   },
   {
     q: 'How long does setup take?',
-    a: 'Most custom websites, AI chatbots, and omnichannel automation workflows launch within 7 to 14 days — engineered cleanly around your tools with zero disruption to ongoing operations.',
+    a: 'Most AI agents, omnichannel automation workflows, and custom integrations launch within 7 to 14 days — engineered cleanly around your existing tools with zero disruption to ongoing operations.',
   },
   {
     q: 'Do you provide support after launch?',
@@ -21,12 +25,8 @@ const faqs = [
     a: 'Yes. We unify WhatsApp, Instagram DMs, Facebook Messenger, Email, and your CRM into one reliable omnichannel system so no inquiry ever slips through the cracks.',
   },
   {
-    q: 'Can you upgrade or automate our existing website?',
-    a: 'Yes — without rebuilding from scratch. We plug AI chat, instant lead capture, calendar scheduling, and CRM webhooks directly into your current website or CMS.',
-  },
-  {
     q: 'Can you build custom AI agents around our exact workflow?',
-    a: 'Yes. Beyond standard chat, we design tailor-made AI agents and custom business software built specifically around your sales pipeline, booking rules, and internal processes.',
+    a: 'Yes. Beyond standard chat, we engineer bespoke AI agents, AI business employees, and custom software tailored specifically to your sales pipeline, approval rules, and internal processes.',
   },
 ];
 
