@@ -38,7 +38,7 @@ export default function Navbar() {
             </Link>
 
             {/* Zone 2: Centered Readable Single-Line Desktop Links */}
-            <nav aria-label="Primary" className="hidden lg:flex items-center gap-3.5 xl:gap-6 min-w-0">
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-2.5 xl:gap-4.5 min-w-0">
               {navLinks.map((link) => {
                 const safeHref = sanitizeUrl(link.href, '/');
                 const active = location.pathname === safeHref;
@@ -51,7 +51,7 @@ export default function Navbar() {
                     onTouchStart={safeHref === '/projects' ? warmupPublishedProjectsShowcase : undefined}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'relative text-[13px] xl:text-sm font-bold transition-colors whitespace-nowrap shrink-0 py-1.5',
+                      'relative text-[12px] xl:text-[13.5px] font-bold transition-colors whitespace-nowrap shrink-0 py-1.5',
                       useLightText
                         ? active
                           ? 'text-[#CEFB3D]'

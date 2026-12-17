@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import PageVoiceConcierge from './PageVoiceConcierge';
 import ScrollManager from '../ScrollManager';
 import { useCms } from '@/context/CmsContext';
 import { SmartLink } from '@/puck/components/helpers';
@@ -66,6 +67,7 @@ export default function Layout() {
         </main>
         <Footer />
       </div>
+      <PageVoiceConcierge />
     </div>
   );
 }

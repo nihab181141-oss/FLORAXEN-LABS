@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
   ArrowRight, Bot, MessageSquare, Users, Workflow, Mail, Calendar, Target,
-  BrainCircuit, Code2, Globe, Wrench, RefreshCw, Wand2, Share2, Send,
+  BrainCircuit, Code2, Globe, Wrench, RefreshCw, Wand2, Share2, Send, PhoneCall,
   UserCog, Database, Settings2, Rocket, Stethoscope, Linkedin, Twitter, Check,
 } from 'lucide-react';
 import { SiWhatsapp, SiFacebook, SiInstagram } from 'react-icons/si';
@@ -19,6 +19,8 @@ interface Service {
   title: string;
   who: string;
   benefits: string[];
+  href?: string;
+  ctaLabel?: string;
 }
 
 const services: Service[] = [
@@ -36,6 +38,15 @@ const services: Service[] = [
     title: 'AI Agents',
     who: 'For teams that need more than a chatbot. We build task-specific AI agents that handle sales, support, research, or internal work end-to-end.',
     benefits: ['Sales Agent', 'Customer Support Agent', 'Internal Knowledge Agent', 'Research Agent', 'Workflow Assistant'],
+  },
+  {
+    icon: PhoneCall,
+    category: 'AI Systems',
+    title: 'AI Voice Agents',
+    who: 'Intelligent AI voice agents built to answer calls, assist customers, schedule appointments, manage reservations, and escalate to human teams 24/7.',
+    benefits: ['24/7 AI call answering', 'Appointment & reservation logic', 'CRM & calendar sync', 'Human call transfer'],
+    href: '/voice-agents',
+    ctaLabel: 'Explore Voice Agents',
   },
   {
     icon: MessageSquare,
@@ -318,14 +329,14 @@ export default function ServiceGrid() {
                 </ul>
 
                 <Link
-                  to="/book"
+                  to={service.href || '/book'}
                   className={`mt-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold transition-all text-center leading-snug min-h-[42px] ${
                     isDarkSurface
                       ? 'bg-[#CEFB3D] text-[#000000] hover:bg-[#BEF264]'
                       : 'bg-sky-100/90 text-[#000000] hover:bg-[#0284C7] hover:text-white'
                   }`}
                 >
-                  <span>Start Your Project</span>
+                  <span>{service.ctaLabel || 'Start Your Project'}</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 </Link>
               </motion.div>

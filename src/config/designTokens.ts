@@ -149,6 +149,7 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSiteSettings = {
   navigation: {
     links: [
       { name: 'AI Automation', href: '/ai-automation' },
+      { name: 'Voice Agents', href: '/voice-agents' },
       { name: 'Web Development', href: '/web-development' },
       { name: 'Projects', href: '/projects' },
       { name: 'Social Media', href: '/social-media' },
@@ -166,6 +167,7 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSiteSettings = {
         title: 'Services',
         links: [
           { name: 'AI Automation', href: '/ai-automation' },
+          { name: 'Voice Agents', href: '/voice-agents' },
           { name: 'All AI Capabilities', href: '/services' },
           { name: 'Web Development', href: '/web-development' },
           { name: 'Social Media', href: '/social-media' },
@@ -217,7 +219,7 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSiteSettings = {
     canonicalBase: CONTACT_INFO.websiteUrl,
   },
   updatedBy: CONTACT_INFO.email,
-  version: 3,
+  version: 4,
 };
 
 export type SectionSurfaceToken = 'white' | 'mist' | 'sky-hero' | 'sky-compact' | 'cobalt' | 'dark' | 'lime-tint';

@@ -40,6 +40,25 @@ const staticPages = [
     priority: '0.9',
   },
   {
+    path: '/voice-agents',
+    title: 'Voice Agents | Custom AI Voice Automation | Floraxen Labs',
+    description: 'Discover custom AI Voice Agents by Floraxen Labs. Automate business calls, customer support, appointments, reservations and voice workflows with intelligent AI solutions.',
+    keywords: 'AI Voice Agents, AI Voice Automation, AI Phone Receptionist, Business Call Automation, AI Customer Support, AI Appointment Booking, Custom Voice AI Solutions, AI Receptionist for Hotels, AI Voice Agent for Businesses',
+    priority: '0.9',
+    extraSchemas: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: 'Custom AI Voice Agents & Business Call Automation',
+        serviceType: 'AI Voice Automation & Phone Receptionist Systems',
+        description: 'Custom-built AI voice agents that answer incoming calls, conduct natural conversations, schedule appointments, manage reservations, qualify leads, and integrate with business systems.',
+        url: `${siteUrl}/voice-agents`,
+        provider: { '@id': `${siteUrl}/#organization` },
+        areaServed: 'Worldwide',
+      },
+    ],
+  },
+  {
     path: '/web-development',
     title: 'Web Development & Digital Platforms | Floraxen Labs',
     description: 'Custom websites, landing pages, e-commerce, hotel booking portals, custom CRMs, website fixes, and web applications in BDT, USD, and EUR.',
@@ -138,6 +157,7 @@ function breadcrumbSchema(route, title, breadcrumbName = title) {
     'logo-branding': 'Logo & Branding',
     'social-media': 'Social Media',
     'ai-automation': 'AI Automation',
+    'voice-agents': 'Voice Agents',
     'web-development': 'Web Development',
     services: 'Services',
     solutions: 'Solutions',

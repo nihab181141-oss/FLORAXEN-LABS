@@ -10,6 +10,7 @@ const corePages = [
   { label: 'Logo & Brand Identity', to: '/logo-branding', desc: 'Bespoke logos, monochrome & responsive lockups, vector SVGs, and brand guidelines.' },
   { label: 'Social Media Marketing', to: '/social-media', desc: 'Monthly content planning, Reels editing, community care, and Meta/Google ads.' },
   { label: 'AI Automation', to: '/ai-automation', desc: '24/7 WhatsApp, Instagram, Messenger, CRM, and AI agent workflow systems.' },
+  { label: 'Voice Agents', to: '/voice-agents', desc: 'Custom AI phone receptionists, voice automation, call routing, and booking workflows.' },
   { label: 'Web Development', to: '/web-development', desc: 'Landing pages, business websites, e-commerce, booking portals, custom CRMs & fixes.' },
   { label: 'Services', to: '/services', desc: '25+ website, AI agent, chatbot, and workflow automation services.' },
   { label: 'Solutions', to: '/solutions', desc: 'Ready-to-deploy systems for support, sales, and operations.' },

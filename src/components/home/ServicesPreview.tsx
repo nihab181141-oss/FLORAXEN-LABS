@@ -168,6 +168,8 @@ export default function ServicesPreview() {
             <span className="text-heading">Dedicated divisions:</span>
             <Link to="/ai-automation" className="text-[#0284C7] hover:underline">AI Automation</Link>
             <span aria-hidden="true">·</span>
+            <Link to="/voice-agents" className="text-[#0284C7] hover:underline">Voice Agents</Link>
+            <span aria-hidden="true">·</span>
             <Link to="/web-development" className="hover:text-[#0284C7] transition-colors">Web Development</Link>
             <span aria-hidden="true">·</span>
             <Link to="/social-media" className="hover:text-[#0284C7] transition-colors">Social Media</Link>

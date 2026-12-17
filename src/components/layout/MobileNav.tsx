@@ -10,6 +10,7 @@ import { warmupPublishedProjectsShowcase } from '@/lib/projectsPrefetch';
 const mainLinks = [
   { name: 'Home', href: '/' },
   { name: 'AI Automation', href: '/ai-automation' },
+  { name: 'Voice Agents', href: '/voice-agents' },
   { name: 'All Capabilities', href: '/services' },
   { name: 'AI Solutions', href: '/solutions' },
   { name: 'Web Development', href: '/web-development' },

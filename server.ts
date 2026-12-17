@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer as createViteServer } from 'vite';
 import { handleContactSubmission } from './server/contactService.js';
+import { checkMeetingAvailability } from './server/availabilityService.js';
 import {
   checkWebsitePreviewability,
   proxySafeImage,
@@ -54,6 +55,21 @@ async function startServer() {
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
+  });
+
+  app.get('/api/availability', async (req, res) => {
+    try {
+      const rawDate = typeof req.query.date === 'string' ? req.query.date : undefined;
+      const result = await checkMeetingAvailability(rawDate);
+      res.status(result.statusCode).json(result.body);
+    } catch (error) {
+      console.error('Unhandled /api/availability error:', error);
+      res.status(500).json({
+        ok: false,
+        googleCalendarConfigured: false,
+        error: 'Unable to check consultation availability right now.',
+      });
+    }
   });
 
   app.post('/api/contact', async (req, res) => {
@@ -181,7 +197,7 @@ async function startServer() {
     });
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    const ASSET_EXTENSION_REGEX = /\.(?:js|mjs|cjs|css|map|png|jpe?g|webp|gif|avif|svg|ico|woff2?|ttf|eot|json|xml|txt)$/i;
+    const ASSET_EXTENSION_REGEX = /\.(?:js|mjs|cjs|css|map|png|jpe?g|webp|gif|avif|svg|ico|woff2?|ttf|eot|json|xml|txt|mp3|wav)$/i;
 
     app.use(
       express.static(distDir, {

@@ -862,7 +862,7 @@ export async function saveGlobalSiteSettings(settings: GlobalSiteSettings): Prom
   const cleanSettings: GlobalSiteSettings = {
     theme: stripUndefined(settings.theme),
     navigation: {
-      links: (settings.navigation.links || []).slice(0, 8).map((l) => ({
+      links: (settings.navigation.links || []).slice(0, 10).map((l) => ({
         name: sanitizeText(l.name, 40),
         href: sanitizeUrl(l.href, '/'),
       })),
@@ -1049,10 +1049,12 @@ export function subscribeGlobalSettings(
       const savedLinks = data.navigation?.links || [];
       const hasDedicatedServiceLinks = savedLinks.some((l) => l.href === '/logo-branding');
       const hasProjectsLink = savedLinks.some((l) => l.href === '/projects');
+      const hasVoiceAgentsLink = savedLinks.some((l) => l.href === '/voice-agents');
       const isLegacyNav = (data.version || 1) < 2 && !hasDedicatedServiceLinks;
       const shouldAppendProjects = (data.version || 1) < 3 && !isLegacyNav && !hasProjectsLink;
+      const shouldAppendVoiceAgents = (data.version || 1) < 4 && !isLegacyNav && !hasVoiceAgentsLink;
 
-      const resolvedLinks = isLegacyNav
+      let resolvedLinks = isLegacyNav
         ? DEFAULT_GLOBAL_SETTINGS.navigation.links
         : shouldAppendProjects
           ? [
@@ -1064,16 +1066,31 @@ export function subscribeGlobalSettings(
             ? savedLinks
             : DEFAULT_GLOBAL_SETTINGS.navigation.links;
 
+      if (shouldAppendVoiceAgents && !resolvedLinks.some((l) => l.href === '/voice-agents')) {
+        resolvedLinks = [
+          ...resolvedLinks.slice(0, 1),
+          { name: 'Voice Agents', href: '/voice-agents' },
+          ...resolvedLinks.slice(1),
+        ];
+      }
+
       const resolvedFooterColumns = isLegacyNav
         ? DEFAULT_GLOBAL_SETTINGS.navigation.footerColumns
         : (data.navigation?.footerColumns || DEFAULT_GLOBAL_SETTINGS.navigation.footerColumns).map(
-            (col, idx) =>
-              idx === 1 && shouldAppendProjects && !col.links.some((l) => l.href === '/projects')
-                ? {
-                    ...col,
-                    links: [{ name: 'Our Projects', href: '/projects' }, ...col.links],
-                  }
-                : col
+            (col, idx) => {
+              let nextLinks = col.links;
+              if (idx === 0 && shouldAppendVoiceAgents && !nextLinks.some((l) => l.href === '/voice-agents')) {
+                nextLinks = [
+                  ...nextLinks.slice(0, 1),
+                  { name: 'Voice Agents', href: '/voice-agents' },
+                  ...nextLinks.slice(1),
+                ];
+              }
+              if (idx === 1 && shouldAppendProjects && !nextLinks.some((l) => l.href === '/projects')) {
+                nextLinks = [{ name: 'Our Projects', href: '/projects' }, ...nextLinks];
+              }
+              return nextLinks === col.links ? col : { ...col, links: nextLinks };
+            }
           );
 
       onSettings({
@@ -1087,7 +1104,7 @@ export function subscribeGlobalSettings(
         announcement: { ...DEFAULT_GLOBAL_SETTINGS.announcement, ...data.announcement },
         seoDefaults: { ...DEFAULT_GLOBAL_SETTINGS.seoDefaults, ...data.seoDefaults },
         updatedBy: data.updatedBy || DEFAULT_GLOBAL_SETTINGS.updatedBy,
-        version: data.version || 3,
+        version: data.version || 4,
         updatedAt: data.updatedAt,
       });
     },

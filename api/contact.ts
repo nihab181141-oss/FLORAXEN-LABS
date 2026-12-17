@@ -14,6 +14,7 @@ type InquiryType =
   | 'logo-branding'
   | 'social-media'
   | 'ai-automation'
+  | 'voice-agents'
   | 'web-development';
 
 interface ContactSubmissionInput {
@@ -59,6 +60,7 @@ const ALLOWED_INQUIRY_TYPES: ReadonlySet<string> = new Set([
   'logo-branding',
   'social-media',
   'ai-automation',
+  'voice-agents',
   'web-development',
 ]);
 
@@ -167,6 +169,8 @@ function formatInquiryLabel(type: InquiryType): string {
       return 'Social Media Management Inquiry';
     case 'ai-automation':
       return 'AI Automation Project Brief';
+    case 'voice-agents':
+      return 'Voice Agents Consultation Request';
     case 'web-development':
       return 'Web Development Project Brief';
     default:
@@ -208,8 +212,9 @@ async function readRequestBody(req: VercelRequest): Promise<unknown> {
   return raw ? JSON.parse(raw) : {};
 }
 
-async function dispatchEmailNotification(params: {
-  replyTo: string;
+async function sendSingleEmail(params: {
+  to: string;
+  replyTo?: string;
   subject: string;
   html: string;
   text: string;
@@ -221,7 +226,7 @@ async function dispatchEmailNotification(params: {
   if (resendApiKey) {
     try {
       const safeSubject = cleanSingleLineText(params.subject, 240);
-      const safeReplyTo = cleanSingleLineText(params.replyTo, 200);
+      const safeReplyTo = params.replyTo ? cleanSingleLineText(params.replyTo, 200) : undefined;
       const resendResponse = await fetchWithTimeout('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
@@ -230,8 +235,8 @@ async function dispatchEmailNotification(params: {
         },
         body: JSON.stringify({
           from: resendFrom,
-          to: [OFFICIAL_EMAIL],
-          reply_to: safeReplyTo,
+          to: [params.to],
+          ...(safeReplyTo ? { reply_to: safeReplyTo } : {}),
           subject: safeSubject,
           html: params.html,
           text: params.text,
@@ -239,13 +244,13 @@ async function dispatchEmailNotification(params: {
       });
 
       if (resendResponse.ok) {
-        return { sent: true, recipient: OFFICIAL_EMAIL, provider: 'resend', reason: 'delivered' };
+        return { sent: true, recipient: params.to, provider: 'resend', reason: 'delivered' };
       }
       const errPayload = await resendResponse.text().catch(() => '');
       console.error('Resend API delivery error:', resendResponse.status, errPayload);
       return {
         sent: false,
-        recipient: OFFICIAL_EMAIL,
+        recipient: params.to,
         provider: 'resend',
         reason: 'provider_error',
         error: 'Email delivery failed on the provider side.',
@@ -254,7 +259,7 @@ async function dispatchEmailNotification(params: {
       console.error('Resend API request exception:', err);
       return {
         sent: false,
-        recipient: OFFICIAL_EMAIL,
+        recipient: params.to,
         provider: 'resend',
         reason: 'provider_error',
         error: 'Unable to reach email service.',
@@ -268,7 +273,7 @@ async function dispatchEmailNotification(params: {
   if (gmailUser && gmailPass) {
     try {
       const safeSubject = cleanSingleLineText(params.subject, 240);
-      const safeReplyTo = cleanSingleLineText(params.replyTo, 200);
+      const safeReplyTo = params.replyTo ? cleanSingleLineText(params.replyTo, 200) : undefined;
       const transporter = nodemailer.createTransport({
         service: 'gmail',
         auth: { user: gmailUser, pass: gmailPass },
@@ -278,18 +283,18 @@ async function dispatchEmailNotification(params: {
       });
       await transporter.sendMail({
         from: `Floraxen Labs <${gmailUser}>`,
-        to: OFFICIAL_EMAIL,
-        replyTo: safeReplyTo,
+        to: params.to,
+        ...(safeReplyTo ? { replyTo: safeReplyTo } : {}),
         subject: safeSubject,
         text: params.text,
         html: params.html,
       });
-      return { sent: true, recipient: OFFICIAL_EMAIL, provider: 'gmail_smtp', reason: 'delivered' };
+      return { sent: true, recipient: params.to, provider: 'gmail_smtp', reason: 'delivered' };
     } catch (err) {
       console.error('Gmail SMTP delivery error:', err);
       return {
         sent: false,
-        recipient: OFFICIAL_EMAIL,
+        recipient: params.to,
         provider: 'gmail_smtp',
         reason: 'provider_error',
         error: 'Gmail SMTP delivery failed.',
@@ -299,10 +304,52 @@ async function dispatchEmailNotification(params: {
 
   return {
     sent: false,
-    recipient: OFFICIAL_EMAIL,
+    recipient: params.to,
     reason: 'not_configured',
     error: 'Transactional email service (RESEND_API_KEY) is not configured yet.',
   };
+}
+
+async function dispatchEmailNotification(params: {
+  replyTo: string;
+  subject: string;
+  html: string;
+  text: string;
+  sendClientConfirmation?: boolean;
+  clientName?: string;
+  inquiryId?: string;
+  inquiryLabel?: string;
+  preferredDate?: string;
+  preferredTime?: string;
+}) {
+  const adminResult = await sendSingleEmail({
+    to: OFFICIAL_EMAIL,
+    replyTo: params.replyTo,
+    subject: params.subject,
+    html: params.html,
+    text: params.text,
+  });
+
+  if (params.sendClientConfirmation && adminResult.reason !== 'not_configured') {
+    const safeName = escapeHtml(params.clientName || 'there');
+    const safeRef = escapeHtml(params.inquiryId || '');
+    const safeSlot = params.preferredDate
+      ? escapeHtml(`${params.preferredDate}${params.preferredTime ? ` (${params.preferredTime})` : ''}`)
+      : 'To be coordinated';
+    const clientConfirm = await sendSingleEmail({
+      to: params.replyTo,
+      replyTo: OFFICIAL_EMAIL,
+      subject: `We Received Your ${params.inquiryLabel || 'Consultation Request'} (${params.inquiryId || 'Floraxen Labs'})`,
+      text: `Hi ${params.clientName || 'there'},\n\nThank you for contacting Floraxen Labs regarding ${params.inquiryLabel || 'your project'}.\nReference ID: ${params.inquiryId}\nPreferred Meeting Window: ${params.preferredDate ? `${params.preferredDate}${params.preferredTime ? ` (${params.preferredTime})` : ''}` : 'To be coordinated'}\n\nOur team will review your requirements and reach out shortly to confirm next steps.\n\nBest regards,\nFloraxen Labs\n${OFFICIAL_EMAIL}`,
+      html: `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;color:#1e293b;"><p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#0284C7;">Floraxen Labs</p><h1 style="margin:0 0 12px;font-size:20px;color:#000000;">Consultation Request Received</h1><p style="margin:0 0 12px;font-size:14px;line-height:1.6;">Hi ${safeName}, thank you for sharing your Voice Agents requirements with Floraxen Labs.</p><p style="margin:0 0 12px;font-size:14px;line-height:1.6;"><strong>Reference ID:</strong> ${safeRef}<br/><strong>Requested Slot:</strong> ${safeSlot}</p><p style="margin:0;font-size:14px;line-height:1.6;">Our team will review your brief and follow up by email or WhatsApp to confirm availability and next steps.</p></div>`,
+    });
+    return {
+      ...adminResult,
+      clientConfirmationSent: clientConfirm.sent,
+    };
+  }
+
+  return adminResult;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -397,6 +444,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       inquiryType === 'logo-branding' ||
       inquiryType === 'social-media' ||
       inquiryType === 'ai-automation' ||
+      inquiryType === 'voice-agents' ||
       inquiryType === 'web-development';
 
     if (requiresPhone) {
@@ -582,6 +630,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         subject: emailSubject,
         html: htmlBody,
         text: plainTextBody,
+        sendClientConfirmation: inquiryType === 'voice-agents',
+        clientName: fullName,
+        inquiryId,
+        inquiryLabel,
+        preferredDate,
+        preferredTime,
       }),
       whatsappPromise,
     ]);

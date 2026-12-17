@@ -229,7 +229,9 @@ service cloud.firestore {
       return data.keys().hasAll(['name', 'email', 'createdAt'])
         && data.keys().hasOnly([
           'firstName', 'name', 'company', 'email', 'phone', 'country', 'website',
-          'preferredDate', 'preferredTime', 'challenges', 'budgetRange', 'inquiryType', 'createdAt'
+          'industry', 'agentType', 'callVolume', 'languages', 'integrations',
+          'preferredDate', 'preferredTime', 'challenges', 'goals', 'budgetRange',
+          'inquiryType', 'sourcePage', 'createdAt'
         ])
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
@@ -239,11 +241,18 @@ service cloud.firestore {
         && (!('phone' in data) || (data.phone is string && data.phone.size() <= 60))
         && (!('country' in data) || (data.country is string && data.country.size() <= 100))
         && (!('website' in data) || (data.website is string && data.website.size() <= 300))
+        && (!('industry' in data) || (data.industry is string && data.industry.size() <= 160))
+        && (!('agentType' in data) || (data.agentType is string && data.agentType.size() <= 80))
+        && (!('callVolume' in data) || (data.callVolume is string && data.callVolume.size() <= 120))
+        && (!('languages' in data) || (data.languages is string && data.languages.size() <= 240))
+        && (!('integrations' in data) || (data.integrations is string && data.integrations.size() <= 1000))
         && (!('preferredDate' in data) || (data.preferredDate is string && data.preferredDate.size() <= 60))
         && (!('preferredTime' in data) || (data.preferredTime is string && data.preferredTime.size() <= 60))
         && (!('challenges' in data) || (data.challenges is string && data.challenges.size() <= 4000))
+        && (!('goals' in data) || (data.goals is string && data.goals.size() <= 4000))
         && (!('budgetRange' in data) || (data.budgetRange is string && data.budgetRange.size() <= 120))
         && (!('inquiryType' in data) || (data.inquiryType is string && data.inquiryType.size() <= 40))
+        && (!('sourcePage' in data) || (data.sourcePage is string && data.sourcePage.size() <= 200))
         && data.createdAt == request.time;
     }
 

@@ -11,6 +11,7 @@ export type InquiryType =
   | 'logo-branding'
   | 'social-media'
   | 'ai-automation'
+  | 'voice-agents'
   | 'web-development';
 
 export interface InquiryPayload {
@@ -31,6 +32,12 @@ export interface InquiryPayload {
   message?: string;
   sourcePage?: string;
   honeypot?: string;
+  agentType?: string;
+  callVolume?: string;
+  languages?: string;
+  integrations?: string;
+  /** Throw a real error if backend database storage cannot be completed */
+  requirePersistentStorage?: boolean;
   /** Structured label->value map rendered individually in emails and WhatsApp summaries */
   serviceDetails?: Record<string, string>;
 }
@@ -39,6 +46,7 @@ export interface EmailDeliveryStatus {
   sent: boolean;
   recipient: string;
   reason?: 'delivered' | 'not_configured' | 'provider_error' | 'filtered' | 'network_error';
+  clientConfirmationSent?: boolean;
   error?: string;
 }
 
@@ -63,7 +71,7 @@ export interface ContactDeliveryResult {
 }
 
 function getFirestoreCollection(type: InquiryType): 'consultations' | 'free_audits' | 'contact_messages' {
-  if (type === 'consultation' || type === 'strategy') return 'consultations';
+  if (type === 'consultation' || type === 'strategy' || type === 'voice-agents') return 'consultations';
   if (type === 'audit') return 'free_audits';
   return 'contact_messages';
 }
@@ -77,6 +85,7 @@ const LABEL_MAP: Record<InquiryType, string> = {
   'logo-branding': 'Logo Design & Brand Identity Brief',
   'social-media': 'Social Media Management Inquiry',
   'ai-automation': 'AI Automation Project Brief',
+  'voice-agents': 'Voice Agents Consultation Request',
   'web-development': 'Web Development Project Brief',
 };
 
@@ -176,11 +185,18 @@ export async function submitCentralizedInquiry(
               phone: (cleanPayload.phone || '').slice(0, 60),
               country: (cleanPayload.country || '').slice(0, 100),
               website: (cleanPayload.website || '').slice(0, 300),
+              ...(cleanPayload.industry ? { industry: cleanPayload.industry.slice(0, 160) } : {}),
+              ...(payload.agentType ? { agentType: payload.agentType.trim().slice(0, 80) } : {}),
+              ...(payload.callVolume ? { callVolume: payload.callVolume.trim().slice(0, 120) } : {}),
+              ...(payload.languages ? { languages: payload.languages.trim().slice(0, 240) } : {}),
+              ...(payload.integrations ? { integrations: payload.integrations.trim().slice(0, 1000) } : {}),
               preferredDate: (cleanPayload.preferredDate || '').slice(0, 60),
               preferredTime: (cleanPayload.preferredTime || '').slice(0, 60),
               challenges: (cleanPayload.challenges || cleanPayload.message || '').slice(0, 4000),
+              ...(cleanPayload.goals ? { goals: cleanPayload.goals.slice(0, 4000) } : {}),
               budgetRange: (cleanPayload.budgetRange || '').slice(0, 120),
               inquiryType: cleanPayload.inquiryType.slice(0, 40),
+              sourcePage: (cleanPayload.sourcePage || '/').slice(0, 200),
               createdAt: serverTimestamp(),
             }
           : {
@@ -207,7 +223,16 @@ export async function submitCentralizedInquiry(
       firestoreSaved = true;
     } catch (err) {
       console.error('Firestore lead record save skipped/failed:', err);
+      if (payload.requirePersistentStorage) {
+        throw new Error(
+          `We could not save your consultation request to our database right now. Please try again or reach us directly on WhatsApp (${CONTACT_INFO.whatsappDisplay}).`
+        );
+      }
     }
+  } else if (payload.requirePersistentStorage) {
+    throw new Error(
+      `Database storage is not configured on this environment yet. Please contact us directly on WhatsApp (${CONTACT_INFO.whatsappDisplay}) or email (${CONTACT_INFO.email}).`
+    );
   }
 
   const localRefId = `FLX-${Date.now().toString(36).toUpperCase()}`;

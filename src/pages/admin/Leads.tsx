@@ -37,6 +37,10 @@ interface LeadRecord {
   goals?: string;
   sourcePage?: string;
   source?: string;
+  agentType?: string;
+  callVolume?: string;
+  languages?: string;
+  integrations?: string;
   kind: 'Consultation' | 'Free Audit' | 'Newsletter';
   createdAt?: { toDate?: () => Date };
 }
@@ -438,6 +442,17 @@ export default function Leads() {
                     <dd className="font-semibold text-heading mt-0.5">
                       {[selectedLead.country, selectedLead.industry, selectedLead.interest].filter(Boolean).join(' · ')}
                     </dd>
+                  </div>
+                )}
+                {(selectedLead.agentType || selectedLead.callVolume || selectedLead.languages || selectedLead.integrations) && (
+                  <div className="p-3 rounded-2xl bg-[#F4F9FD] sm:col-span-2 space-y-1">
+                    <dt className="font-bold text-slate-500">Voice Agent Scope</dt>
+                    <dd className="font-semibold text-heading">
+                      {[selectedLead.agentType, selectedLead.callVolume, selectedLead.languages].filter(Boolean).join(' · ')}
+                    </dd>
+                    {selectedLead.integrations && (
+                      <dd className="text-slate-600 text-[11px]">Integrations: {selectedLead.integrations}</dd>
+                    )}
                   </div>
                 )}
               </dl>

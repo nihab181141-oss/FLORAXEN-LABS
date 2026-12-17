@@ -18,6 +18,7 @@ const Services = lazy(() => import('./pages/Services'));
 const LogoBranding = lazy(() => import('./pages/LogoBranding'));
 const SocialMedia = lazy(() => import('./pages/SocialMedia'));
 const AiAutomation = lazy(() => import('./pages/AiAutomation'));
+const VoiceAgents = lazy(() => import('./pages/VoiceAgents'));
 const WebDevelopment = lazy(() => import('./pages/WebDevelopment'));
 const Solutions = lazy(() => import('./pages/Solutions'));
 const Industries = lazy(() => import('./pages/Industries'));
@@ -140,6 +141,7 @@ export default function App() {
                       <Route path="/logo-branding" element={<CmsRouteWrapper slug="/logo-branding" fallback={<LogoBranding />} />} />
                       <Route path="/social-media" element={<CmsRouteWrapper slug="/social-media" fallback={<SocialMedia />} />} />
                       <Route path="/ai-automation" element={<CmsRouteWrapper slug="/ai-automation" fallback={<AiAutomation />} />} />
+                      <Route path="/voice-agents" element={<CmsRouteWrapper slug="/voice-agents" fallback={<VoiceAgents />} />} />
                       <Route path="/web-development" element={<CmsRouteWrapper slug="/web-development" fallback={<WebDevelopment />} />} />
                       <Route path="/services" element={<CmsRouteWrapper slug="/services" fallback={<Services />} />} />
                       <Route path="/solutions" element={<CmsRouteWrapper slug="/solutions" fallback={<Solutions />} />} />

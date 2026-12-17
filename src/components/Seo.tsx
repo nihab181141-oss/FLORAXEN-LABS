@@ -66,6 +66,7 @@ export default function Seo({
     'logo-branding': 'Logo & Branding',
     'social-media': 'Social Media',
     'ai-automation': 'AI Automation',
+    'voice-agents': 'Voice Agents',
     'web-development': 'Web Development',
     services: 'Services',
     solutions: 'Solutions',
