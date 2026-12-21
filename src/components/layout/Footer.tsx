@@ -100,6 +100,13 @@ export default function Footer() {
             </p>
             <span className="hidden sm:inline text-slate-300" aria-hidden="true">·</span>
             <Link
+              to="/affiliate"
+              className="inline-flex items-center gap-1.5 text-slate-700 hover:text-primary font-bold underline-offset-4 hover:underline transition-colors min-h-[32px]"
+            >
+              <span>Affiliate Program</span>
+            </Link>
+            <span className="hidden sm:inline text-slate-300" aria-hidden="true">·</span>
+            <Link
               to="/employee/login"
               className="inline-flex items-center gap-1.5 text-slate-700 hover:text-primary font-bold underline-offset-4 hover:underline transition-colors min-h-[32px]"
             >

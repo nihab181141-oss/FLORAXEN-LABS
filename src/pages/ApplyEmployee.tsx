@@ -989,7 +989,7 @@ export default function ApplyEmployee() {
       />
 
       {/* Minimal standalone header (unlisted page — no public navbar/footer) */}
-      <header className="bg-gradient-to-r from-[#0369A1] via-[#0284C7] to-[#0EA5E9] text-white border-b border-sky-400/20 pt-[env(safe-area-inset-top)]">
+      <header className="bg-gradient-to-r from-[#075985] via-[#0369A1] to-[#0284C7] text-white border-b border-sky-400/20 pt-[env(safe-area-inset-top)]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Logo className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" light />

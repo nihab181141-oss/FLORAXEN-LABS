@@ -750,6 +750,24 @@
     "/application_status/{trackingCode}": {
       "schema": { "$ref": "#/entities/ApplicationStatus" },
       "description": "Zero-PII status tracker allowing exact-code lookup only; no listing for public visitors, admin updates decisions."
+    },
+    "/affiliateSettings/{settingId}": {
+      "description": "Public read-only Global Affiliate Program settings (rates, examples, terms, schedule); writable only by allowlisted admins."
+    },
+    "/affiliates/{affiliateId}": {
+      "description": "Independent affiliate accounts created automatically on /affiliate/register; isolated from employees/admins, soft-removed only."
+    },
+    "/affiliateReferrals/{refId}": {
+      "description": "Client referrals submitted by affiliates; strictly scoped to owner affiliateUid for reads, reviewed and progressed by admins."
+    },
+    "/affiliateCommissions/{commId}": {
+      "description": "Immutable commission ledger keyed deterministically by comm_{referralId} to guarantee single credit per completed project."
+    },
+    "/affiliatePayouts/{payoutId}": {
+      "description": "Monthly affiliate payout records processed by admins; read-only for owning affiliate."
+    },
+    "/affiliateNotifications/{ntfId}": {
+      "description": "Scoped real-time notifications for admins and affiliates."
     }
   }
 }

@@ -45,10 +45,6 @@ export default function NotFound() {
             transition={{ duration: 0.35 }}
             className="bg-white/95 text-[#000000] rounded-[28px] sm:rounded-[36px] p-6 sm:p-10 shadow-[0_20px_50px_rgba(3,105,161,0.22)] border border-white"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-[#0284C7] text-xs font-extrabold uppercase tracking-[0.14em] mb-4">
-              Route Not Found
-            </div>
-
             <div className="font-sugo text-7xl sm:text-9xl font-black text-[#0284C7] leading-[0.82] tabular-nums mb-3">
               404
             </div>

@@ -4,6 +4,7 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebas
 import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, KeyRound, Loader2, Lock } from 'lucide-react';
 import { auth, db, isAuthorizedAdminUser } from '@/lib/firebase';
 import { getEmployeeByUid, recordEmployeeLogin } from '@/lib/portalService';
+import { getAffiliateByUid, recordAffiliateLogin } from '@/lib/affiliateService';
 import { sendEmployeePasswordReset } from '@/lib/portalAuth';
 import Logo from '@/components/Logo';
 import Seo from '@/components/Seo';
@@ -18,7 +19,7 @@ export default function EmployeeLogin() {
   const [success, setSuccess] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/employee';
+  const requestedPath = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
 
   useEffect(() => {
     if (!auth || !db) {
@@ -30,24 +31,48 @@ export default function EmployeeLogin() {
     const unsub = onAuthStateChanged(authInstance, async (user) => {
       if (!active) return;
       if (user) {
-        // Don't auto-redirect owners into the employee shell
+        // Don't auto-redirect owners into the employee/affiliate shell
         if (isAuthorizedAdminUser(user)) {
           setChecking(false);
           return;
         }
         try {
           const emp = await getEmployeeByUid(user.uid);
-          if (emp && emp.status === 'active') {
-            if (active) navigate(from, { replace: true });
+          if (emp) {
+            if (emp.status === 'active') {
+              const target = requestedPath && requestedPath.startsWith('/employee') ? requestedPath : '/employee';
+              if (active) navigate(target, { replace: true });
+              return;
+            }
+            await signOut(authInstance);
+            if (active) {
+              setError(`Your employee account is currently "${emp.status}". Please contact Floraxen Labs management.`);
+            }
+            if (active) setChecking(false);
             return;
           }
+
+          const aff = await getAffiliateByUid(user.uid);
+          if (aff) {
+            if (aff.status === 'active') {
+              const target =
+                requestedPath && requestedPath.startsWith('/affiliate/dashboard')
+                  ? requestedPath
+                  : '/affiliate/dashboard';
+              if (active) navigate(target, { replace: true });
+              return;
+            }
+            await signOut(authInstance);
+            if (active) {
+              setError(`Your affiliate account is currently "${aff.status}". Please contact Floraxen Labs management.`);
+            }
+            if (active) setChecking(false);
+            return;
+          }
+
           await signOut(authInstance);
           if (active) {
-            setError(
-              emp
-                ? `Your account is currently "${emp.status}". Please contact Floraxen Labs management.`
-                : 'No active employee account is linked to this login.'
-            );
+            setError('No active employee or affiliate account is linked to this login.');
           }
         } catch {
           await signOut(authInstance);
@@ -59,7 +84,7 @@ export default function EmployeeLogin() {
       active = false;
       unsub();
     };
-  }, [from, navigate]);
+  }, [navigate, requestedPath]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,18 +98,36 @@ export default function EmployeeLogin() {
     try {
       const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
       const emp = await getEmployeeByUid(cred.user.uid);
-      if (!emp) {
-        await signOut(auth);
-        setError('No employee profile is linked to this account. Contact management.');
+      if (emp) {
+        if (emp.status !== 'active') {
+          await signOut(auth);
+          setError(`Your employee account status is "${emp.status}". Portal access is currently disabled.`);
+          return;
+        }
+        await recordEmployeeLogin(emp.id);
+        const target = requestedPath && requestedPath.startsWith('/employee') ? requestedPath : '/employee';
+        navigate(target, { replace: true });
         return;
       }
-      if (emp.status !== 'active') {
-        await signOut(auth);
-        setError(`Your account status is "${emp.status}". Portal access is currently disabled.`);
+
+      const aff = await getAffiliateByUid(cred.user.uid);
+      if (aff) {
+        if (aff.status !== 'active') {
+          await signOut(auth);
+          setError(`Your affiliate account status is "${aff.status}". Please contact Floraxen Labs management.`);
+          return;
+        }
+        await recordAffiliateLogin(aff.id);
+        const target =
+          requestedPath && requestedPath.startsWith('/affiliate/dashboard')
+            ? requestedPath
+            : '/affiliate/dashboard';
+        navigate(target, { replace: true });
         return;
       }
-      await recordEmployeeLogin(emp.id);
-      navigate(from, { replace: true });
+
+      await signOut(auth);
+      setError('No employee or affiliate profile is linked to this account. Contact management.');
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code || '';
       if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
@@ -92,7 +135,7 @@ export default function EmployeeLogin() {
       } else if (code === 'auth/operation-not-allowed') {
         setError('Email/Password sign-in is not yet enabled in Firebase Console. Ask your administrator to enable it.');
       } else if (code === 'auth/too-many-requests') {
-        setError('Too many failed attempts. Please wait a few minutes or reset your password.');
+        setError('Too many failed attempts. Please wait a few minutes and try again.');
       } else {
         setError(err instanceof Error ? err.message : 'Unable to sign in.');
       }
@@ -109,7 +152,7 @@ export default function EmployeeLogin() {
     try {
       const res = await sendEmployeePasswordReset(email);
       if (res.ok) {
-        setSuccess('Password reset instructions have been sent to your email address.');
+        setSuccess('If this is an active employee email, password reset instructions have been sent. (Affiliate partners must contact Floraxen Labs Admin for password recovery.)');
       } else {
         setError(res.error || 'Could not send reset email.');
       }
@@ -123,7 +166,7 @@ export default function EmployeeLogin() {
       <div className="min-h-screen flex items-center justify-center sky-hero">
         <div className="inline-flex items-center gap-2.5 bg-white text-heading px-6 py-3.5 rounded-full shadow-md text-sm font-semibold">
           <Loader2 className="w-4 h-4 animate-spin text-[#0284C7]" />
-          <span>Checking employee session...</span>
+          <span>Checking portal session...</span>
         </div>
       </div>
     );
@@ -132,8 +175,8 @@ export default function EmployeeLogin() {
   return (
     <div className="min-h-screen sky-hero flex flex-col justify-between py-10 px-4 sm:px-6 lg:px-8">
       <Seo
-        title="Employee Login | Floraxen Labs"
-        description="Sign in to the Floraxen Labs Employee Workspace."
+        title="Employee & Affiliate Portal Login | Floraxen Labs"
+        description="Sign in to the Floraxen Labs Employee Workspace or Global Affiliate Partner Dashboard."
         path="/employee/login"
         noindex
       />
@@ -154,15 +197,15 @@ export default function EmployeeLogin() {
       <div className="w-full max-w-md mx-auto my-8">
         <div className="text-center mb-6">
           <h1 className="font-sugo text-4xl min-[380px]:text-5xl sm:text-6xl font-black uppercase text-white leading-[0.88] tracking-tight">
-            Employee{' '}
+            Partner{' '}
             <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
               workspace
             </span>
           </h1>
           <p className="mt-3 text-sm text-white/92 font-medium max-w-sm mx-auto">
             {resetMode
-              ? 'Enter your official email address to receive a password reset link.'
-              : 'Sign in with your assigned Floraxen Labs email and password.'}
+              ? 'Employee password reset only. Affiliate partners must contact Admin for password recovery.'
+              : 'Unified sign-in for Floraxen Labs Employees and Global Affiliate Partners.'}
           </p>
         </div>
 
@@ -182,8 +225,11 @@ export default function EmployeeLogin() {
 
           {resetMode ? (
             <form onSubmit={handleReset} className="space-y-4">
+              <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
+                <strong>Affiliate Partners:</strong> Self-service password renewal is disabled for affiliate accounts. Please message Floraxen Labs management if you lose your credentials.
+              </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">Official Email Address</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Official Employee Email</label>
                 <input
                   required
                   type="email"
@@ -199,7 +245,7 @@ export default function EmployeeLogin() {
                 className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm cursor-pointer disabled:opacity-50"
               >
                 <KeyRound className="w-4 h-4" />
-                <span>{loading ? 'Sending Reset Link...' : 'Send Password Reset Email'}</span>
+                <span>{loading ? 'Sending Reset Link...' : 'Send Employee Reset Email'}</span>
               </button>
               <button
                 type="button"
@@ -216,7 +262,7 @@ export default function EmployeeLogin() {
           ) : (
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">Official Email</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Email / Gmail Address</label>
                 <input
                   required
                   type="email"
@@ -224,7 +270,7 @@ export default function EmployeeLogin() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-heading focus:outline-none focus:border-[#0284C7]"
-                  placeholder="you@company.com"
+                  placeholder="you@gmail.com"
                 />
               </div>
               <div>
@@ -239,7 +285,7 @@ export default function EmployeeLogin() {
                     }}
                     className="text-xs font-bold text-[#0284C7] hover:underline cursor-pointer"
                   >
-                    Forgot password?
+                    Employee reset?
                   </button>
                 </div>
                 <input
@@ -259,7 +305,7 @@ export default function EmployeeLogin() {
               >
                 <span className="inline-flex items-center gap-2.5">
                   <Lock className="w-4 h-4 text-[#075985]" />
-                  <span>{loading ? 'Signing in...' : 'Sign In to Workspace'}</span>
+                  <span>{loading ? 'Signing in...' : 'Sign In to Portal'}</span>
                 </span>
                 <span className="w-9 h-9 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
                   {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
@@ -268,16 +314,22 @@ export default function EmployeeLogin() {
             </form>
           )}
 
-          <div className="pt-3 border-t border-slate-100 text-center">
+          <div className="pt-3 border-t border-slate-100 text-center space-y-1.5">
+            <p className="text-xs text-slate-600">
+              Want to earn by referring clients?{' '}
+              <Link to="/affiliate/register" className="text-[#0284C7] font-bold hover:underline">
+                Join Affiliate Program
+              </Link>
+            </p>
             <p className="text-[11px] text-slate-500">
-              Accounts are issued exclusively by Floraxen Labs management.
+              Your workspace is routed automatically based on your account type.
             </p>
           </div>
         </div>
       </div>
 
       <p className="text-center text-xs font-semibold text-heading/70">
-        © {new Date().getFullYear()} Floraxen Labs · Private Employee Portal
+        © {new Date().getFullYear()} Floraxen Labs · Employee &amp; Affiliate Portal
       </p>
     </div>
   );

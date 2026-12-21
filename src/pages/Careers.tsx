@@ -122,16 +122,16 @@ export default function Careers() {
             <div className="flex flex-wrap justify-center items-center gap-3">
               <a
                 href="mailto:floraxenlabs@gmail.com?subject=General%20Application%20%E2%80%94%20Floraxen%20Labs"
-                className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-[#000000] pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold transition-all shadow-md whitespace-nowrap min-h-[44px]"
+                className="studio-btn-lime"
               >
                 <span>Send General Application</span>
-                <span className="w-7 h-7 rounded-full bg-[#075985] text-white flex items-center justify-center">
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </span>
               </a>
               <Link
                 to="/about"
-                className="inline-flex items-center justify-center gap-2 bg-white hover:bg-sky-50 text-[#000000] px-5 py-2.5 rounded-full text-sm font-extrabold transition-all whitespace-nowrap min-h-[44px]"
+                className="studio-btn-white"
               >
                 Learn About Us
               </Link>

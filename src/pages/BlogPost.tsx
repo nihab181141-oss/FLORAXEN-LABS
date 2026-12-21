@@ -302,7 +302,7 @@ export default function BlogPost() {
               </div>
 
               {/* Newsletter Sub */}
-              <div className="bg-gradient-to-br from-[#0284C7] to-[#075985] p-7 sm:p-10 rounded-3xl text-white text-center shadow-md">
+              <div className="rounded-[32px] bg-gradient-to-br from-[#075985] via-[#0284C7] to-[#0EA5E9] p-7 sm:p-10 text-white text-center shadow-[0_18px_42px_rgba(30,73,99,0.18)]">
                 <h2 className="font-sugo text-3xl sm:text-4xl font-black uppercase mb-2">Never Miss an Update</h2>
                 <p className="text-sky-100 text-sm sm:text-base mb-6 max-w-md mx-auto">
                   Get our latest playbooks on AI and business automation delivered straight to your inbox.

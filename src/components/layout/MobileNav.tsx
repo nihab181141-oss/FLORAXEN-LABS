@@ -20,6 +20,7 @@ const mainLinks = [
   { name: 'Pricing', href: '/pricing' },
   { name: 'Projects', href: '/projects' },
   { name: 'Portfolio', href: '/portfolio' },
+  { name: 'Affiliate Program', href: '/affiliate' },
   { name: 'About', href: '/about' },
   { name: 'Contact', href: '/contact' },
 ];
@@ -137,10 +138,12 @@ export default function MobileNav({
               <Link
                 to="/book"
                 onClick={onClose}
-                className="w-full min-h-[48px] flex items-center justify-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading px-6 py-3.5 rounded-full font-extrabold text-sm shadow-sm transition-all"
+                className="w-full min-h-[50px] flex items-center justify-between gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-2 rounded-full font-extrabold text-sm shadow-[0_6px_18px_rgba(7,89,133,0.14)] transition-all"
               >
                 <span>Book Free Consultation</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </span>
               </Link>
 
               <Link

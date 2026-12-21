@@ -71,6 +71,18 @@ service cloud.firestore {
       return val in ['BDT', 'USD', 'EUR'];
     }
 
+    function isValidAffiliateCurrency(val) {
+      return val in ['USD', 'BDT', 'EUR', 'GBP'];
+    }
+
+    // Active affiliate lookup (isolated completely from employee & admin permissions)
+    function isActiveAffiliate() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/affiliates/$(request.auth.uid))
+        && get(/databases/$(database)/documents/affiliates/$(request.auth.uid)).data.status == 'active'
+        && get(/databases/$(database)/documents/affiliates/$(request.auth.uid)).data.role == 'affiliate';
+    }
+
     function isValidNumber(val, minVal, maxVal) {
       return (val is int || val is float) && val >= minVal && val <= maxVal;
     }
@@ -1728,6 +1740,385 @@ service cloud.firestore {
         ]);
 
       allow delete: if isAllowlistedAdmin() && isValidTrackingCode(trackingCode);
+    }
+
+    // =========================================================================
+    // GLOBAL CLIENT REFERRAL & AFFILIATE PROGRAM COLLECTIONS
+    // =========================================================================
+
+    function isValidAffiliate(data) {
+      return data.keys().hasAll([
+          'id', 'affiliateCode', 'role', 'status', 'fullName', 'email',
+          'whatsapp', 'country', 'facebookUrl', 'bkashNumber',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'affiliateCode', 'role', 'status', 'fullName', 'email',
+          'whatsapp', 'country', 'facebookUrl', 'bkashNumber',
+          'altContact', 'altPaymentMethod', 'altPaymentAccount',
+          'experience', 'clientPlan', 'notes',
+          'createdAt', 'updatedAt', 'lastLoginAt'
+        ])
+        && isValidId(data.id)
+        && data.affiliateCode is string && data.affiliateCode.size() >= 4 && data.affiliateCode.size() <= 32
+        && data.role == 'affiliate'
+        && data.status in ['active', 'suspended', 'removed']
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 140
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 200
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.whatsapp is string && data.whatsapp.size() >= 5 && data.whatsapp.size() <= 40
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 100
+        && data.facebookUrl is string && data.facebookUrl.size() >= 4 && data.facebookUrl.size() <= 300
+        && data.bkashNumber is string && data.bkashNumber.size() >= 4 && data.bkashNumber.size() <= 80
+        && isValidOptionalString(data, 'altContact', 200)
+        && isValidOptionalString(data, 'altPaymentMethod', 80)
+        && isValidOptionalString(data, 'altPaymentAccount', 160)
+        && isValidOptionalString(data, 'experience', 1000)
+        && isValidOptionalString(data, 'clientPlan', 1000)
+        && isValidOptionalString(data, 'notes', 1500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && isValidOptionalTimestamp(data, 'lastLoginAt');
+    }
+
+    function isValidAffiliateReferral(data) {
+      return data.keys().hasAll([
+          'id', 'referralCode', 'affiliateUid', 'affiliateCode', 'affiliateName', 'affiliateEmail',
+          'clientName', 'description', 'status', 'projectStage', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'referralCode', 'affiliateUid', 'affiliateCode', 'affiliateName', 'affiliateEmail',
+          'clientName', 'description', 'contactPerson', 'clientEmail', 'clientPhone',
+          'website', 'socialUrl', 'requiredService', 'estimatedRequirements', 'additionalNotes',
+          'status', 'projectStage', 'rejectionReason', 'adminNotes',
+          'reviewedBy', 'reviewedAt', 'completedAt',
+          'commissionId', 'commissionAmount', 'commissionCurrency', 'commissionPaymentStatus',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.referralCode is string && data.referralCode.size() >= 4 && data.referralCode.size() <= 32
+        && isValidId(data.affiliateUid)
+        && data.affiliateCode is string && data.affiliateCode.size() >= 4 && data.affiliateCode.size() <= 32
+        && data.affiliateName is string && data.affiliateName.size() >= 1 && data.affiliateName.size() <= 140
+        && data.affiliateEmail is string && data.affiliateEmail.size() >= 3 && data.affiliateEmail.size() <= 200
+        && data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 200
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 2000
+        && isValidOptionalString(data, 'contactPerson', 140)
+        && isValidOptionalString(data, 'clientEmail', 200)
+        && isValidOptionalString(data, 'clientPhone', 40)
+        && isValidOptionalString(data, 'website', 300)
+        && isValidOptionalString(data, 'socialUrl', 300)
+        && isValidOptionalString(data, 'requiredService', 160)
+        && isValidOptionalString(data, 'estimatedRequirements', 1500)
+        && isValidOptionalString(data, 'additionalNotes', 1500)
+        && data.status in ['Pending Review', 'Approved', 'Rejected']
+        && data.projectStage in [
+          'Pending Review', 'Referral Approved', 'Client Contacted', 'Discussion in Progress',
+          'Quotation Sent', 'Negotiation', 'Project Confirmed', 'Development in Progress',
+          'Work Completed', 'Rejected'
+        ]
+        && isValidOptionalString(data, 'rejectionReason', 1000)
+        && isValidOptionalString(data, 'adminNotes', 2000)
+        && isValidOptionalString(data, 'reviewedBy', 200)
+        && isValidOptionalTimestamp(data, 'reviewedAt')
+        && isValidOptionalTimestamp(data, 'completedAt')
+        && isValidOptionalString(data, 'commissionId', 128)
+        && (!('commissionAmount' in data) || isValidNumber(data.commissionAmount, 0, 100000000))
+        && (!('commissionCurrency' in data) || isValidAffiliateCurrency(data.commissionCurrency))
+        && (!('commissionPaymentStatus' in data) || data.commissionPaymentStatus in ['Unpaid', 'Processing', 'Paid', 'Failed'])
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAffiliateCommission(data) {
+      return data.keys().hasAll([
+          'id', 'transactionCode', 'affiliateUid', 'affiliateCode', 'affiliateName', 'affiliateEmail',
+          'referralId', 'referralCode', 'clientName', 'projectDescription',
+          'amount', 'currency', 'paymentStatus', 'creditedBy', 'creditedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'transactionCode', 'affiliateUid', 'affiliateCode', 'affiliateName', 'affiliateEmail',
+          'referralId', 'referralCode', 'clientName', 'projectDescription',
+          'amount', 'currency', 'paymentExplanation', 'internalNote',
+          'paymentStatus', 'payoutId', 'creditedBy', 'creditedAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.transactionCode is string && data.transactionCode.size() >= 4 && data.transactionCode.size() <= 40
+        && isValidId(data.affiliateUid)
+        && data.affiliateCode is string && data.affiliateCode.size() >= 4 && data.affiliateCode.size() <= 32
+        && data.affiliateName is string && data.affiliateName.size() >= 1 && data.affiliateName.size() <= 140
+        && data.affiliateEmail is string && data.affiliateEmail.size() >= 3 && data.affiliateEmail.size() <= 200
+        && isValidId(data.referralId)
+        && data.referralCode is string && data.referralCode.size() >= 4 && data.referralCode.size() <= 32
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 200
+        && data.projectDescription is string && data.projectDescription.size() >= 1 && data.projectDescription.size() <= 1500
+        && isValidNumber(data.amount, 0.01, 100000000)
+        && isValidAffiliateCurrency(data.currency)
+        && isValidOptionalString(data, 'paymentExplanation', 1000)
+        && isValidOptionalString(data, 'internalNote', 1000)
+        && data.paymentStatus in ['Unpaid', 'Processing', 'Paid', 'Failed']
+        && isValidOptionalString(data, 'payoutId', 128)
+        && data.creditedBy is string && data.creditedBy.size() >= 3 && data.creditedBy.size() <= 200
+        && data.creditedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAffiliatePayout(data) {
+      return data.keys().hasAll([
+          'id', 'payoutCode', 'affiliateUid', 'affiliateCode', 'affiliateName', 'affiliateEmail',
+          'amount', 'currency', 'paymentMethod', 'paymentAccount', 'monthKey', 'commissionIds',
+          'status', 'processedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'payoutCode', 'affiliateUid', 'affiliateCode', 'affiliateName', 'affiliateEmail',
+          'amount', 'currency', 'paymentMethod', 'paymentAccount', 'monthKey', 'commissionIds',
+          'transactionReference', 'status', 'notes', 'processedBy', 'paidAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.payoutCode is string && data.payoutCode.size() >= 4 && data.payoutCode.size() <= 40
+        && isValidId(data.affiliateUid)
+        && data.affiliateCode is string && data.affiliateCode.size() >= 4 && data.affiliateCode.size() <= 32
+        && data.affiliateName is string && data.affiliateName.size() >= 1 && data.affiliateName.size() <= 140
+        && data.affiliateEmail is string && data.affiliateEmail.size() >= 3 && data.affiliateEmail.size() <= 200
+        && isValidNumber(data.amount, 0.01, 100000000)
+        && isValidAffiliateCurrency(data.currency)
+        && data.paymentMethod is string && data.paymentMethod.size() >= 2 && data.paymentMethod.size() <= 80
+        && data.paymentAccount is string && data.paymentAccount.size() >= 3 && data.paymentAccount.size() <= 160
+        && data.monthKey is string && data.monthKey.matches('^\\d{4}-\\d{2}$')
+        && isBoundedStringList(data.commissionIds, 200)
+        && isValidOptionalString(data, 'transactionReference', 160)
+        && data.status in ['Unpaid', 'Processing', 'Paid', 'Failed']
+        && isValidOptionalString(data, 'notes', 1000)
+        && data.processedBy is string && data.processedBy.size() >= 3 && data.processedBy.size() <= 200
+        && isValidOptionalTimestamp(data, 'paidAt')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAffiliateNotification(data) {
+      return data.keys().hasAll([
+          'id', 'recipientId', 'recipientRole', 'type', 'title', 'message',
+          'isRead', 'createdBy', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'recipientId', 'recipientRole', 'type', 'title', 'message',
+          'link', 'isRead', 'createdBy', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.recipientId is string && data.recipientId.size() >= 1 && data.recipientId.size() <= 128
+        && data.recipientRole in ['admin', 'affiliate']
+        && data.type in [
+          'registration', 'referral_submitted', 'referral_approved', 'referral_rejected',
+          'project_stage', 'commission_credited', 'payout_updated', 'system'
+        ]
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 1200
+        && isValidOptionalString(data, 'link', 240)
+        && data.isRead is bool
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    // 14. Public Program Settings (Public read; Admin write)
+    match /affiliateSettings/{settingId} {
+      allow get: if settingId == 'global';
+      allow list: if isAllowlistedAdmin();
+      allow create, update: if isAllowlistedAdmin()
+        && settingId == 'global'
+        && incoming().updatedBy is string
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // 15. Affiliate Accounts (Instant self-registration; isolated from employees/admins)
+    match /affiliates/{affiliateId} {
+      allow get: if isValidId(affiliateId)
+        && (isAllowlistedAdmin() || (isSignedIn() && request.auth.uid == affiliateId));
+      allow list: if isAllowlistedAdmin();
+
+      allow create: if isValidId(affiliateId)
+        && isSignedIn()
+        && request.auth.uid == affiliateId
+        && request.auth.token.email is string
+        && isValidAffiliate(incoming())
+        && incoming().id == affiliateId
+        && incoming().role == 'affiliate'
+        && incoming().status == 'active'
+        && incoming().email == userEmailLower()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(affiliateId)
+        && isValidAffiliate(incoming())
+        && incoming().id == existing().id
+        && incoming().role == 'affiliate'
+        && incoming().affiliateCode == existing().affiliateCode
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAllowlistedAdmin()
+          || (
+            isSignedIn()
+            && request.auth.uid == affiliateId
+            && existing().status == 'active'
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'whatsapp', 'facebookUrl', 'altContact', 'altPaymentMethod',
+              'altPaymentAccount', 'experience', 'clientPlan', 'notes',
+              'lastLoginAt', 'updatedAt'
+            ])
+          )
+        );
+
+      // Soft-remove only via status='removed' to preserve financial history
+      allow delete: if false;
+    }
+
+    // 16. Client Referrals (Affiliate creates & reads own; Admin reviews & manages all)
+    match /affiliateReferrals/{refId} {
+      allow get: if isValidId(refId)
+        && (
+          isAllowlistedAdmin()
+          || (isActiveAffiliate() && existing().affiliateUid == request.auth.uid)
+        );
+      allow list: if isAllowlistedAdmin()
+        || (isActiveAffiliate() && resource.data.affiliateUid == request.auth.uid);
+
+      allow create: if isValidId(refId)
+        && isActiveAffiliate()
+        && isValidAffiliateReferral(incoming())
+        && incoming().id == refId
+        && incoming().affiliateUid == request.auth.uid
+        && incoming().status == 'Pending Review'
+        && incoming().projectStage == 'Pending Review'
+        && !('commissionId' in incoming())
+        && !('commissionAmount' in incoming())
+        && !('commissionCurrency' in incoming())
+        && !('commissionPaymentStatus' in incoming())
+        && !('reviewedBy' in incoming())
+        && !('reviewedAt' in incoming())
+        && !('completedAt' in incoming())
+        && !('adminNotes' in incoming())
+        && !('rejectionReason' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAllowlistedAdmin()
+        && isValidId(refId)
+        && isValidAffiliateReferral(incoming())
+        && incoming().id == existing().id
+        && incoming().affiliateUid == existing().affiliateUid
+        && incoming().referralCode == existing().referralCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // 17. Immutable Affiliate Commissions (Deterministic ID prevents double crediting!)
+    match /affiliateCommissions/{commId} {
+      allow get: if isValidId(commId)
+        && (
+          isAllowlistedAdmin()
+          || (isActiveAffiliate() && existing().affiliateUid == request.auth.uid)
+        );
+      allow list: if isAllowlistedAdmin()
+        || (isActiveAffiliate() && resource.data.affiliateUid == request.auth.uid);
+
+      allow create: if isAllowlistedAdmin()
+        && isValidId(commId)
+        && isValidAffiliateCommission(incoming())
+        && incoming().id == commId
+        && commId == 'comm_' + incoming().referralId
+        && incoming().paymentStatus == 'Unpaid'
+        && incoming().creditedAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Only paymentStatus / payoutId / updatedAt can change; amount, currency & ownership stay immutable
+      allow update: if isAllowlistedAdmin()
+        && isValidId(commId)
+        && isValidAffiliateCommission(incoming())
+        && incoming().id == existing().id
+        && incoming().amount == existing().amount
+        && incoming().currency == existing().currency
+        && incoming().affiliateUid == existing().affiliateUid
+        && incoming().referralId == existing().referralId
+        && incoming().creditedAt == existing().creditedAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'paymentStatus', 'payoutId', 'internalNote', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // 18. Monthly Affiliate Payout Ledger (Admin writes; affiliate reads own only)
+    match /affiliatePayouts/{payoutId} {
+      allow get: if isValidId(payoutId)
+        && (
+          isAllowlistedAdmin()
+          || (isActiveAffiliate() && existing().affiliateUid == request.auth.uid)
+        );
+      allow list: if isAllowlistedAdmin()
+        || (isActiveAffiliate() && resource.data.affiliateUid == request.auth.uid);
+
+      allow create: if isAllowlistedAdmin()
+        && isValidId(payoutId)
+        && isValidAffiliatePayout(incoming())
+        && incoming().id == payoutId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAllowlistedAdmin()
+        && isValidId(payoutId)
+        && isValidAffiliatePayout(incoming())
+        && incoming().id == existing().id
+        && incoming().affiliateUid == existing().affiliateUid
+        && incoming().amount == existing().amount
+        && incoming().currency == existing().currency
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // 19. Affiliate & Program Notifications
+    match /affiliateNotifications/{ntfId} {
+      allow get: if isValidId(ntfId)
+        && (
+          (isAllowlistedAdmin() && existing().recipientId == 'ADMIN')
+          || (isSignedIn() && existing().recipientId == request.auth.uid)
+        );
+      allow list: if (isAllowlistedAdmin() && resource.data.recipientId == 'ADMIN')
+        || (isSignedIn() && resource.data.recipientId == request.auth.uid);
+
+      allow create: if isValidId(ntfId)
+        && isValidAffiliateNotification(incoming())
+        && incoming().id == ntfId
+        && incoming().isRead == false
+        && incoming().createdAt == request.time
+        && (
+          isAllowlistedAdmin()
+          || (
+            isSignedIn()
+            && incoming().createdBy == request.auth.uid
+            && (
+              (incoming().recipientId == 'ADMIN' && incoming().recipientRole == 'admin')
+              || (incoming().recipientId == request.auth.uid && incoming().recipientRole == 'affiliate' && incoming().type == 'registration')
+            )
+          )
+        );
+
+      allow update: if isValidId(ntfId)
+        && (
+          (isAllowlistedAdmin() && existing().recipientId == 'ADMIN')
+          || (isSignedIn() && existing().recipientId == request.auth.uid)
+        )
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isRead'])
+        && incoming().isRead is bool;
+
+      allow delete: if false;
     }
   }
 }

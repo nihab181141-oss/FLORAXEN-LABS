@@ -87,6 +87,24 @@ const EmployeeMessages = lazy(() => import('./pages/employee/EmployeeComms').the
 const EmployeeNotifications = lazy(() => import('./pages/employee/EmployeeComms').then((m) => ({ default: m.EmployeeNotifications })));
 const EmployeeProfile = lazy(() => import('./pages/employee/EmployeeProfile'));
 
+// Global Client Referral & Affiliate Program
+const AffiliateProgram = lazy(() => import('./pages/AffiliateProgram'));
+const AffiliateRegister = lazy(() => import('./pages/AffiliateRegister'));
+const AffiliateLayout = lazy(() => import('./pages/affiliate/AffiliateLayout'));
+const AffiliateOverview = lazy(() => import('./pages/affiliate/AffiliateOverview'));
+const AffiliateReferrals = lazy(() => import('./pages/affiliate/AffiliateReferrals'));
+const AffiliateEarnings = lazy(() => import('./pages/affiliate/AffiliateEarnings'));
+const AffiliateNotifications = lazy(() => import('./pages/affiliate/AffiliateNotifications'));
+const AffiliateAccount = lazy(() => import('./pages/affiliate/AffiliateAccount'));
+
+// Admin Affiliate Management Suite
+const AffiliateOverviewAdmin = lazy(() => import('./pages/admin/affiliates/AffiliateOverviewAdmin'));
+const AffiliateAccountsAdmin = lazy(() => import('./pages/admin/affiliates/AffiliateAccountsAdmin'));
+const AffiliateReferralsAdmin = lazy(() => import('./pages/admin/affiliates/AffiliateReferralsAdmin'));
+const AffiliateCommissionsAdmin = lazy(() => import('./pages/admin/affiliates/AffiliateCommissionsAdmin'));
+const AffiliatePayoutsAdmin = lazy(() => import('./pages/admin/affiliates/AffiliatePayoutsAdmin'));
+const AffiliateSettingsAdmin = lazy(() => import('./pages/admin/affiliates/AffiliateSettingsAdmin'));
+
 class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
 
@@ -190,6 +208,7 @@ export default function App() {
                       <Route path="/blog" element={<Blog />} />
                       <Route path="/blog/:slug" element={<BlogPost />} />
                       <Route path="/careers" element={<Careers />} />
+                      <Route path="/affiliate" element={<AffiliateProgram />} />
                       <Route path="/sitemap" element={<Sitemap />} />
                       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                       <Route path="/terms" element={<Terms />} />
@@ -200,6 +219,9 @@ export default function App() {
 
                     {/* Unlisted Standalone Employee Application Route (No Public Navbar/Footer) */}
                     <Route path="/apply" element={<ApplyEmployee />} />
+
+                    {/* Standalone Instant Affiliate Registration Route */}
+                    <Route path="/affiliate/register" element={<AffiliateRegister />} />
 
                     {/* Protected Admin Routes */}
                     <Route path="/admin/login" element={<Login />} />
@@ -230,6 +252,12 @@ export default function App() {
                       <Route path="notifications" element={<NotificationsCenter />} />
                       <Route path="audit-logs" element={<AuditLogsView />} />
                       <Route path="portal-settings" element={<PortalSettings />} />
+                      <Route path="affiliates" element={<AffiliateOverviewAdmin />} />
+                      <Route path="affiliates/accounts" element={<AffiliateAccountsAdmin />} />
+                      <Route path="affiliates/referrals" element={<AffiliateReferralsAdmin />} />
+                      <Route path="affiliates/commissions" element={<AffiliateCommissionsAdmin />} />
+                      <Route path="affiliates/payouts" element={<AffiliatePayoutsAdmin />} />
+                      <Route path="affiliates/settings" element={<AffiliateSettingsAdmin />} />
                       <Route path="*" element={<Dashboard />} />
                     </Route>
 
@@ -249,6 +277,16 @@ export default function App() {
                       <Route path="notifications" element={<EmployeeNotifications />} />
                       <Route path="profile" element={<EmployeeProfile />} />
                       <Route path="*" element={<EmployeeOverview />} />
+                    </Route>
+
+                    {/* Protected Isolated Affiliate Dashboard Routes */}
+                    <Route path="/affiliate/dashboard" element={<AffiliateLayout />}>
+                      <Route index element={<AffiliateOverview />} />
+                      <Route path="referrals" element={<AffiliateReferrals />} />
+                      <Route path="earnings" element={<AffiliateEarnings />} />
+                      <Route path="notifications" element={<AffiliateNotifications />} />
+                      <Route path="account" element={<AffiliateAccount />} />
+                      <Route path="*" element={<AffiliateOverview />} />
                     </Route>
                   </Routes>
                 </Suspense>

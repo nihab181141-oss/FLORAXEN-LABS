@@ -30,12 +30,14 @@ import {
   Sliders,
   Mail,
   UserPlus,
+  Handshake,
 } from 'lucide-react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { auth, db, isAuthorizedAdminUser, OperationType, handleFirestoreError } from '@/lib/firebase';
 import { subscribeNotificationsForRecipient } from '@/lib/portalService';
 import { subscribeJobApplications } from '@/lib/applicationService';
+import { subscribeAllAffiliateReferrals } from '@/lib/affiliateService';
 import Logo from '@/components/Logo';
 import Seo from '@/components/Seo';
 
@@ -45,7 +47,7 @@ interface NavEntry {
   icon: typeof LayoutDashboard;
   exact?: boolean;
   matchPrefix?: string;
-  badgeKey?: 'notifications' | 'applications';
+  badgeKey?: 'notifications' | 'applications' | 'affiliateReferrals';
 }
 
 const operationsNav: NavEntry[] = [
@@ -79,7 +81,16 @@ const cmsNav: NavEntry[] = [
   { name: 'CMS Settings', href: '/admin/settings', icon: Settings },
 ];
 
-const allNavItems = [...operationsNav, ...cmsNav];
+const affiliateNav: NavEntry[] = [
+  { name: 'Affiliate Overview', href: '/admin/affiliates', icon: Handshake, exact: true },
+  { name: 'Affiliate Accounts', href: '/admin/affiliates/accounts', icon: Users },
+  { name: 'Referral Requests', href: '/admin/affiliates/referrals', icon: Briefcase, badgeKey: 'affiliateReferrals' },
+  { name: 'Commissions', href: '/admin/affiliates/commissions', icon: DollarSign },
+  { name: 'Affiliate Payouts', href: '/admin/affiliates/payouts', icon: Wallet },
+  { name: 'Program Settings', href: '/admin/affiliates/settings', icon: Sliders },
+];
+
+const allNavItems = [...operationsNav, ...affiliateNav, ...cmsNav];
 
 export default function AdminLayout() {
   const [user, setUser] = useState<User | null>(auth?.currentUser || null);
@@ -88,6 +99,7 @@ export default function AdminLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [pendingApplications, setPendingApplications] = useState(0);
+  const [pendingAffiliateReferrals, setPendingAffiliateReferrals] = useState(0);
   const location = useLocation();
 
   const isEditorRoute = location.pathname.startsWith('/admin/editor');
@@ -144,9 +156,13 @@ export default function AdminLayout() {
     const unsubApps = subscribeJobApplications((items) => {
       setPendingApplications(items.filter((a) => a.status === 'Pending').length);
     });
+    const unsubAffRefs = subscribeAllAffiliateReferrals((items) => {
+      setPendingAffiliateReferrals(items.filter((r) => r.status === 'Pending Review').length);
+    });
     return () => {
       unsub();
       unsubApps();
+      unsubAffRefs();
     };
   }, [isAdmin]);
 
@@ -193,7 +209,9 @@ export default function AdminLayout() {
         ? unreadNotifications
         : item.badgeKey === 'applications'
           ? pendingApplications
-          : 0;
+          : item.badgeKey === 'affiliateReferrals'
+            ? pendingAffiliateReferrals
+            : 0;
     return (
       <Link
         key={item.href}
@@ -268,6 +286,12 @@ export default function AdminLayout() {
           </div>
           <div>
             <p className="px-3 mb-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+              Affiliate Management
+            </p>
+            <div className="space-y-1">{affiliateNav.map((item) => renderNavLink(item, true))}</div>
+          </div>
+          <div>
+            <p className="px-3 mb-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
               Website CMS
             </p>
             <div className="space-y-1">{cmsNav.map((item) => renderNavLink(item, true))}</div>
@@ -311,6 +335,13 @@ export default function AdminLayout() {
               Business Operations
             </p>
             <div className="space-y-0.5">{operationsNav.map((item) => renderNavLink(item))}</div>
+          </div>
+
+          <div className="pt-3 border-t border-slate-100">
+            <p className="px-3 mb-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+              Affiliate Management
+            </p>
+            <div className="space-y-0.5">{affiliateNav.map((item) => renderNavLink(item))}</div>
           </div>
 
           <div className="pt-3 border-t border-slate-100">

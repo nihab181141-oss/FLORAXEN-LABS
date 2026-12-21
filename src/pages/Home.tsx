@@ -12,6 +12,7 @@ import Pricing from '@/components/home/Pricing';
 const WorkflowDemo = lazy(() => import('@/components/home/WorkflowDemo'));
 const Testimonials = lazy(() => import('@/components/home/Testimonials'));
 const FAQ = lazy(() => import('@/components/home/FAQ'));
+const AffiliatePromoSection = lazy(() => import('@/components/home/AffiliatePromoSection'));
 const FinalCTA = lazy(() => import('@/components/home/FinalCTA'));
 
 function SectionFallback() {
@@ -57,6 +58,11 @@ export default function Home() {
       <div className="cv-auto">
         <Suspense fallback={<SectionFallback />}>
           <FAQ />
+        </Suspense>
+      </div>
+      <div className="cv-auto">
+        <Suspense fallback={<SectionFallback />}>
+          <AffiliatePromoSection />
         </Suspense>
       </div>
       <div className="cv-auto">
