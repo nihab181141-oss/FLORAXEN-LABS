@@ -145,20 +145,10 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
-        "websiteServices",
-        "businessWebsiteTiers",
-        "omnichannelSetup",
-        "omnichannelTiers",
-        "salesAutomation",
-        "fullBusinessAutomation",
-        "aiSoftwareServices",
-        "doctorPortfolio",
-        "logoDesignTiers",
-        "socialMediaTiers",
-        "webDevelopmentCategories",
-        "updatedBy",
-        "version",
-        "updatedAt"
+        "websiteServices", "businessWebsiteTiers", "omnichannelSetup", "omnichannelTiers",
+        "salesAutomation", "fullBusinessAutomation", "aiSoftwareServices", "doctorPortfolio",
+        "logoDesignTiers", "socialMediaTiers", "webDevelopmentCategories",
+        "updatedBy", "version", "updatedAt"
       ]
     },
     "Project": {
@@ -179,20 +169,342 @@
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "title",
-        "url",
-        "description",
-        "category",
-        "thumbnail",
-        "featured",
-        "published",
-        "displayOrder",
-        "updatedBy",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["id", "title", "url", "description", "category", "thumbnail", "featured", "published", "displayOrder", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "Employee": {
+      "title": "Employee Account & Profile",
+      "description": "Managed Floraxen Labs employee profile linked to Firebase Auth UID. Contains NO passwords.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeCode": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "role": { "type": "string", "enum": ["employee"] },
+        "status": { "type": "string", "enum": ["active", "inactive", "suspended", "pending_auth", "archived"] },
+        "designation": { "type": "string", "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 100 },
+        "employmentType": { "type": "string", "enum": ["Full-time", "Part-time", "Contract", "Commission-based", "Freelance", "Intern"] },
+        "joiningDate": { "type": "string", "maxLength": 20 },
+        "officialEmail": { "type": "string", "maxLength": 200 },
+        "personalEmail": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "telegram": { "type": "string", "maxLength": 80 },
+        "facebook": { "type": "string", "maxLength": 240 },
+        "linkedin": { "type": "string", "maxLength": 240 },
+        "address": { "type": "string", "maxLength": 400 },
+        "dob": { "type": "string", "maxLength": 20 },
+        "avatarUrl": { "type": "string", "maxLength": 1000 },
+        "monthlySalary": { "type": "number" },
+        "salaryCurrency": { "type": "string", "enum": ["BDT", "USD", "EUR"] },
+        "defaultCommissionRate": { "type": "number" },
+        "paymentMethod": { "type": "string", "maxLength": 80 },
+        "paymentDetails": { "type": "string", "maxLength": 300 },
+        "skills": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "mustChangePassword": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 200 },
+        "lastLoginAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authUid", "employeeCode", "fullName", "role", "status", "designation", "department", "employmentType", "joiningDate", "officialEmail", "monthlySalary", "salaryCurrency", "defaultCommissionRate", "mustChangePassword", "createdBy", "createdAt", "updatedAt"]
+    },
+    "PortalProject": {
+      "title": "Internal Project & Deal Submission",
+      "description": "Employee-submitted or admin-assigned client project/deal. Only counts toward official revenue once Admin approves.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "clientName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "clientContact": { "type": "string", "maxLength": 200 },
+        "serviceCategory": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeName": { "type": "string", "maxLength": 140 },
+        "dealCurrency": { "type": "string", "enum": ["BDT", "USD", "EUR"] },
+        "dealAmount": { "type": "number" },
+        "commissionRate": { "type": "number" },
+        "commissionOverrideType": { "type": "string", "enum": ["default", "percent", "fixed"] },
+        "commissionFixedAmount": { "type": "number" },
+        "estimatedCommission": { "type": "number" },
+        "approvedCommission": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["Unpaid", "Partial", "Paid"] },
+        "status": { "type": "string", "enum": ["Draft", "Submitted", "Under Review", "Approved", "Rejected", "Revision Required", "Completed"] },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "approvedBy": { "type": "string", "maxLength": 200 },
+        "assignedBy": { "type": "string", "maxLength": 200 },
+        "rejectionReason": { "type": "string", "maxLength": 1500 },
+        "adminNotes": { "type": "string", "maxLength": 2000 },
+        "employeeNotes": { "type": "string", "maxLength": 2000 },
+        "financialNotes": { "type": "string", "maxLength": 1500 },
+        "evidenceUrls": { "type": "array" },
+        "history": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "clientName", "serviceCategory", "employeeId", "employeeName", "dealCurrency", "dealAmount", "commissionRate", "commissionOverrideType", "commissionFixedAmount", "estimatedCommission", "approvedCommission", "paymentStatus", "status", "createdAt", "updatedAt"]
+    },
+    "PortalTask": {
+      "title": "Assigned Employee Task",
+      "description": "Operational task assigned by admin to an employee with status tracking and evidence links.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 2500 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeName": { "type": "string", "maxLength": 140 },
+        "portalProjectId": { "type": "string", "maxLength": 128 },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Urgent"] },
+        "status": { "type": "string", "enum": ["Assigned", "In Progress", "Under Review", "Completed", "Overdue", "Cancelled"] },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "adminNotes": { "type": "string", "maxLength": 2000 },
+        "employeeNotes": { "type": "string", "maxLength": 2000 },
+        "evidenceUrls": { "type": "array" },
+        "assignedBy": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "employeeId", "employeeName", "priority", "status", "assignedBy", "createdAt", "updatedAt"]
+    },
+    "SalaryRecord": {
+      "title": "Monthly Salary & Payroll Record",
+      "description": "Monthly payroll summary for an employee including base salary, commissions, bonuses, deductions, advances, and paid status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeName": { "type": "string", "maxLength": 140 },
+        "periodMonth": { "type": "string", "pattern": "^\\d{4}-\\d{2}$" },
+        "currency": { "type": "string", "enum": ["BDT", "USD", "EUR"] },
+        "baseSalary": { "type": "number" },
+        "commissionAmount": { "type": "number" },
+        "bonuses": { "type": "number" },
+        "deductions": { "type": "number" },
+        "advances": { "type": "number" },
+        "netPayable": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["Unpaid", "Partial", "Paid"] },
+        "paidAt": { "type": "string", "format": "date-time" },
+        "paymentRef": { "type": "string", "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "updatedBy": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "employeeId", "employeeName", "periodMonth", "currency", "baseSalary", "commissionAmount", "bonuses", "deductions", "advances", "netPayable", "paidAmount", "paymentStatus", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "CommissionRecord": {
+      "title": "Commission Ledger Entry",
+      "description": "Approved project commission or manual adjustment assigned to an employee.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeName": { "type": "string", "maxLength": 140 },
+        "portalProjectId": { "type": "string", "maxLength": 128 },
+        "projectTitle": { "type": "string", "maxLength": 180 },
+        "currency": { "type": "string", "enum": ["BDT", "USD", "EUR"] },
+        "dealAmount": { "type": "number" },
+        "rate": { "type": "number" },
+        "type": { "type": "string", "enum": ["percent", "fixed", "bonus", "adjustment"] },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Paid"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdBy": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "employeeId", "employeeName", "currency", "type", "amount", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "Confirmed Payout Transaction",
+      "description": "Admin-confirmed financial payment record issued to an employee.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeName": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "enum": ["Salary", "Commission", "Bonus", "Advance", "Deduction", "Settlement"] },
+        "currency": { "type": "string", "enum": ["BDT", "USD", "EUR"] },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "maxLength": 80 },
+        "reference": { "type": "string", "maxLength": 160 },
+        "periodMonth": { "type": "string", "maxLength": 10 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "paidDate": { "type": "string", "maxLength": 20 },
+        "confirmedBy": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "employeeId", "employeeName", "category", "currency", "amount", "paymentMethod", "paidDate", "confirmedBy", "createdAt"]
+    },
+    "AttendanceRecord": {
+      "title": "Daily Attendance Log",
+      "description": "Employee check-in and check-out timestamp record without any location tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeName": { "type": "string", "maxLength": 140 },
+        "dateKey": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "checkInAt": { "type": "string", "format": "date-time" },
+        "checkOutAt": { "type": "string", "format": "date-time" },
+        "totalMinutes": { "type": "number" },
+        "status": { "type": "string", "enum": ["Present", "Late", "Half Day", "Absent"] },
+        "workNote": { "type": "string", "maxLength": 1000 },
+        "correctedBy": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "employeeId", "employeeName", "dateKey", "status", "createdAt", "updatedAt"]
+    },
+    "LeaveRequest": {
+      "title": "Employee Leave Request",
+      "description": "Leave application submitted by an employee and reviewed by admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeName": { "type": "string", "maxLength": 140 },
+        "leaveType": { "type": "string", "enum": ["Annual", "Sick", "Casual", "Emergency", "Unpaid"] },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "endDate": { "type": "string", "maxLength": 20 },
+        "daysCount": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected", "Cancelled"] },
+        "adminComment": { "type": "string", "maxLength": 1000 },
+        "reviewedBy": { "type": "string", "maxLength": 200 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "employeeId", "employeeName", "leaveType", "startDate", "endDate", "daysCount", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "PortalDocument": {
+      "title": "Authorized Portal Document",
+      "description": "Company-wide or employee-specific policy, contract, guideline, or training document.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "category": { "type": "string", "enum": ["Policy", "Contract", "Guideline", "Training", "Offer Letter", "Other"] },
+        "visibility": { "type": "string", "enum": ["all", "employee"] },
+        "employeeId": { "type": "string", "maxLength": 128 },
+        "fileUrl": { "type": "string", "maxLength": 1000 },
+        "storagePath": { "type": "string", "maxLength": 300 },
+        "fileType": { "type": "string", "maxLength": 100 },
+        "sizeBytes": { "type": "number" },
+        "description": { "type": "string", "maxLength": 1000 },
+        "uploadedBy": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "visibility", "fileUrl", "uploadedBy", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Company Announcement",
+      "description": "Internal broadcast announcement with priority and audience targeting.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "body": { "type": "string", "maxLength": 4000 },
+        "priority": { "type": "string", "enum": ["Normal", "Important", "Urgent"] },
+        "targetAudience": { "type": "string", "enum": ["all", "department"] },
+        "targetDepartment": { "type": "string", "maxLength": 100 },
+        "attachmentUrl": { "type": "string", "maxLength": 1000 },
+        "published": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "body", "priority", "targetAudience", "published", "createdBy", "createdAt", "updatedAt"]
+    },
+    "PortalNotification": {
+      "title": "Real-Time Portal Notification",
+      "description": "In-app alert directed either to ADMIN or a specific employee UID.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recipientRole": { "type": "string", "enum": ["admin", "employee"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 600 },
+        "category": { "type": "string", "maxLength": 60 },
+        "link": { "type": "string", "maxLength": 240 },
+        "isRead": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientId", "recipientRole", "title", "message", "category", "isRead", "createdBy", "createdAt"]
+    },
+    "PortalMessage": {
+      "title": "Private Admin-Employee Message",
+      "description": "Confidential support request or direct message strictly isolated between one employee and admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeName": { "type": "string", "maxLength": 140 },
+        "senderRole": { "type": "string", "enum": ["admin", "employee"] },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 140 },
+        "subject": { "type": "string", "maxLength": 180 },
+        "body": { "type": "string", "maxLength": 3000 },
+        "isReadByAdmin": { "type": "boolean" },
+        "isReadByEmployee": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "employeeId", "employeeName", "senderRole", "senderId", "senderName", "body", "isReadByAdmin", "isReadByEmployee", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "Immutable Portal Audit Log",
+      "description": "Tamper-evident log of employee management, project approvals, financial edits, and payout confirmations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorId": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "actorRole": { "type": "string", "enum": ["admin", "employee"] },
+        "action": { "type": "string", "maxLength": 80 },
+        "entityType": { "type": "string", "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorId", "actorEmail", "actorRole", "action", "entityType", "entityId", "summary", "createdAt"]
+    },
+    "SystemSettings": {
+      "title": "Portal System Settings",
+      "description": "Company info, default currencies, FX rates, designations, service categories, commission rules, and payroll settings.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string", "maxLength": 140 },
+        "companyEmail": { "type": "string", "maxLength": 200 },
+        "companyPhone": { "type": "string", "maxLength": 60 },
+        "companyWebsite": { "type": "string", "maxLength": 240 },
+        "companyAddress": { "type": "string", "maxLength": 300 },
+        "defaultCurrency": { "type": "string", "enum": ["BDT", "USD", "EUR"] },
+        "exchangeRates": { "type": "object" },
+        "defaultCommissionRate": { "type": "number" },
+        "payrollDay": { "type": "number" },
+        "workStartTime": { "type": "string", "maxLength": 10 },
+        "designations": { "type": "array" },
+        "departments": { "type": "array" },
+        "serviceCategories": { "type": "array" },
+        "portalAnnouncement": { "type": "string", "maxLength": 500 },
+        "updatedBy": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyName", "defaultCurrency", "exchangeRates", "defaultCommissionRate", "payrollDay", "workStartTime", "designations", "departments", "serviceCategories", "updatedBy", "updatedAt"]
     }
   },
   "firestore": {
@@ -247,6 +559,62 @@
     "/newsletter_subscribers/{docId}": {
       "schema": { "$ref": "#/entities/LeadSubmission" },
       "description": "Public newsletter signups."
+    },
+    "/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/Employee" },
+      "description": "Employee directory and profiles; admin-created/managed, employees read & update safe profile fields on their own document."
+    },
+    "/portal_projects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortalProject" },
+      "description": "Internal projects and deal submissions; employee-isolated reads and draft/resubmission edits, admin-only approvals & financial control."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/PortalTask" },
+      "description": "Assigned tasks; admin full control, employees read own and update permitted status/notes/evidence."
+    },
+    "/salaries/{salaryId}": {
+      "schema": { "$ref": "#/entities/SalaryRecord" },
+      "description": "Monthly payroll records; admin full control, employees read own only."
+    },
+    "/commissions/{commissionId}": {
+      "schema": { "$ref": "#/entities/CommissionRecord" },
+      "description": "Commission ledger; admin full control, employees read own only."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Confirmed payment payouts; admin full control, employees read own only."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily check-in/out logs without GPS tracking; employee creates/checks-out own, admin manages all."
+    },
+    "/leaveRequests/{leaveId}": {
+      "schema": { "$ref": "#/entities/LeaveRequest" },
+      "description": "Employee leave requests; employee submits/cancels pending own, admin reviews all."
+    },
+    "/documents/{docId}": {
+      "schema": { "$ref": "#/entities/PortalDocument" },
+      "description": "Company-wide and employee-specific documents; admin manages all, employees read authorized items."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Internal company announcements; admin manages all, active employees read published items."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/PortalNotification" },
+      "description": "Real-time notifications scoped strictly to recipientId."
+    },
+    "/portal_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/PortalMessage" },
+      "description": "Private admin-employee support threads strictly isolated by employeeId."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable operational audit logs (create-only)."
+    },
+    "/systemSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SystemSettings" },
+      "description": "Portal configuration readable by admins & active employees, writable only by allowlisted verified admins."
     }
   }
 }

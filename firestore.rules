@@ -43,7 +43,42 @@ service cloud.firestore {
         );
     }
 
-    // Validators
+    // Active employee lookup (ONLY admins can create /employees/{uid}, preventing self-registration escalation)
+    function isActiveEmployee() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/employees/$(request.auth.uid))
+        && get(/databases/$(database)/documents/employees/$(request.auth.uid)).data.status == 'active'
+        && get(/databases/$(database)/documents/employees/$(request.auth.uid)).data.role == 'employee';
+    }
+
+    function isBoundedMapList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is map);
+    }
+
+    function isBoundedStringList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalTimestamp(data, field) {
+      return !(field in data) || data[field] is timestamp;
+    }
+
+    function isValidCurrency(val) {
+      return val in ['BDT', 'USD', 'EUR'];
+    }
+
+    function isValidNumber(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
+    // =========================================================================
+    // EXISTING CMS, SHOWCASE & LEAD VALIDATORS (PRESERVED VERBATIM)
+    // =========================================================================
+
     function isValidCmsPage(data) {
       return data.keys().hasAll([
           'id', 'slug', 'title', 'status', 'isSystemPage',
@@ -120,10 +155,6 @@ service cloud.firestore {
         && data.updatedBy is string && data.updatedBy.size() <= 200
         && data.version is int && data.version >= 1
         && data.updatedAt == request.time;
-    }
-
-    function isBoundedMapList(val, maxItems) {
-      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is map);
     }
 
     function isValidCmsPricing(data) {
@@ -236,23 +267,23 @@ service cloud.firestore {
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
         && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
-        && (!('firstName' in data) || (data.firstName is string && data.firstName.size() <= 160))
-        && (!('company' in data) || (data.company is string && data.company.size() <= 160))
-        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 60))
-        && (!('country' in data) || (data.country is string && data.country.size() <= 100))
-        && (!('website' in data) || (data.website is string && data.website.size() <= 300))
-        && (!('industry' in data) || (data.industry is string && data.industry.size() <= 160))
-        && (!('agentType' in data) || (data.agentType is string && data.agentType.size() <= 80))
-        && (!('callVolume' in data) || (data.callVolume is string && data.callVolume.size() <= 120))
-        && (!('languages' in data) || (data.languages is string && data.languages.size() <= 240))
-        && (!('integrations' in data) || (data.integrations is string && data.integrations.size() <= 1000))
-        && (!('preferredDate' in data) || (data.preferredDate is string && data.preferredDate.size() <= 60))
-        && (!('preferredTime' in data) || (data.preferredTime is string && data.preferredTime.size() <= 60))
-        && (!('challenges' in data) || (data.challenges is string && data.challenges.size() <= 4000))
-        && (!('goals' in data) || (data.goals is string && data.goals.size() <= 4000))
-        && (!('budgetRange' in data) || (data.budgetRange is string && data.budgetRange.size() <= 120))
-        && (!('inquiryType' in data) || (data.inquiryType is string && data.inquiryType.size() <= 40))
-        && (!('sourcePage' in data) || (data.sourcePage is string && data.sourcePage.size() <= 200))
+        && isValidOptionalString(data, 'firstName', 160)
+        && isValidOptionalString(data, 'company', 160)
+        && isValidOptionalString(data, 'phone', 60)
+        && isValidOptionalString(data, 'country', 100)
+        && isValidOptionalString(data, 'website', 300)
+        && isValidOptionalString(data, 'industry', 160)
+        && isValidOptionalString(data, 'agentType', 80)
+        && isValidOptionalString(data, 'callVolume', 120)
+        && isValidOptionalString(data, 'languages', 240)
+        && isValidOptionalString(data, 'integrations', 1000)
+        && isValidOptionalString(data, 'preferredDate', 60)
+        && isValidOptionalString(data, 'preferredTime', 60)
+        && isValidOptionalString(data, 'challenges', 4000)
+        && isValidOptionalString(data, 'goals', 4000)
+        && isValidOptionalString(data, 'budgetRange', 120)
+        && isValidOptionalString(data, 'inquiryType', 40)
+        && isValidOptionalString(data, 'sourcePage', 200)
         && data.createdAt == request.time;
     }
 
@@ -266,21 +297,21 @@ service cloud.firestore {
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
         && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
-        && (!('inquiryType' in data) || (data.inquiryType is string && data.inquiryType.size() <= 40))
-        && (!('company' in data) || (data.company is string && data.company.size() <= 160))
-        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 60))
-        && (!('country' in data) || (data.country is string && data.country.size() <= 100))
-        && (!('website' in data) || (data.website is string && data.website.size() <= 300))
-        && (!('interest' in data) || (data.interest is string && data.interest.size() <= 160))
-        && (!('industry' in data) || (data.industry is string && data.industry.size() <= 160))
-        && (!('preferredDate' in data) || (data.preferredDate is string && data.preferredDate.size() <= 60))
-        && (!('preferredTime' in data) || (data.preferredTime is string && data.preferredTime.size() <= 60))
-        && (!('budgetRange' in data) || (data.budgetRange is string && data.budgetRange.size() <= 120))
-        && (!('challenges' in data) || (data.challenges is string && data.challenges.size() <= 4000))
-        && (!('goals' in data) || (data.goals is string && data.goals.size() <= 4000))
-        && (!('message' in data) || (data.message is string && data.message.size() <= 5000))
-        && (!('sourcePage' in data) || (data.sourcePage is string && data.sourcePage.size() <= 200))
-        && (!('honeypot' in data) || (data.honeypot is string && data.honeypot.size() <= 200))
+        && isValidOptionalString(data, 'inquiryType', 40)
+        && isValidOptionalString(data, 'company', 160)
+        && isValidOptionalString(data, 'phone', 60)
+        && isValidOptionalString(data, 'country', 100)
+        && isValidOptionalString(data, 'website', 300)
+        && isValidOptionalString(data, 'interest', 160)
+        && isValidOptionalString(data, 'industry', 160)
+        && isValidOptionalString(data, 'preferredDate', 60)
+        && isValidOptionalString(data, 'preferredTime', 60)
+        && isValidOptionalString(data, 'budgetRange', 120)
+        && isValidOptionalString(data, 'challenges', 4000)
+        && isValidOptionalString(data, 'goals', 4000)
+        && isValidOptionalString(data, 'message', 5000)
+        && isValidOptionalString(data, 'sourcePage', 200)
+        && isValidOptionalString(data, 'honeypot', 200)
         && data.createdAt == request.time;
     }
 
@@ -289,11 +320,421 @@ service cloud.firestore {
         && data.keys().hasOnly(['email', 'source', 'createdAt'])
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
         && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
-        && (!('source' in data) || (data.source is string && data.source.size() <= 160))
+        && isValidOptionalString(data, 'source', 160)
         && data.createdAt == request.time;
     }
 
-    // 0. Dynamic Showcase Projects (/projects)
+    // =========================================================================
+    // EMPLOYEE & BUSINESS MANAGEMENT PORTAL VALIDATORS
+    // =========================================================================
+
+    function isValidEmployee(data) {
+      return data.keys().hasAll([
+          'id', 'authUid', 'employeeCode', 'fullName', 'role', 'status',
+          'designation', 'department', 'employmentType', 'joiningDate',
+          'officialEmail', 'monthlySalary', 'salaryCurrency', 'defaultCommissionRate',
+          'mustChangePassword', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'authUid', 'employeeCode', 'fullName', 'role', 'status',
+          'designation', 'department', 'employmentType', 'joiningDate',
+          'officialEmail', 'personalEmail', 'phone', 'whatsapp', 'telegram',
+          'facebook', 'linkedin', 'address', 'dob', 'avatarUrl',
+          'monthlySalary', 'salaryCurrency', 'defaultCommissionRate',
+          'paymentMethod', 'paymentDetails', 'skills', 'notes',
+          'mustChangePassword', 'createdBy', 'lastLoginAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.authUid)
+        && data.employeeCode is string && data.employeeCode.size() >= 2 && data.employeeCode.size() <= 32
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 140
+        && data.role == 'employee'
+        && data.status in ['active', 'inactive', 'suspended', 'pending_auth', 'archived']
+        && data.designation is string && data.designation.size() >= 1 && data.designation.size() <= 100
+        && data.department is string && data.department.size() >= 1 && data.department.size() <= 100
+        && data.employmentType in ['Full-time', 'Part-time', 'Contract', 'Commission-based', 'Freelance', 'Intern']
+        && data.joiningDate is string && data.joiningDate.size() <= 20
+        && data.officialEmail is string && data.officialEmail.size() >= 3 && data.officialEmail.size() <= 200
+        && data.officialEmail.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && isValidOptionalString(data, 'personalEmail', 200)
+        && isValidOptionalString(data, 'phone', 40)
+        && isValidOptionalString(data, 'whatsapp', 40)
+        && isValidOptionalString(data, 'telegram', 80)
+        && isValidOptionalString(data, 'facebook', 240)
+        && isValidOptionalString(data, 'linkedin', 240)
+        && isValidOptionalString(data, 'address', 400)
+        && isValidOptionalString(data, 'dob', 20)
+        && isValidOptionalString(data, 'avatarUrl', 1000)
+        && isValidNumber(data.monthlySalary, 0, 100000000)
+        && isValidCurrency(data.salaryCurrency)
+        && isValidNumber(data.defaultCommissionRate, 0, 100)
+        && isValidOptionalString(data, 'paymentMethod', 80)
+        && isValidOptionalString(data, 'paymentDetails', 300)
+        && (!('skills' in data) || isBoundedStringList(data.skills, 25))
+        && isValidOptionalString(data, 'notes', 2000)
+        && data.mustChangePassword is bool
+        && data.createdBy is string && data.createdBy.size() <= 200
+        && isValidOptionalTimestamp(data, 'lastLoginAt')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortalProject(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'clientName', 'serviceCategory', 'employeeId', 'employeeName',
+          'dealCurrency', 'dealAmount', 'commissionRate', 'commissionOverrideType',
+          'commissionFixedAmount', 'estimatedCommission', 'approvedCommission',
+          'paymentStatus', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'clientName', 'clientContact', 'serviceCategory', 'description',
+          'employeeId', 'employeeName', 'dealCurrency', 'dealAmount', 'commissionRate',
+          'commissionOverrideType', 'commissionFixedAmount', 'estimatedCommission',
+          'approvedCommission', 'paymentStatus', 'status', 'startDate', 'dueDate',
+          'completedAt', 'submittedAt', 'approvedAt', 'approvedBy', 'assignedBy',
+          'rejectionReason', 'adminNotes', 'employeeNotes', 'financialNotes',
+          'evidenceUrls', 'history', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 160
+        && isValidOptionalString(data, 'clientContact', 200)
+        && data.serviceCategory is string && data.serviceCategory.size() >= 1 && data.serviceCategory.size() <= 80
+        && isValidOptionalString(data, 'description', 3000)
+        && isValidId(data.employeeId)
+        && data.employeeName is string && data.employeeName.size() >= 1 && data.employeeName.size() <= 140
+        && isValidCurrency(data.dealCurrency)
+        && isValidNumber(data.dealAmount, 0, 1000000000)
+        && isValidNumber(data.commissionRate, 0, 100)
+        && data.commissionOverrideType in ['default', 'percent', 'fixed']
+        && isValidNumber(data.commissionFixedAmount, 0, 1000000000)
+        && isValidNumber(data.estimatedCommission, 0, 1000000000)
+        && isValidNumber(data.approvedCommission, 0, 1000000000)
+        && data.paymentStatus in ['Unpaid', 'Partial', 'Paid']
+        && data.status in ['Draft', 'Submitted', 'Under Review', 'Approved', 'Rejected', 'Revision Required', 'Completed']
+        && isValidOptionalString(data, 'startDate', 20)
+        && isValidOptionalString(data, 'dueDate', 20)
+        && isValidOptionalTimestamp(data, 'completedAt')
+        && isValidOptionalTimestamp(data, 'submittedAt')
+        && isValidOptionalTimestamp(data, 'approvedAt')
+        && isValidOptionalString(data, 'approvedBy', 200)
+        && isValidOptionalString(data, 'assignedBy', 200)
+        && isValidOptionalString(data, 'rejectionReason', 1500)
+        && isValidOptionalString(data, 'adminNotes', 2000)
+        && isValidOptionalString(data, 'employeeNotes', 2000)
+        && isValidOptionalString(data, 'financialNotes', 1500)
+        && (!('evidenceUrls' in data) || isBoundedStringList(data.evidenceUrls, 15))
+        && (!('history' in data) || isBoundedMapList(data.history, 25))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortalTask(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'employeeId', 'employeeName', 'priority', 'status',
+          'assignedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'description', 'employeeId', 'employeeName',
+          'portalProjectId', 'priority', 'status', 'startDate', 'dueDate',
+          'completedAt', 'adminNotes', 'employeeNotes', 'evidenceUrls',
+          'assignedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+        && isValidOptionalString(data, 'description', 2500)
+        && isValidId(data.employeeId)
+        && data.employeeName is string && data.employeeName.size() >= 1 && data.employeeName.size() <= 140
+        && isValidOptionalString(data, 'portalProjectId', 128)
+        && data.priority in ['Low', 'Medium', 'High', 'Urgent']
+        && data.status in ['Assigned', 'In Progress', 'Under Review', 'Completed', 'Overdue', 'Cancelled']
+        && isValidOptionalString(data, 'startDate', 20)
+        && isValidOptionalString(data, 'dueDate', 20)
+        && isValidOptionalTimestamp(data, 'completedAt')
+        && isValidOptionalString(data, 'adminNotes', 2000)
+        && isValidOptionalString(data, 'employeeNotes', 2000)
+        && (!('evidenceUrls' in data) || isBoundedStringList(data.evidenceUrls, 15))
+        && data.assignedBy is string && data.assignedBy.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSalaryRecord(data) {
+      return data.keys().hasAll([
+          'id', 'employeeId', 'employeeName', 'periodMonth', 'currency',
+          'baseSalary', 'commissionAmount', 'bonuses', 'deductions', 'advances',
+          'netPayable', 'paidAmount', 'paymentStatus', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'employeeId', 'employeeName', 'periodMonth', 'currency',
+          'baseSalary', 'commissionAmount', 'bonuses', 'deductions', 'advances',
+          'netPayable', 'paidAmount', 'paymentStatus', 'paidAt', 'paymentRef',
+          'notes', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.employeeId)
+        && data.employeeName is string && data.employeeName.size() >= 1 && data.employeeName.size() <= 140
+        && data.periodMonth is string && data.periodMonth.matches('^\\d{4}-\\d{2}$')
+        && isValidCurrency(data.currency)
+        && isValidNumber(data.baseSalary, 0, 1000000000)
+        && isValidNumber(data.commissionAmount, 0, 1000000000)
+        && isValidNumber(data.bonuses, 0, 1000000000)
+        && isValidNumber(data.deductions, 0, 1000000000)
+        && isValidNumber(data.advances, 0, 1000000000)
+        && isValidNumber(data.netPayable, -1000000000, 1000000000)
+        && isValidNumber(data.paidAmount, 0, 1000000000)
+        && data.paymentStatus in ['Unpaid', 'Partial', 'Paid']
+        && isValidOptionalTimestamp(data, 'paidAt')
+        && isValidOptionalString(data, 'paymentRef', 160)
+        && isValidOptionalString(data, 'notes', 1000)
+        && data.updatedBy is string && data.updatedBy.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCommissionRecord(data) {
+      return data.keys().hasAll([
+          'id', 'employeeId', 'employeeName', 'currency', 'type', 'amount',
+          'status', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'employeeId', 'employeeName', 'portalProjectId', 'projectTitle',
+          'currency', 'dealAmount', 'rate', 'type', 'amount', 'status',
+          'notes', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.employeeId)
+        && data.employeeName is string && data.employeeName.size() >= 1 && data.employeeName.size() <= 140
+        && isValidOptionalString(data, 'portalProjectId', 128)
+        && isValidOptionalString(data, 'projectTitle', 180)
+        && isValidCurrency(data.currency)
+        && (!('dealAmount' in data) || isValidNumber(data.dealAmount, 0, 1000000000))
+        && (!('rate' in data) || isValidNumber(data.rate, 0, 100))
+        && data.type in ['percent', 'fixed', 'bonus', 'adjustment']
+        && isValidNumber(data.amount, -1000000000, 1000000000)
+        && data.status in ['Pending', 'Approved', 'Paid']
+        && isValidOptionalString(data, 'notes', 1000)
+        && data.createdBy is string && data.createdBy.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentRecord(data) {
+      return data.keys().hasAll([
+          'id', 'employeeId', 'employeeName', 'category', 'currency',
+          'amount', 'paymentMethod', 'paidDate', 'confirmedBy', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'employeeId', 'employeeName', 'category', 'currency',
+          'amount', 'paymentMethod', 'reference', 'periodMonth', 'notes',
+          'paidDate', 'confirmedBy', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.employeeId)
+        && data.employeeName is string && data.employeeName.size() >= 1 && data.employeeName.size() <= 140
+        && data.category in ['Salary', 'Commission', 'Bonus', 'Advance', 'Deduction', 'Settlement']
+        && isValidCurrency(data.currency)
+        && isValidNumber(data.amount, 0, 1000000000)
+        && data.paymentMethod is string && data.paymentMethod.size() >= 1 && data.paymentMethod.size() <= 80
+        && isValidOptionalString(data, 'reference', 160)
+        && isValidOptionalString(data, 'periodMonth', 10)
+        && isValidOptionalString(data, 'notes', 1000)
+        && data.paidDate is string && data.paidDate.size() >= 4 && data.paidDate.size() <= 20
+        && data.confirmedBy is string && data.confirmedBy.size() <= 200
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAttendanceRecord(data) {
+      return data.keys().hasAll([
+          'id', 'employeeId', 'employeeName', 'dateKey', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'employeeId', 'employeeName', 'dateKey', 'checkInAt', 'checkOutAt',
+          'totalMinutes', 'status', 'workNote', 'correctedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.employeeId)
+        && data.employeeName is string && data.employeeName.size() >= 1 && data.employeeName.size() <= 140
+        && data.dateKey is string && data.dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && isValidOptionalTimestamp(data, 'checkInAt')
+        && isValidOptionalTimestamp(data, 'checkOutAt')
+        && (!('totalMinutes' in data) || isValidNumber(data.totalMinutes, 0, 1440))
+        && data.status in ['Present', 'Late', 'Half Day', 'Absent']
+        && isValidOptionalString(data, 'workNote', 1000)
+        && isValidOptionalString(data, 'correctedBy', 200)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaveRequest(data) {
+      return data.keys().hasAll([
+          'id', 'employeeId', 'employeeName', 'leaveType', 'startDate',
+          'endDate', 'daysCount', 'reason', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'employeeId', 'employeeName', 'leaveType', 'startDate',
+          'endDate', 'daysCount', 'reason', 'status', 'adminComment',
+          'reviewedBy', 'reviewedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.employeeId)
+        && data.employeeName is string && data.employeeName.size() >= 1 && data.employeeName.size() <= 140
+        && data.leaveType in ['Annual', 'Sick', 'Casual', 'Emergency', 'Unpaid']
+        && data.startDate is string && data.startDate.size() >= 4 && data.startDate.size() <= 20
+        && data.endDate is string && data.endDate.size() >= 4 && data.endDate.size() <= 20
+        && isValidNumber(data.daysCount, 1, 365)
+        && data.reason is string && data.reason.size() >= 2 && data.reason.size() <= 1500
+        && data.status in ['Pending', 'Approved', 'Rejected', 'Cancelled']
+        && isValidOptionalString(data, 'adminComment', 1000)
+        && isValidOptionalString(data, 'reviewedBy', 200)
+        && isValidOptionalTimestamp(data, 'reviewedAt')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortalDocument(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'category', 'visibility', 'fileUrl', 'uploadedBy', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'category', 'visibility', 'employeeId', 'fileUrl',
+          'storagePath', 'fileType', 'sizeBytes', 'description', 'uploadedBy', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+        && data.category in ['Policy', 'Contract', 'Guideline', 'Training', 'Offer Letter', 'Other']
+        && data.visibility in ['all', 'employee']
+        && isValidOptionalString(data, 'employeeId', 128)
+        && data.fileUrl is string && data.fileUrl.size() >= 8 && data.fileUrl.size() <= 1000
+        && data.fileUrl.matches('^https://[^\\s]+$')
+        && isValidOptionalString(data, 'storagePath', 300)
+        && isValidOptionalString(data, 'fileType', 100)
+        && (!('sizeBytes' in data) || isValidNumber(data.sizeBytes, 0, 26214400))
+        && isValidOptionalString(data, 'description', 1000)
+        && data.uploadedBy is string && data.uploadedBy.size() <= 200
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'body', 'priority', 'targetAudience',
+          'published', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'body', 'priority', 'targetAudience',
+          'targetDepartment', 'attachmentUrl', 'published', 'createdBy',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 4000
+        && data.priority in ['Normal', 'Important', 'Urgent']
+        && data.targetAudience in ['all', 'department']
+        && isValidOptionalString(data, 'targetDepartment', 100)
+        && isValidOptionalString(data, 'attachmentUrl', 1000)
+        && data.published is bool
+        && data.createdBy is string && data.createdBy.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll([
+          'id', 'recipientId', 'recipientRole', 'title', 'message',
+          'category', 'isRead', 'createdBy', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'recipientId', 'recipientRole', 'title', 'message',
+          'category', 'link', 'isRead', 'createdBy', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.recipientId)
+        && data.recipientRole in ['admin', 'employee']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 600
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && isValidOptionalString(data, 'link', 240)
+        && data.isRead is bool
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPortalMessage(data) {
+      return data.keys().hasAll([
+          'id', 'employeeId', 'employeeName', 'senderRole', 'senderId',
+          'senderName', 'body', 'isReadByAdmin', 'isReadByEmployee', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'employeeId', 'employeeName', 'senderRole', 'senderId',
+          'senderName', 'subject', 'body', 'isReadByAdmin', 'isReadByEmployee', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.employeeId)
+        && data.employeeName is string && data.employeeName.size() >= 1 && data.employeeName.size() <= 140
+        && data.senderRole in ['admin', 'employee']
+        && data.senderId is string && data.senderId.size() >= 1 && data.senderId.size() <= 128
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 140
+        && isValidOptionalString(data, 'subject', 180)
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 3000
+        && data.isReadByAdmin is bool
+        && data.isReadByEmployee is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll([
+          'id', 'actorId', 'actorEmail', 'actorRole', 'action',
+          'entityType', 'entityId', 'summary', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'actorId', 'actorEmail', 'actorRole', 'action',
+          'entityType', 'entityId', 'summary', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.actorId is string && data.actorId.size() >= 1 && data.actorId.size() <= 128
+        && data.actorEmail is string && data.actorEmail.size() <= 200
+        && data.actorRole in ['admin', 'employee']
+        && data.action is string && data.action.size() >= 1 && data.action.size() <= 80
+        && data.entityType is string && data.entityType.size() >= 1 && data.entityType.size() <= 60
+        && data.entityId is string && data.entityId.size() >= 1 && data.entityId.size() <= 128
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 400
+        && data.createdAt == request.time;
+    }
+
+    function isValidSystemSettings(data) {
+      return data.keys().hasAll([
+          'companyName', 'defaultCurrency', 'exchangeRates', 'defaultCommissionRate',
+          'payrollDay', 'workStartTime', 'designations', 'departments',
+          'serviceCategories', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'companyName', 'companyEmail', 'companyPhone', 'companyWebsite',
+          'companyAddress', 'defaultCurrency', 'exchangeRates', 'defaultCommissionRate',
+          'payrollDay', 'workStartTime', 'designations', 'departments',
+          'serviceCategories', 'portalAnnouncement', 'updatedBy', 'updatedAt'
+        ])
+        && data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 140
+        && isValidOptionalString(data, 'companyEmail', 200)
+        && isValidOptionalString(data, 'companyPhone', 60)
+        && isValidOptionalString(data, 'companyWebsite', 240)
+        && isValidOptionalString(data, 'companyAddress', 300)
+        && isValidCurrency(data.defaultCurrency)
+        && data.exchangeRates is map
+        && isValidNumber(data.defaultCommissionRate, 0, 100)
+        && isValidNumber(data.payrollDay, 1, 31)
+        && data.workStartTime is string && data.workStartTime.size() <= 10
+        && isBoundedStringList(data.designations, 40)
+        && isBoundedStringList(data.departments, 30)
+        && isBoundedStringList(data.serviceCategories, 30)
+        && isValidOptionalString(data, 'portalAnnouncement', 500)
+        && data.updatedBy is string && data.updatedBy.size() <= 200
+        && data.updatedAt == request.time;
+    }
+
+    // =========================================================================
+    // EXISTING PUBLIC & CMS COLLECTIONS (PRESERVED VERBATIM)
+    // =========================================================================
+
     match /projects/{projectId} {
       allow get: if isValidId(projectId) && (isAllowlistedAdmin() || existing().published == true);
       allow list: if isAllowlistedAdmin() || existing().published == true;
@@ -326,7 +767,6 @@ service cloud.firestore {
       allow delete: if isAllowlistedAdmin() && isValidId(projectId);
     }
 
-    // 1. Published CMS Pages & Revision Subcollection
     match /cms_pages/{pageId} {
       allow get: if isValidId(pageId) && (isAllowlistedAdmin() || existing().status == 'published');
       allow list: if isAllowlistedAdmin() || existing().status == 'published';
@@ -372,7 +812,6 @@ service cloud.firestore {
       }
     }
 
-    // 2. Private Admin Drafts (Never publicly readable)
     match /cms_drafts/{pageId} {
       allow get: if isAllowlistedAdmin() && isValidId(pageId);
       allow list: if isAllowlistedAdmin();
@@ -398,7 +837,6 @@ service cloud.firestore {
       allow delete: if isAllowlistedAdmin() && isValidId(pageId);
     }
 
-    // 3. Global Design Tokens, Navigation, Announcement Bar & Default SEO
     match /cms_settings/{settingId} {
       allow get: if isValidId(settingId);
       allow list: if false;
@@ -419,7 +857,6 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 3b. Live Multi-Currency Pricing Catalog
     match /cms_pricing/{catalogId} {
       allow get: if isValidId(catalogId);
       allow list: if false;
@@ -443,7 +880,6 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 4. Uploaded Media Asset Index
     match /cms_media/{mediaId} {
       allow get: if isAllowlistedAdmin() && isValidId(mediaId);
       allow list: if isAllowlistedAdmin();
@@ -466,7 +902,6 @@ service cloud.firestore {
       allow delete: if isAllowlistedAdmin() && isValidId(mediaId);
     }
 
-    // 5. Authorized Admin Profiles
     match /users/{userId} {
       allow get: if isAllowlistedAdmin() && isValidId(userId) && userId == request.auth.uid;
       allow list: if isAllowlistedAdmin();
@@ -477,7 +912,6 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 6. Immutable Admin Activity Audit Logs
     match /admin_logs/{logId} {
       allow get: if isAllowlistedAdmin() && isValidId(logId);
       allow list: if isAllowlistedAdmin();
@@ -487,7 +921,6 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // 7. Existing Public Inbound Leads & Newsletter Submissions
     match /consultations/{docId} {
       allow get: if isAllowlistedAdmin() && isValidId(docId);
       allow list: if isAllowlistedAdmin();
@@ -514,6 +947,556 @@ service cloud.firestore {
       allow list: if isAllowlistedAdmin();
       allow create: if isValidId(docId) && isValidNewsletterSubscriber(incoming());
       allow update, delete: if isAllowlistedAdmin() && isValidId(docId);
+    }
+
+    // =========================================================================
+    // EMPLOYEE & BUSINESS MANAGEMENT PORTAL COLLECTIONS
+    // =========================================================================
+
+    // 1. Employees Directory (Owner-created only; zero self-registration)
+    match /employees/{employeeId} {
+      allow get: if isValidId(employeeId) && (
+        isAllowlistedAdmin()
+        || (isSignedIn() && employeeId == request.auth.uid)
+      );
+      allow list: if isAllowlistedAdmin();
+
+      allow create: if isAllowlistedAdmin()
+        && isValidId(employeeId)
+        && isValidEmployee(incoming())
+        && incoming().id == employeeId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(employeeId) && isValidEmployee(incoming()) && (
+        (
+          isAllowlistedAdmin()
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().role == 'employee'
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'authUid', 'employeeCode', 'fullName', 'status', 'designation', 'department',
+            'employmentType', 'joiningDate', 'officialEmail', 'personalEmail', 'phone',
+            'whatsapp', 'telegram', 'facebook', 'linkedin', 'address', 'dob', 'avatarUrl',
+            'monthlySalary', 'salaryCurrency', 'defaultCommissionRate', 'paymentMethod',
+            'paymentDetails', 'skills', 'notes', 'mustChangePassword', 'updatedAt'
+          ])
+        )
+        || (
+          isActiveEmployee()
+          && employeeId == request.auth.uid
+          && incoming().id == existing().id
+          && incoming().authUid == existing().authUid
+          && incoming().role == existing().role
+          && incoming().status == existing().status
+          && incoming().monthlySalary == existing().monthlySalary
+          && incoming().defaultCommissionRate == existing().defaultCommissionRate
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'personalEmail', 'phone', 'whatsapp', 'telegram', 'facebook',
+                'linkedin', 'address', 'dob', 'skills', 'updatedAt'
+              ])
+            )
+            || (
+              incoming().diff(existing()).affectedKeys().hasOnly(['mustChangePassword', 'updatedAt'])
+              && incoming().mustChangePassword == false
+            )
+            || (
+              incoming().diff(existing()).affectedKeys().hasOnly(['lastLoginAt', 'updatedAt'])
+              && incoming().lastLoginAt == request.time
+            )
+          )
+        )
+      );
+
+      allow delete: if isAllowlistedAdmin() && isValidId(employeeId);
+    }
+
+    // 2. Internal Projects & Deals (Revenue counts ONLY after Admin approval)
+    match /portal_projects/{projectId} {
+      allow get: if isValidId(projectId) && (
+        isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid)
+      );
+      allow list: if isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid);
+
+      allow create: if isValidId(projectId) && isValidPortalProject(incoming()) && (
+        (
+          isAllowlistedAdmin()
+          && incoming().id == projectId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+        )
+        || (
+          isActiveEmployee()
+          && incoming().id == projectId
+          && incoming().employeeId == request.auth.uid
+          && incoming().status in ['Draft', 'Submitted']
+          && incoming().approvedCommission == 0
+          && incoming().paymentStatus == 'Unpaid'
+          && !('approvedAt' in incoming())
+          && !('approvedBy' in incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+        )
+      );
+
+      allow update: if isValidId(projectId) && isValidPortalProject(incoming()) && (
+        (
+          isAllowlistedAdmin()
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'clientName', 'clientContact', 'serviceCategory', 'description',
+            'employeeId', 'employeeName', 'dealCurrency', 'dealAmount', 'commissionRate',
+            'commissionOverrideType', 'commissionFixedAmount', 'estimatedCommission',
+            'approvedCommission', 'paymentStatus', 'status', 'startDate', 'dueDate',
+            'completedAt', 'submittedAt', 'approvedAt', 'approvedBy', 'assignedBy',
+            'rejectionReason', 'adminNotes', 'financialNotes', 'evidenceUrls',
+            'history', 'updatedAt'
+          ])
+        )
+        || (
+          isActiveEmployee()
+          && existing().employeeId == request.auth.uid
+          && existing().status in ['Draft', 'Revision Required', 'Rejected']
+          && incoming().id == existing().id
+          && incoming().employeeId == existing().employeeId
+          && incoming().approvedCommission == existing().approvedCommission
+          && incoming().paymentStatus == existing().paymentStatus
+          && incoming().createdAt == existing().createdAt
+          && incoming().status in ['Draft', 'Submitted']
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'clientName', 'clientContact', 'serviceCategory', 'description',
+            'dealCurrency', 'dealAmount', 'commissionRate', 'estimatedCommission',
+            'status', 'startDate', 'dueDate', 'submittedAt', 'employeeNotes',
+            'evidenceUrls', 'history', 'updatedAt'
+          ])
+        )
+      );
+
+      allow delete: if isValidId(projectId) && (
+        isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid && existing().status == 'Draft')
+      );
+    }
+
+    // 3. Assigned Tasks
+    match /tasks/{taskId} {
+      allow get: if isValidId(taskId) && (
+        isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid)
+      );
+      allow list: if isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid);
+
+      allow create: if isAllowlistedAdmin()
+        && isValidId(taskId)
+        && isValidPortalTask(incoming())
+        && incoming().id == taskId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(taskId) && isValidPortalTask(incoming()) && (
+        (
+          isAllowlistedAdmin()
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'description', 'employeeId', 'employeeName', 'portalProjectId',
+            'priority', 'status', 'startDate', 'dueDate', 'completedAt',
+            'adminNotes', 'evidenceUrls', 'updatedAt'
+          ])
+        )
+        || (
+          isActiveEmployee()
+          && existing().employeeId == request.auth.uid
+          && !(existing().status in ['Completed', 'Cancelled'])
+          && incoming().id == existing().id
+          && incoming().employeeId == existing().employeeId
+          && incoming().createdAt == existing().createdAt
+          && incoming().status in ['Assigned', 'In Progress', 'Under Review']
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'employeeNotes', 'evidenceUrls', 'updatedAt'
+          ])
+        )
+      );
+
+      allow delete: if isAllowlistedAdmin() && isValidId(taskId);
+    }
+
+    // 4. Financial Records: Salaries, Commissions, Payments (Admin-write only)
+    match /salaries/{salaryId} {
+      allow get: if isValidId(salaryId) && (
+        isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid)
+      );
+      allow list: if isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid);
+      allow create: if isAllowlistedAdmin()
+        && isValidId(salaryId)
+        && isValidSalaryRecord(incoming())
+        && incoming().id == salaryId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAllowlistedAdmin()
+        && isValidId(salaryId)
+        && isValidSalaryRecord(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'currency', 'baseSalary', 'commissionAmount', 'bonuses', 'deductions',
+          'advances', 'netPayable', 'paidAmount', 'paymentStatus', 'paidAt',
+          'paymentRef', 'notes', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isAllowlistedAdmin() && isValidId(salaryId);
+    }
+
+    match /commissions/{commissionId} {
+      allow get: if isValidId(commissionId) && (
+        isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid)
+      );
+      allow list: if isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid);
+      allow create: if isAllowlistedAdmin()
+        && isValidId(commissionId)
+        && isValidCommissionRecord(incoming())
+        && incoming().id == commissionId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAllowlistedAdmin()
+        && isValidId(commissionId)
+        && isValidCommissionRecord(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'currency', 'dealAmount', 'rate', 'type', 'amount', 'status', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isAllowlistedAdmin() && isValidId(commissionId);
+    }
+
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && (
+        isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid)
+      );
+      allow list: if isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid);
+      allow create: if isAllowlistedAdmin()
+        && isValidId(paymentId)
+        && isValidPaymentRecord(incoming())
+        && incoming().id == paymentId
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // 5. Attendance (No GPS or location tracking)
+    match /attendance/{attendanceId} {
+      allow get: if isValidId(attendanceId) && (
+        isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid)
+      );
+      allow list: if isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid);
+
+      allow create: if isValidId(attendanceId) && isValidAttendanceRecord(incoming()) && (
+        (
+          isAllowlistedAdmin()
+          && incoming().id == attendanceId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+        )
+        || (
+          isActiveEmployee()
+          && incoming().id == attendanceId
+          && incoming().employeeId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && incoming().checkInAt == request.time
+        )
+      );
+
+      allow update: if isValidId(attendanceId) && isValidAttendanceRecord(incoming()) && (
+        (
+          isAllowlistedAdmin()
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'checkInAt', 'checkOutAt', 'totalMinutes', 'status',
+            'workNote', 'correctedBy', 'updatedAt'
+          ])
+        )
+        || (
+          isActiveEmployee()
+          && existing().employeeId == request.auth.uid
+          && !('checkOutAt' in existing())
+          && incoming().id == existing().id
+          && incoming().employeeId == existing().employeeId
+          && incoming().dateKey == existing().dateKey
+          && incoming().status == existing().status
+          && incoming().createdAt == existing().createdAt
+          && incoming().checkOutAt == request.time
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'checkOutAt', 'totalMinutes', 'workNote', 'updatedAt'
+          ])
+        )
+      );
+
+      allow delete: if isAllowlistedAdmin() && isValidId(attendanceId);
+    }
+
+    // 6. Leave Requests
+    match /leaveRequests/{leaveId} {
+      allow get: if isValidId(leaveId) && (
+        isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid)
+      );
+      allow list: if isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid);
+
+      allow create: if isValidId(leaveId) && isValidLeaveRequest(incoming()) && (
+        (
+          isAllowlistedAdmin()
+          && incoming().id == leaveId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+        )
+        || (
+          isActiveEmployee()
+          && incoming().id == leaveId
+          && incoming().employeeId == request.auth.uid
+          && incoming().status == 'Pending'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+        )
+      );
+
+      allow update: if isValidId(leaveId) && isValidLeaveRequest(incoming()) && (
+        (
+          isAllowlistedAdmin()
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'adminComment', 'reviewedBy', 'reviewedAt', 'updatedAt'
+          ])
+        )
+        || (
+          isActiveEmployee()
+          && existing().employeeId == request.auth.uid
+          && existing().status == 'Pending'
+          && incoming().status == 'Cancelled'
+          && incoming().id == existing().id
+          && incoming().employeeId == existing().employeeId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        )
+      );
+
+      allow delete: if isAllowlistedAdmin() && isValidId(leaveId);
+    }
+
+    // 7. Documents & Announcements
+    match /documents/{docId} {
+      allow get: if isValidId(docId) && (
+        isAllowlistedAdmin()
+        || (isActiveEmployee() && (existing().visibility == 'all' || existing().employeeId == request.auth.uid))
+      );
+      allow list: if isAllowlistedAdmin()
+        || (isActiveEmployee() && (existing().visibility == 'all' || existing().employeeId == request.auth.uid));
+
+      allow create: if isAllowlistedAdmin()
+        && isValidId(docId)
+        && isValidPortalDocument(incoming())
+        && incoming().id == docId
+        && incoming().createdAt == request.time;
+      allow update: if isAllowlistedAdmin()
+        && isValidId(docId)
+        && isValidPortalDocument(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'visibility', 'employeeId', 'fileUrl', 'description'
+        ]);
+      allow delete: if isAllowlistedAdmin() && isValidId(docId);
+    }
+
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId) && (
+        isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().published == true)
+      );
+      allow list: if isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().published == true);
+
+      allow create: if isAllowlistedAdmin()
+        && isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && incoming().id == announcementId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAllowlistedAdmin()
+        && isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'body', 'priority', 'targetAudience', 'targetDepartment',
+          'attachmentUrl', 'published', 'updatedAt'
+        ]);
+      allow delete: if isAllowlistedAdmin() && isValidId(announcementId);
+    }
+
+    // 8. Real-Time Notifications
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (
+        (isAllowlistedAdmin() && existing().recipientId == 'ADMIN')
+        || (isActiveEmployee() && existing().recipientId == request.auth.uid)
+      );
+      allow list: if (isAllowlistedAdmin() && existing().recipientId == 'ADMIN')
+        || (isActiveEmployee() && existing().recipientId == request.auth.uid);
+
+      allow create: if isValidId(notificationId) && isValidNotification(incoming()) && (
+        (
+          isAllowlistedAdmin()
+          && incoming().id == notificationId
+          && incoming().createdAt == request.time
+        )
+        || (
+          isActiveEmployee()
+          && incoming().id == notificationId
+          && incoming().recipientId == 'ADMIN'
+          && incoming().recipientRole == 'admin'
+          && incoming().createdBy == request.auth.uid
+          && incoming().isRead == false
+          && incoming().createdAt == request.time
+        )
+      );
+
+      allow update: if isValidId(notificationId) && isValidNotification(incoming()) && (
+        (
+          isAllowlistedAdmin()
+          && existing().recipientId == 'ADMIN'
+          && incoming().id == existing().id
+          && incoming().recipientId == existing().recipientId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['isRead'])
+        )
+        || (
+          isActiveEmployee()
+          && existing().recipientId == request.auth.uid
+          && incoming().id == existing().id
+          && incoming().recipientId == existing().recipientId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['isRead'])
+        )
+      );
+
+      allow delete: if isAllowlistedAdmin() && isValidId(notificationId);
+    }
+
+    // 9. Private Admin-Employee Messages
+    match /portal_messages/{messageId} {
+      allow get: if isValidId(messageId) && (
+        isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid)
+      );
+      allow list: if isAllowlistedAdmin()
+        || (isActiveEmployee() && existing().employeeId == request.auth.uid);
+
+      allow create: if isValidId(messageId) && isValidPortalMessage(incoming()) && (
+        (
+          isAllowlistedAdmin()
+          && incoming().id == messageId
+          && incoming().senderRole == 'admin'
+          && incoming().senderId == request.auth.uid
+          && incoming().createdAt == request.time
+        )
+        || (
+          isActiveEmployee()
+          && incoming().id == messageId
+          && incoming().employeeId == request.auth.uid
+          && incoming().senderRole == 'employee'
+          && incoming().senderId == request.auth.uid
+          && incoming().isReadByAdmin == false
+          && incoming().isReadByEmployee == true
+          && incoming().createdAt == request.time
+        )
+      );
+
+      allow update: if isValidId(messageId) && isValidPortalMessage(incoming()) && (
+        (
+          isAllowlistedAdmin()
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['isReadByAdmin'])
+        )
+        || (
+          isActiveEmployee()
+          && existing().employeeId == request.auth.uid
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['isReadByEmployee'])
+        )
+      );
+
+      allow delete: if isAllowlistedAdmin() && isValidId(messageId);
+    }
+
+    // 10. Immutable Audit Logs (Create-only)
+    match /auditLogs/{logId} {
+      allow get: if isAllowlistedAdmin() && isValidId(logId);
+      allow list: if isAllowlistedAdmin();
+      allow create: if isValidId(logId) && isValidAuditLog(incoming()) && (
+        (
+          isAllowlistedAdmin()
+          && incoming().actorRole == 'admin'
+          && incoming().actorId == request.auth.uid
+        )
+        || (
+          isActiveEmployee()
+          && incoming().actorRole == 'employee'
+          && incoming().actorId == request.auth.uid
+        )
+      );
+      allow update, delete: if false;
+    }
+
+    // 11. System Settings
+    match /systemSettings/{settingId} {
+      allow get: if isValidId(settingId) && (isAllowlistedAdmin() || isActiveEmployee());
+      allow list: if false;
+      allow create: if isAllowlistedAdmin()
+        && isValidId(settingId)
+        && isValidSystemSettings(incoming())
+        && incoming().updatedBy == userEmailLower();
+      allow update: if isAllowlistedAdmin()
+        && isValidId(settingId)
+        && isValidSystemSettings(incoming())
+        && incoming().updatedBy == userEmailLower()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'companyName', 'companyEmail', 'companyPhone', 'companyWebsite',
+          'companyAddress', 'defaultCurrency', 'exchangeRates', 'defaultCommissionRate',
+          'payrollDay', 'workStartTime', 'designations', 'departments',
+          'serviceCategories', 'portalAnnouncement', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if false;
     }
   }
 }

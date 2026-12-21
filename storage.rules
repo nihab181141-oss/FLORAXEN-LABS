@@ -10,6 +10,10 @@ service firebase.storage {
         );
     }
 
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
     // Public read of published CMS images; strict admin-only upload & delete with raster image MIME + 5MB cap.
     match /cms-media/{mediaId} {
       allow read: if true;
@@ -17,6 +21,36 @@ service firebase.storage {
         && request.resource != null
         && request.resource.size <= 5 * 1024 * 1024
         && request.resource.contentType.matches('image/(png|jpeg|jpg|webp|gif|avif)');
+      allow delete: if isAllowlistedAdmin();
+    }
+
+    // Company-wide internal documents (admin upload/delete; signed-in read)
+    match /portal-docs/company/{docId}/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isAllowlistedAdmin()
+        && request.resource != null
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('(application/pdf|image/(png|jpeg|jpg|webp)|application/msword|application/vnd\\.openxmlformats-officedocument\\.(wordprocessingml\\.document|spreadsheetml\\.sheet|presentationml\\.presentation)|text/plain)');
+      allow delete: if isAllowlistedAdmin();
+    }
+
+    // Employee-specific private documents (admin or owning employee read; admin write)
+    match /portal-docs/employees/{employeeId}/{docId}/{fileName} {
+      allow read: if isAllowlistedAdmin() || (isSignedIn() && request.auth.uid == employeeId);
+      allow create, update: if isAllowlistedAdmin()
+        && request.resource != null
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('(application/pdf|image/(png|jpeg|jpg|webp)|application/msword|application/vnd\\.openxmlformats-officedocument\\.(wordprocessingml\\.document|spreadsheetml\\.sheet|presentationml\\.presentation)|text/plain)');
+      allow delete: if isAllowlistedAdmin();
+    }
+
+    // Employee work/task evidence uploads (owning employee or admin)
+    match /portal-evidence/{employeeId}/{itemId}/{fileName} {
+      allow read: if isAllowlistedAdmin() || (isSignedIn() && request.auth.uid == employeeId);
+      allow create, update: if (isAllowlistedAdmin() || (isSignedIn() && request.auth.uid == employeeId))
+        && request.resource != null
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('(application/pdf|image/(png|jpeg|jpg|webp)|application/zip|text/plain)');
       allow delete: if isAllowlistedAdmin();
     }
 

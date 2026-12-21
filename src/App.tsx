@@ -55,6 +55,36 @@ const Leads = lazy(() => import('./pages/admin/Leads'));
 const AdminMessages = lazy(() => import('./pages/admin/Messages'));
 const AdminSettings = lazy(() => import('./pages/admin/Settings'));
 
+// Business Operations Portal (Admin)
+const PortalOverview = lazy(() => import('./pages/admin/PortalOverview'));
+const EmployeesManager = lazy(() => import('./pages/admin/EmployeesManager'));
+const EmployeeProjectsManager = lazy(() => import('./pages/admin/EmployeeProjectsManager'));
+const TasksManager = lazy(() => import('./pages/admin/TasksManager'));
+const FinanceManager = lazy(() => import('./pages/admin/FinanceManager'));
+const AttendanceManager = lazy(() => import('./pages/admin/AttendanceManager'));
+const DocumentsManager = lazy(() => import('./pages/admin/DocumentsManager'));
+const PerformanceAnalytics = lazy(() => import('./pages/admin/PerformanceAnalytics'));
+const AnnouncementsManager = lazy(() => import('./pages/admin/AnnouncementsManager'));
+const TeamMessagesManager = lazy(() => import('./pages/admin/TeamMessagesManager'));
+const NotificationsCenter = lazy(() => import('./pages/admin/NotificationsCenter'));
+const AuditLogsView = lazy(() => import('./pages/admin/AuditLogsView'));
+const PortalSettings = lazy(() => import('./pages/admin/PortalSettings'));
+
+// Isolated Employee Workspace
+const EmployeeLogin = lazy(() => import('./pages/employee/EmployeeLogin'));
+const EmployeeLayout = lazy(() => import('./pages/employee/EmployeeLayout'));
+const EmployeeOverview = lazy(() => import('./pages/employee/EmployeeOverview'));
+const EmployeeProjects = lazy(() => import('./pages/employee/EmployeeProjects'));
+const EmployeeTasks = lazy(() => import('./pages/employee/EmployeeTasks'));
+const EmployeeEarnings = lazy(() => import('./pages/employee/EmployeeEarnings'));
+const EmployeeDocuments = lazy(() => import('./pages/employee/EmployeeDocuments'));
+const EmployeeAttendance = lazy(() => import('./pages/employee/EmployeeAttendance'));
+const EmployeeLeave = lazy(() => import('./pages/employee/EmployeeLeave'));
+const EmployeeAnnouncements = lazy(() => import('./pages/employee/EmployeeComms').then((m) => ({ default: m.EmployeeAnnouncements })));
+const EmployeeMessages = lazy(() => import('./pages/employee/EmployeeComms').then((m) => ({ default: m.EmployeeMessages })));
+const EmployeeNotifications = lazy(() => import('./pages/employee/EmployeeComms').then((m) => ({ default: m.EmployeeNotifications })));
+const EmployeeProfile = lazy(() => import('./pages/employee/EmployeeProfile'));
+
 class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
 
@@ -181,7 +211,38 @@ export default function App() {
                       <Route path="leads" element={<Leads />} />
                       <Route path="messages" element={<AdminMessages />} />
                       <Route path="settings" element={<AdminSettings />} />
+                      <Route path="operations" element={<PortalOverview />} />
+                      <Route path="employees" element={<EmployeesManager />} />
+                      <Route path="employee-projects" element={<EmployeeProjectsManager />} />
+                      <Route path="tasks" element={<TasksManager />} />
+                      <Route path="finance" element={<FinanceManager />} />
+                      <Route path="attendance" element={<AttendanceManager />} />
+                      <Route path="documents" element={<DocumentsManager />} />
+                      <Route path="performance" element={<PerformanceAnalytics />} />
+                      <Route path="announcements" element={<AnnouncementsManager />} />
+                      <Route path="team-messages" element={<TeamMessagesManager />} />
+                      <Route path="notifications" element={<NotificationsCenter />} />
+                      <Route path="audit-logs" element={<AuditLogsView />} />
+                      <Route path="portal-settings" element={<PortalSettings />} />
                       <Route path="*" element={<Dashboard />} />
+                    </Route>
+
+                    {/* Protected Isolated Employee Workspace Routes */}
+                    <Route path="/employee/login" element={<EmployeeLogin />} />
+                    <Route path="/employee" element={<EmployeeLayout />}>
+                      <Route index element={<EmployeeOverview />} />
+                      <Route path="projects" element={<EmployeeProjects />} />
+                      <Route path="submit" element={<EmployeeProjects openSubmitByDefault />} />
+                      <Route path="tasks" element={<EmployeeTasks />} />
+                      <Route path="earnings" element={<EmployeeEarnings />} />
+                      <Route path="documents" element={<EmployeeDocuments />} />
+                      <Route path="attendance" element={<EmployeeAttendance />} />
+                      <Route path="leave" element={<EmployeeLeave />} />
+                      <Route path="announcements" element={<EmployeeAnnouncements />} />
+                      <Route path="messages" element={<EmployeeMessages />} />
+                      <Route path="notifications" element={<EmployeeNotifications />} />
+                      <Route path="profile" element={<EmployeeProfile />} />
+                      <Route path="*" element={<EmployeeOverview />} />
                     </Route>
                   </Routes>
                 </Suspense>
