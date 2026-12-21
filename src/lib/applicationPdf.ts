@@ -2,6 +2,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import type { JobApplicationRecord } from '@/types/application';
 import { DOC_LABELS } from '@/types/application';
+import { CONTACT_INFO } from '@/config/contact';
 import { formatMoney } from './portalFinance';
 
 const PRIMARY_BLUE: [number, number, number] = [2, 132, 199];
@@ -70,10 +71,11 @@ export function generateApplicationReceiptPdf(
     | 'signedName'
     | 'signedDate'
   >,
-  siteOrigin: string
+  siteOrigin: string = CONTACT_INFO.websiteUrl
 ): void {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-  const trackUrl = `${siteOrigin.replace(/\/+$/, '')}/apply?track=${encodeURIComponent(application.trackingCode)}`;
+  const baseUrl = (siteOrigin || CONTACT_INFO.websiteUrl).replace(/\/+$/, '');
+  const trackUrl = `${baseUrl}/apply?track=${encodeURIComponent(application.trackingCode)}`;
 
   drawBrandHeader(doc, 'APPLICATION SUBMISSION RECEIPT', 'Talent & Hiring Operations');
 
@@ -213,7 +215,7 @@ export function generateRejectionLetterPdf(params: {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
   doc.setTextColor(...TEXT_MUTED);
-  doc.text('https://floraxen-labs.vercel.app · floraxenlabs@gmail.com', 14, signY + 14);
+  doc.text(`${CONTACT_INFO.websiteUrl} · ${CONTACT_INFO.email}`, 14, signY + 14);
 
   drawBrandFooter(
     doc,

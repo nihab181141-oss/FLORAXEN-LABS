@@ -79,6 +79,7 @@ import {
   makeSafeId,
 } from '@/lib/portalFinance';
 import { generateEmployeeWelcomePdf } from '@/lib/portalPdf';
+import { CONTACT_INFO } from '@/config/contact';
 
 type StatusFilter = 'All' | ApplicationStatus;
 const STATUS_FILTERS: StatusFilter[] = ['All', 'Pending', 'Under Review', 'Accepted', 'Rejected'];
@@ -251,7 +252,7 @@ export default function ApplicationsManager() {
     });
   }, [applications, search, statusFilter]);
 
-  const applyUrl = `${window.location.origin}/apply`;
+  const applyUrl = `${CONTACT_INFO.websiteUrl}/apply`;
 
   const copyApplyLink = async () => {
     try {
@@ -572,7 +573,7 @@ export default function ApplicationsManager() {
   };
 
   const buildWelcomeShareMessage = (p: ProvisionedSummary) => {
-    const loginUrl = `${window.location.origin}/employee/login`;
+    const loginUrl = `${CONTACT_INFO.websiteUrl}/employee/login`;
     return [
       `Congratulations ${p.employee.fullName}!`,
       `Your application for ${p.employee.designation} at Floraxen Labs has been APPROVED.`,
@@ -588,7 +589,7 @@ export default function ApplicationsManager() {
   };
 
   const buildRejectionShareMessage = (r: RejectionSummary) => {
-    const statusUrl = `${window.location.origin}/apply?track=${encodeURIComponent(r.app.trackingCode)}`;
+    const statusUrl = `${CONTACT_INFO.websiteUrl}/apply?track=${encodeURIComponent(r.app.trackingCode)}`;
     return [
       `Hello ${r.app.fullName},`,
       ``,
@@ -919,7 +920,7 @@ export default function ApplicationsManager() {
                     onClick={() =>
                       generateEmployeeWelcomePdf(
                         buildSnapshotForWelcomePdf(selectedApp),
-                        window.location.origin
+                        CONTACT_INFO.websiteUrl
                       )
                     }
                     className={BTN_PRIMARY}
@@ -1215,7 +1216,7 @@ export default function ApplicationsManager() {
                 <span>{provisioned.authCreated ? 'Account Created & Active' : 'Profile Created (Pending Login)'}</span>
               </div>
               <p className="text-sm text-sky-50">
-                Save or send these credentials right now. For security, the temporary password is shown only once and is <strong>never</strong> stored in the database or printed on PDFs.
+                Download the Welcome PDF (includes this 1st temporary password) or share the credentials now. For security, the password is <strong>never</strong> stored in the database — instruct the employee to change it on first login.
               </p>
             </div>
 
@@ -1270,7 +1271,11 @@ export default function ApplicationsManager() {
               <button
                 type="button"
                 onClick={() =>
-                  generateEmployeeWelcomePdf(provisioned.employee, window.location.origin)
+                  generateEmployeeWelcomePdf(
+                    provisioned.employee,
+                    CONTACT_INFO.websiteUrl,
+                    provisioned.tempPassword
+                  )
                 }
                 className={BTN_ACCENT}
               >

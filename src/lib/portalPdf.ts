@@ -1,6 +1,7 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import type { EmployeeRecord, PortalProjectRecord, PortalTaskRecord } from '@/types/portal';
+import { CONTACT_INFO } from '@/config/contact';
 import { formatMoney } from './portalFinance';
 
 const PRIMARY_BLUE: [number, number, number] = [2, 132, 199];
@@ -44,7 +45,7 @@ function drawFooter(doc: jsPDF) {
     doc.setFontSize(8);
     doc.setTextColor(...TEXT_MUTED);
     doc.text(
-      'Floraxen Labs · Confidential Internal Document · Never include permanent passwords in shared PDFs.',
+      'Floraxen Labs · Confidential Onboarding Document · Change your 1st temporary password immediately after first login.',
       14,
       288
     );
@@ -54,14 +55,17 @@ function drawFooter(doc: jsPDF) {
 
 /**
  * Generates an official Employee Welcome & Onboarding PDF.
- * SECURITY: Intentionally omits passwords; instructs employees to use their reset link or one-time temp password shared separately.
+ * Prints the 1st temporary password when provided in-memory at account creation time
+ * (passwords are never stored in Firestore).
  */
 export function generateEmployeeWelcomePdf(
   employee: EmployeeRecord,
-  portalBaseUrl = 'https://floraxen-labs.vercel.app'
+  portalBaseUrl: string = CONTACT_INFO.websiteUrl,
+  initialPassword?: string
 ): void {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-  const loginUrl = `${portalBaseUrl.replace(/\/+$/, '')}/employee/login`;
+  const baseUrl = (portalBaseUrl || CONTACT_INFO.websiteUrl).replace(/\/+$/, '');
+  const loginUrl = `${baseUrl}/employee/login`;
 
   drawHeader(doc, 'EMPLOYEE WELCOME & ONBOARDING BRIEF', 'Enterprise Operations Portal');
 
@@ -104,34 +108,65 @@ export function generateEmployeeWelcomePdf(
 
   const finalY = (doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable?.finalY ?? 170;
 
+  const hasPassword = Boolean(initialPassword && initialPassword.trim());
+  const boxHeight = hasPassword ? 46 : 34;
+
   doc.setFillColor(244, 249, 253);
   doc.setDrawColor(186, 230, 253);
-  doc.roundedRect(14, finalY + 8, 182, 34, 3, 3, 'FD');
+  doc.roundedRect(14, finalY + 8, 182, boxHeight, 3, 3, 'FD');
 
   doc.setTextColor(...DARK_NAVY);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
-  doc.text('Portal Access Instructions', 20, finalY + 17);
+  doc.text('Portal Access & Login Information', 20, finalY + 16.5);
 
   doc.setTextColor(...TEXT_DARK);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
-  doc.text(`Employee Login URL: ${loginUrl}`, 20, finalY + 24);
-  doc.text(`Username / Email: ${employee.officialEmail}`, 20, finalY + 30);
-  doc.text(
-    'Password Notice: For your security, passwords are NOT printed in this PDF. Use the temporary password sent privately by management or click "Forgot Password" on the login screen.',
-    20,
-    finalY + 37,
-    { maxWidth: 170 }
-  );
+  doc.text(`Employee Login URL: ${loginUrl}`, 20, finalY + 23.5);
+  doc.text(`Username / Email: ${employee.officialEmail}`, 20, finalY + 29.5);
 
+  if (hasPassword) {
+    doc.setFillColor(255, 255, 255);
+    doc.setDrawColor(...PRIMARY_BLUE);
+    doc.roundedRect(20, finalY + 32.5, 170, 9.5, 2, 2, 'FD');
+
+    doc.setTextColor(...DARK_NAVY);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.text('1st / Temporary Password:', 24, finalY + 38.6);
+
+    doc.setFont('courier', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(15, 23, 42);
+    doc.text(initialPassword!.trim(), 76, finalY + 38.8);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.2);
+    doc.setTextColor(...TEXT_MUTED);
+    doc.text(
+      'Important: Keep this PDF confidential and change your 1st password immediately after your first sign-in.',
+      20,
+      finalY + 48.5,
+      { maxWidth: 170 }
+    );
+  } else {
+    doc.text(
+      'Password Notice: Use the 1st temporary password issued during onboarding or click "Forgot Password" on the login screen.',
+      20,
+      finalY + 36.5,
+      { maxWidth: 170 }
+    );
+  }
+
+  const checklistY = hasPassword ? finalY + 62 : finalY + 52;
   doc.setTextColor(...DARK_NAVY);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
-  doc.text('First-Day Onboarding Checklist', 14, finalY + 54);
+  doc.text('First-Day Onboarding Checklist', 14, checklistY);
 
   const steps = [
-    '1. Sign in at the Employee Portal using your official email address.',
+    '1. Sign in at the Employee Portal using your official email and 1st password.',
     '2. Change your temporary password immediately when prompted on first login.',
     '3. Review and complete your personal & payment details in My Profile.',
     '4. Read company policies and guidelines inside My Documents.',
@@ -143,7 +178,7 @@ export function generateEmployeeWelcomePdf(
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
   steps.forEach((step, idx) => {
-    doc.text(step, 16, finalY + 62 + idx * 6.5);
+    doc.text(step, 16, checklistY + 7.5 + idx * 6);
   });
 
   drawFooter(doc);

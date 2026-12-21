@@ -75,6 +75,7 @@ import {
   generateRejectionLetterPdf,
 } from '@/lib/applicationPdf';
 import { formatDateTime, formatMoney } from '@/lib/portalFinance';
+import { CONTACT_INFO } from '@/config/contact';
 
 const DRAFT_STORAGE_KEY = 'floraxen_apply_draft_v1';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -881,7 +882,7 @@ export default function ApplyEmployee() {
   };
 
   const trackUrlFor = (code: string) =>
-    `${window.location.origin}/apply?track=${encodeURIComponent(code)}`;
+    `${CONTACT_INFO.websiteUrl}/apply?track=${encodeURIComponent(code)}`;
 
   const switchToTrack = (code?: string) => {
     setMode('track');
@@ -1208,7 +1209,7 @@ export default function ApplyEmployee() {
                 <div className="flex flex-col sm:flex-row gap-3 pt-2">
                   <button
                     type="button"
-                    onClick={() => generateApplicationReceiptPdf(receipt, window.location.origin)}
+                    onClick={() => generateApplicationReceiptPdf(receipt, CONTACT_INFO.websiteUrl)}
                     className={`${BTN_ACCENT} flex-1 min-h-[46px]`}
                   >
                     <Download className="w-4 h-4" aria-hidden="true" />

@@ -6,6 +6,7 @@ import { updateEmployeeDoc } from '@/lib/portalService';
 import { sendEmployeePasswordReset } from '@/lib/portalAuth';
 import { formatMoney } from '@/lib/portalFinance';
 import { generateEmployeeWelcomePdf } from '@/lib/portalPdf';
+import { CONTACT_INFO } from '@/config/contact';
 import {
   BTN_ACCENT,
   BTN_OUTLINE,
@@ -82,7 +83,7 @@ export default function EmployeeProfile() {
               <KeyRound className="w-4 h-4 text-[#0284C7]" />
               <span>Reset Password</span>
             </button>
-            <button type="button" onClick={() => generateEmployeeWelcomePdf(employee, window.location.origin)} className={BTN_ACCENT}>
+            <button type="button" onClick={() => generateEmployeeWelcomePdf(employee, CONTACT_INFO.websiteUrl)} className={BTN_ACCENT}>
               <FileDown className="w-4 h-4 text-[#075985]" />
               <span>Onboarding PDF</span>
             </button>

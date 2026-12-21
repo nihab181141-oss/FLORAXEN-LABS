@@ -34,6 +34,7 @@ import {
   makeSafeId,
 } from '@/lib/portalFinance';
 import { generateEmployeeProfilePdf, generateEmployeeWelcomePdf } from '@/lib/portalPdf';
+import { CONTACT_INFO } from '@/config/contact';
 import {
   DEFAULT_SYSTEM_SETTINGS,
   EMPLOYMENT_TYPES,
@@ -407,9 +408,12 @@ export default function EmployeesManager() {
     setTimeout(() => setCopiedKey(''), 1800);
   };
 
-  const buildShareText = (emp: EmployeeRecord) => {
-    const loginUrl = `${window.location.origin}/employee/login`;
-    return `Welcome to ${settings.companyName}, ${emp.fullName}!\nEmployee ID: ${emp.employeeCode}\nDesignation: ${emp.designation}\nPortal Login: ${loginUrl}\nOfficial Email: ${emp.officialEmail}\n\nNote: Your temporary password is shared privately — change it upon your first login.`;
+  const buildShareText = (emp: EmployeeRecord, tempPassword?: string) => {
+    const loginUrl = `${CONTACT_INFO.websiteUrl}/employee/login`;
+    const pwdLine = tempPassword
+      ? `1st / Temporary Password: ${tempPassword}\n`
+      : '';
+    return `Welcome to ${settings.companyName}, ${emp.fullName}!\nEmployee ID: ${emp.employeeCode}\nDesignation: ${emp.designation}\nPortal Login: ${loginUrl}\nOfficial Email: ${emp.officialEmail}\n${pwdLine}\nNote: Please change your 1st temporary password upon your first login.`;
   };
 
   return (
@@ -532,7 +536,7 @@ export default function EmployeesManager() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => generateEmployeeWelcomePdf(emp, window.location.origin)}
+                          onClick={() => generateEmployeeWelcomePdf(emp, CONTACT_INFO.websiteUrl)}
                           title="Download Welcome PDF"
                           className="p-2 rounded-lg text-slate-500 hover:bg-[#ECFCCB] hover:text-[#075985] cursor-pointer"
                         >
@@ -815,21 +819,27 @@ export default function EmployeesManager() {
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => generateEmployeeWelcomePdf(createdCredentials.employee, window.location.origin)}
+                onClick={() =>
+                  generateEmployeeWelcomePdf(
+                    createdCredentials.employee,
+                    CONTACT_INFO.websiteUrl,
+                    createdCredentials.tempPassword
+                  )
+                }
                 className={BTN_ACCENT}
               >
                 <FileDown className="w-4 h-4" />
                 <span>Download Welcome PDF</span>
               </button>
               <a
-                href={`mailto:${createdCredentials.employee.officialEmail}?subject=${encodeURIComponent('Welcome to Floraxen Labs — Portal Access')}&body=${encodeURIComponent(buildShareText(createdCredentials.employee))}`}
+                href={`mailto:${createdCredentials.employee.officialEmail}?subject=${encodeURIComponent('Welcome to Floraxen Labs — Portal Access')}&body=${encodeURIComponent(buildShareText(createdCredentials.employee, createdCredentials.tempPassword))}`}
                 className={BTN_OUTLINE}
               >
                 <Mail className="w-4 h-4 text-[#0284C7]" />
                 <span>Share via Email</span>
               </a>
               <a
-                href={`https://wa.me/${(createdCredentials.employee.whatsapp || createdCredentials.employee.phone || '').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(buildShareText(createdCredentials.employee))}`}
+                href={`https://wa.me/${(createdCredentials.employee.whatsapp || createdCredentials.employee.phone || '').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(buildShareText(createdCredentials.employee, createdCredentials.tempPassword))}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={BTN_OUTLINE}
@@ -863,7 +873,7 @@ export default function EmployeesManager() {
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => generateEmployeeWelcomePdf(viewing, window.location.origin)}
+                  onClick={() => generateEmployeeWelcomePdf(viewing, CONTACT_INFO.websiteUrl)}
                   className={BTN_ACCENT}
                 >
                   <FileDown className="w-4 h-4" />
