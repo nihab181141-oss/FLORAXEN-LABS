@@ -12,7 +12,7 @@ import {
   writeBatch,
   type Unsubscribe,
 } from 'firebase/firestore';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, type User } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import {
   DEFAULT_AFFILIATE_SETTINGS,
@@ -239,6 +239,102 @@ export async function registerAffiliateAccount(
       lastLoginAt: null,
     },
     initialPassword,
+  };
+}
+
+export interface AffiliateGoogleRegistrationInput {
+  fullName: string;
+  whatsapp: string;
+  country: string;
+  facebookUrl: string;
+  bkashNumber: string;
+  altContact?: string;
+  altPaymentMethod?: string;
+  altPaymentAccount?: string;
+  experience?: string;
+  clientPlan?: string;
+  notes?: string;
+}
+
+/**
+ * Registers an already signed-in Google user as an active Affiliate immediately.
+ * Zero passwords are created, shown, or stored.
+ */
+export async function registerAffiliateWithGoogle(
+  user: User,
+  input: AffiliateGoogleRegistrationInput
+): Promise<{ affiliate: AffiliateRecord }> {
+  if (!user.email) {
+    throw new Error('Your Google account does not have an email address.');
+  }
+  const emailLower = user.email.trim().toLowerCase();
+  const uid = user.uid;
+  const affiliateCode = generateAffiliateCode();
+
+  const baseRecord = stripUndefined({
+    id: uid,
+    affiliateCode,
+    role: 'affiliate' as const,
+    status: 'active' as const,
+    fullName: input.fullName,
+    email: emailLower,
+    whatsapp: input.whatsapp,
+    country: input.country,
+    facebookUrl: input.facebookUrl,
+    bkashNumber: input.bkashNumber,
+    altContact: input.altContact,
+    altPaymentMethod: input.altPaymentMethod,
+    altPaymentAccount: input.altPaymentAccount,
+    experience: input.experience,
+    clientPlan: input.clientPlan,
+    notes: input.notes,
+  });
+
+  const batch = writeBatch(db);
+  batch.set(doc(db, COLLECTIONS.affiliates, uid), {
+    ...baseRecord,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    lastLoginAt: serverTimestamp(),
+  });
+
+  const welcomeId = makeSafeId('antf');
+  batch.set(doc(db, COLLECTIONS.notifications, welcomeId), {
+    id: welcomeId,
+    recipientId: uid,
+    recipientRole: 'affiliate',
+    type: 'registration',
+    title: 'Welcome to Floraxen Labs Affiliate Program!',
+    message: `Your affiliate account (${affiliateCode}) is active. Sign in anytime with Google — no password needed.`,
+    link: '/affiliate/dashboard/referrals',
+    isRead: false,
+    createdBy: uid,
+    createdAt: serverTimestamp(),
+  });
+
+  const adminNtfId = makeSafeId('antf');
+  batch.set(doc(db, COLLECTIONS.notifications, adminNtfId), {
+    id: adminNtfId,
+    recipientId: 'ADMIN',
+    recipientRole: 'admin',
+    type: 'registration',
+    title: 'New Affiliate Registered',
+    message: `${input.fullName.trim()} (${affiliateCode}) from ${input.country.trim()} joined via Google Sign-In.`,
+    link: '/admin/affiliates/accounts',
+    isRead: false,
+    createdBy: uid,
+    createdAt: serverTimestamp(),
+  });
+
+  await batch.commit();
+
+  return {
+    affiliate: {
+      ...(baseRecord as AffiliateRecord),
+      createdAt: null,
+      updatedAt: null,
+      lastLoginAt: null,
+    },
   };
 }
 

@@ -12,8 +12,10 @@ import {
   setDoc,
   updateDoc,
   where,
+  writeBatch,
   type Unsubscribe,
 } from 'firebase/firestore';
+import type { User } from 'firebase/auth';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { db, storage, handleFirestoreError, OperationType } from './firebase';
 import {
@@ -247,6 +249,130 @@ export async function deleteEmployeeDoc(employeeId: string): Promise<void> {
     await deleteDoc(doc(db, 'employees', employeeId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `employees/${employeeId}`);
+  }
+}
+
+/**
+ * Stores a pre-approved Google Sign-In invite keyed by lowercase employee email.
+ * Any employee with a matching verified Google account can claim this invite once
+ * to activate /employees/{uid} without needing a password.
+ */
+export async function createEmployeeInvite(
+  data: Omit<EmployeeRecord, 'createdAt' | 'updatedAt' | 'lastLoginAt'>
+): Promise<void> {
+  if (!db) throw new Error('Firestore is not configured.');
+  const emailLower = data.officialEmail.trim().toLowerCase();
+  const payload = removeUndefined({
+    email: emailLower,
+    employeeId: data.id,
+    employeeCode: data.employeeCode,
+    fullName: data.fullName,
+    designation: data.designation,
+    department: data.department,
+    employmentType: data.employmentType,
+    joiningDate: data.joiningDate,
+    personalEmail: data.personalEmail || undefined,
+    phone: data.phone || undefined,
+    whatsapp: data.whatsapp || undefined,
+    telegram: data.telegram || undefined,
+    facebook: data.facebook || undefined,
+    linkedin: data.linkedin || undefined,
+    address: data.address || undefined,
+    dob: data.dob || undefined,
+    monthlySalary: data.monthlySalary,
+    salaryCurrency: data.salaryCurrency,
+    defaultCommissionRate: data.defaultCommissionRate,
+    paymentMethod: data.paymentMethod || undefined,
+    paymentDetails: data.paymentDetails || undefined,
+    skills: Array.isArray(data.skills) ? data.skills.slice(0, 25) : undefined,
+    notes: data.notes || undefined,
+    status: 'pending',
+    createdBy: data.createdBy,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  try {
+    await setDoc(doc(db, 'employee_invites', emailLower), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `employee_invites/${emailLower}`);
+  }
+}
+
+/**
+ * Checks whether the signed-in Google user has a pending admin-issued invite
+ * under employee_invites/{emailLower}. If found, atomically creates /employees/{uid}
+ * and marks the invite claimed in one Firestore batch.
+ */
+export async function claimEmployeeInviteIfExists(user: User): Promise<EmployeeRecord | null> {
+  if (!db || !user.email || !user.emailVerified) return null;
+  const emailLower = user.email.trim().toLowerCase();
+  const inviteRef = doc(db, 'employee_invites', emailLower);
+
+  let inviteSnap;
+  try {
+    inviteSnap = await getDoc(inviteRef);
+  } catch {
+    return null;
+  }
+
+  if (!inviteSnap.exists()) return null;
+  const invite = inviteSnap.data() as Record<string, unknown>;
+  if (invite.status !== 'pending') return null;
+
+  const employeePayload = removeUndefined({
+    id: user.uid,
+    authUid: user.uid,
+    employeeCode: String(invite.employeeCode || ''),
+    fullName: String(invite.fullName || user.displayName || emailLower.split('@')[0]),
+    role: 'employee',
+    status: 'active',
+    designation: String(invite.designation || ''),
+    department: String(invite.department || ''),
+    employmentType: String(invite.employmentType || 'Full-time'),
+    joiningDate: String(invite.joiningDate || getTodayDateKey()),
+    officialEmail: emailLower,
+    personalEmail: typeof invite.personalEmail === 'string' && invite.personalEmail ? invite.personalEmail : undefined,
+    phone: typeof invite.phone === 'string' && invite.phone ? invite.phone : undefined,
+    whatsapp: typeof invite.whatsapp === 'string' && invite.whatsapp ? invite.whatsapp : undefined,
+    telegram: typeof invite.telegram === 'string' && invite.telegram ? invite.telegram : undefined,
+    facebook: typeof invite.facebook === 'string' && invite.facebook ? invite.facebook : undefined,
+    linkedin: typeof invite.linkedin === 'string' && invite.linkedin ? invite.linkedin : undefined,
+    address: typeof invite.address === 'string' && invite.address ? invite.address : undefined,
+    dob: typeof invite.dob === 'string' && invite.dob ? invite.dob : undefined,
+    avatarUrl: user.photoURL ? user.photoURL.slice(0, 1000) : undefined,
+    monthlySalary: Number(invite.monthlySalary || 0),
+    salaryCurrency: String(invite.salaryCurrency || 'USD'),
+    defaultCommissionRate: Number(invite.defaultCommissionRate || 0),
+    paymentMethod: typeof invite.paymentMethod === 'string' && invite.paymentMethod ? invite.paymentMethod : undefined,
+    paymentDetails: typeof invite.paymentDetails === 'string' && invite.paymentDetails ? invite.paymentDetails : undefined,
+    skills: Array.isArray(invite.skills) ? invite.skills.slice(0, 25) : undefined,
+    notes: typeof invite.notes === 'string' && invite.notes ? invite.notes : undefined,
+    mustChangePassword: false,
+    createdBy: String(invite.createdBy || 'admin'),
+    lastLoginAt: serverTimestamp(),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'employees', user.uid), employeePayload);
+  batch.update(inviteRef, {
+    status: 'claimed',
+    claimedByUid: user.uid,
+    claimedAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+
+  try {
+    await batch.commit();
+    return {
+      ...(employeePayload as unknown as EmployeeRecord),
+      createdAt: null,
+      updatedAt: null,
+      lastLoginAt: null,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `employees/${user.uid}`);
   }
 }
 

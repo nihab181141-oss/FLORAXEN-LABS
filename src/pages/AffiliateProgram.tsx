@@ -99,8 +99,8 @@ const AFFILIATE_FAQS = [
     a: 'Our system automatically checks for duplicate client names, email addresses, phone numbers, and website domains. Each project can only earn commission once, following our first-verified-submission review policy.',
   },
   {
-    q: 'Can I reset my password from the login screen?',
-    a: 'For partner account security, self-service password renewal is disabled for affiliate accounts. Please store your issued credentials PDF safely or contact Floraxen Labs management if you ever need assisted recovery.',
+    q: 'Do I need to remember a password to sign in?',
+    a: 'No! Both registration and login use one-click Continue with Google. Just select your verified Google account to enter your affiliate dashboard instantly — zero passwords required.',
   },
   {
     q: 'Can students or part-time partners outside Bangladesh participate?',
@@ -643,7 +643,7 @@ export default function AffiliateProgram() {
                   Ready to Start Earning?
                 </h3>
                 <p className="text-sm text-heading/85 font-medium mt-2 leading-relaxed">
-                  Create your free partner account in under 2 minutes and receive your instant credentials PDF.
+                  Join free in seconds using Continue with Google and access your partner dashboard instantly — no password needed.
                 </p>
               </div>
               <Link
@@ -861,7 +861,7 @@ export default function AffiliateProgram() {
               </span>
             </h2>
             <p className="mt-4 text-sm sm:text-base text-sky-50/95 max-w-xl mx-auto leading-relaxed">
-              Create your free affiliate account in under 2 minutes and get your partner dashboard and credentials PDF immediately.
+              Sign in once with Google to create your free affiliate account and enter your partner dashboard immediately — zero passwords needed.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5">
               <Link to="/affiliate/register" className="studio-btn-lime">

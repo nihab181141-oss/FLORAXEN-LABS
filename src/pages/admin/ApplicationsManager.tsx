@@ -65,6 +65,7 @@ import { formatBytesCompact } from '@/lib/applicationMedia';
 import { generateRejectionLetterPdf } from '@/lib/applicationPdf';
 import {
   createEmployeeDoc,
+  createEmployeeInvite,
   subscribeEmployees,
   writePortalAuditLog,
 } from '@/lib/portalService';
@@ -147,7 +148,7 @@ interface AcceptFormState {
 
 interface ProvisionedSummary {
   employee: EmployeeRecord;
-  tempPassword: string;
+  tempPassword?: string;
   authCreated: boolean;
   authWarning?: string;
   trackingCode: string;
@@ -360,7 +361,7 @@ export default function ApplicationsManager() {
       monthlySalary: String(app.expectedSalary ?? 0),
       salaryCurrency: app.salaryCurrency || 'BDT',
       defaultCommissionRate: '10',
-      tempPassword: generateTempPassword(12),
+      tempPassword: '',
       adminNotes: app.adminNotes || '',
     });
     setAcceptOpen(true);
@@ -375,8 +376,9 @@ export default function ApplicationsManager() {
       setAcceptError('Please enter a valid official login email.');
       return;
     }
-    if (acceptForm.tempPassword.trim().length < 6) {
-      setAcceptError('Temporary password must be at least 6 characters.');
+    const rawPassword = acceptForm.tempPassword.trim();
+    if (rawPassword && rawPassword.length < 6) {
+      setAcceptError('Temporary password must be at least 6 characters (or leave blank for Google Sign-In only).');
       return;
     }
 
@@ -385,15 +387,17 @@ export default function ApplicationsManager() {
 
     setAcceptBusy(true);
     try {
-      const provision = await provisionEmployeeAuthUser(cleanEmail, acceptForm.tempPassword.trim());
+      const provision = rawPassword
+        ? await provisionEmployeeAuthUser(cleanEmail, rawPassword)
+        : { ok: false, authProviderDisabled: true, emailAlreadyExists: false, uid: undefined, error: undefined };
 
-      if (!provision.ok && provision.emailAlreadyExists) {
+      if (rawPassword && !provision.ok && provision.emailAlreadyExists) {
         setAcceptError(provision.error || 'This email already has an authentication account.');
         setAcceptBusy(false);
         return;
       }
 
-      if (!provision.ok && !provision.authProviderDisabled) {
+      if (rawPassword && !provision.ok && !provision.authProviderDisabled) {
         setAcceptError(provision.error || 'Unable to create employee authentication account.');
         setAcceptBusy(false);
         return;
@@ -436,7 +440,7 @@ export default function ApplicationsManager() {
 
       const employeePayload: Omit<EmployeeRecord, 'createdAt' | 'updatedAt' | 'lastLoginAt'> = {
         id: employeeId,
-        authUid: provision.ok && provision.uid ? provision.uid : '',
+        authUid: employeeId,
         employeeCode,
         fullName: selectedApp.fullName,
         role: 'employee',
@@ -461,11 +465,12 @@ export default function ApplicationsManager() {
         paymentDetails: paymentDetails || undefined,
         skills: selectedApp.skills,
         notes: notesParts.join('\n'),
-        mustChangePassword: true,
+        mustChangePassword: Boolean(provision.ok && rawPassword),
         createdBy: user.uid,
       };
 
       await createEmployeeDoc(employeePayload);
+      await createEmployeeInvite(employeePayload);
 
       const publicAcceptanceMessage = `Congratulations ${selectedApp.firstName}! Your application for ${acceptForm.designation.trim() || selectedApp.positionApplied} has been approved. Please check your email or WhatsApp for your official Employee Portal login credentials.`;
 
@@ -492,9 +497,9 @@ export default function ApplicationsManager() {
 
       setProvisioned({
         employee: employeePayload as EmployeeRecord,
-        tempPassword: acceptForm.tempPassword.trim(),
+        tempPassword: provision.ok && rawPassword ? rawPassword : undefined,
         authCreated: provision.ok,
-        authWarning: provision.authProviderDisabled ? provision.error : undefined,
+        authWarning: undefined,
         trackingCode: selectedApp.trackingCode,
         whatsappPhone: sanitizePhoneForWa(selectedApp.whatsapp || selectedApp.phone),
       });
@@ -580,16 +585,18 @@ export default function ApplicationsManager() {
 
   const buildWelcomeShareMessage = (p: ProvisionedSummary) => {
     const loginUrl = `${CONTACT_INFO.websiteUrl}/employee/login`;
+    const authLine = p.tempPassword
+      ? `Temporary Password: ${p.tempPassword}\nPlease sign in and change your temporary password right away (or use Continue with Google).`
+      : `Sign-In Method: Click "Continue with Google" using ${p.employee.officialEmail} — no password needed!`;
     return [
       `Congratulations ${p.employee.fullName}!`,
       `Your application for ${p.employee.designation} at Floraxen Labs has been APPROVED.`,
       ``,
       `Employee ID: ${p.employee.employeeCode}`,
       `Portal Login: ${loginUrl}`,
-      `Email: ${p.employee.officialEmail}`,
-      `Temporary Password: ${p.tempPassword}`,
+      `Google Email: ${p.employee.officialEmail}`,
+      authLine,
       ``,
-      `Please sign in and change your temporary password right away.`,
       `Welcome to the team! — Floraxen Labs`,
     ].join('\n');
   };
@@ -1231,10 +1238,10 @@ export default function ApplicationsManager() {
             <div className="rounded-2xl bg-gradient-to-br from-[#0369A1] via-[#0284C7] to-[#0EA5E9] text-white p-5 space-y-2">
               <div className="inline-flex items-center gap-1.5 text-[#CEFB3D] text-xs font-extrabold uppercase tracking-wider">
                 <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                <span>{provisioned.authCreated ? 'Account Created & Active' : 'Profile Created (Pending Login)'}</span>
+                <span>Approved &amp; Google Sign-In Ready</span>
               </div>
               <p className="text-sm text-sky-50">
-                Download the Welcome PDF (includes this 1st temporary password) or share the credentials now. For security, the password is <strong>never</strong> stored in the database — instruct the employee to change it on first login.
+                {provisioned.employee.fullName} can sign in immediately by clicking <strong>Continue with Google</strong> at the portal using <strong>{provisioned.employee.officialEmail}</strong>. Download the Welcome PDF or share the invite message below.
               </p>
             </div>
 
@@ -1255,7 +1262,7 @@ export default function ApplicationsManager() {
               </div>
               <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-200/80">
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold text-slate-500">Official Login Email</p>
+                  <p className="text-[11px] font-bold text-slate-500">Authorized Google Email</p>
                   <p className="font-bold text-heading truncate">{provisioned.employee.officialEmail}</p>
                 </div>
                 <button
@@ -1267,22 +1274,24 @@ export default function ApplicationsManager() {
                   <span>Copy</span>
                 </button>
               </div>
-              <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-200/80">
-                <div className="min-w-0">
-                  <p className="text-[11px] font-bold text-slate-500">One-Time Temporary Password</p>
-                  <p className="font-mono font-black text-[#075985] text-base select-all">
-                    {provisioned.tempPassword}
-                  </p>
+              {provisioned.tempPassword && (
+                <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-200/80">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold text-slate-500">One-Time Temporary Password</p>
+                    <p className="font-mono font-black text-[#075985] text-base select-all">
+                      {provisioned.tempPassword}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void copyValue(provisioned.tempPassword!, 'pw')}
+                    className={BTN_PRIMARY}
+                  >
+                    {copiedCredsKey === 'pw' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>Copy</span>
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void copyValue(provisioned.tempPassword, 'pw')}
-                  className={BTN_PRIMARY}
-                >
-                  {copiedCredsKey === 'pw' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>Copy</span>
-                </button>
-              </div>
+              )}
             </div>
 
             <div className="flex flex-wrap gap-2.5">
@@ -1427,7 +1436,7 @@ export default function ApplicationsManager() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className={LABEL_CLASS}>Generated Temporary Password (shown once)</label>
+                <label className={LABEL_CLASS}>Temp Password (Optional — Google Sign-In works immediately without one)</label>
                 <div className="flex gap-2">
                   <div className="relative flex-1">
                     <KeyRound className="w-4 h-4 text-[#0284C7] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
@@ -1436,6 +1445,7 @@ export default function ApplicationsManager() {
                       value={acceptForm.tempPassword}
                       onChange={(e) => setAcceptForm({ ...acceptForm, tempPassword: e.target.value })}
                       className={`${INPUT_CLASS} pl-9 font-mono font-bold`}
+                      placeholder="Leave blank for Google Sign-In only"
                     />
                   </div>
                   <button
@@ -1446,7 +1456,7 @@ export default function ApplicationsManager() {
                     className={BTN_OUTLINE}
                   >
                     <RefreshCw className="w-4 h-4" aria-hidden="true" />
-                    <span>Regenerate</span>
+                    <span>Generate</span>
                   </button>
                 </div>
               </div>

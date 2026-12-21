@@ -93,12 +93,12 @@ export default function AffiliateAccount() {
           ))}
         </div>
 
-        <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3 text-xs sm:text-sm text-amber-900">
-          <ShieldAlert className="w-5 h-5 shrink-0 text-amber-700 mt-0.5" aria-hidden="true" />
+        <div className="rounded-2xl bg-[#F4F9FD] border border-sky-200/80 p-4 flex items-start gap-3 text-xs sm:text-sm text-slate-700">
+          <ShieldAlert className="w-5 h-5 shrink-0 text-[#0284C7] mt-0.5" aria-hidden="true" />
           <div>
-            <p className="font-bold">Password Security Policy</p>
+            <p className="font-bold text-heading">Google Sign-In Enabled — Zero Passwords Needed</p>
             <p className="mt-0.5">
-              Self-service password renewal is disabled for affiliate partner accounts. If you need to change your primary bKash number or recover account access, please contact Floraxen Labs Admin directly.
+              Your account is protected directly by Google Sign-In using <strong>{affiliate.email}</strong>. You never need to remember or reset a password. To update your primary bKash number or country, contact Floraxen Labs Admin.
             </p>
           </div>
         </div>

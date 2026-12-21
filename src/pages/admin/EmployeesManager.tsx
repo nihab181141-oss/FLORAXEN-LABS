@@ -18,6 +18,7 @@ import {
 import { auth } from '@/lib/firebase';
 import {
   createEmployeeDoc,
+  createEmployeeInvite,
   deleteEmployeeDoc,
   fetchEmployeeHistoryCount,
   subscribeEmployees,
@@ -108,7 +109,7 @@ function emptyForm(defaultRate: number, defaultCurrency: PortalCurrency, default
     paymentDetails: '',
     skillsText: '',
     notes: '',
-    tempPassword: generateTempPassword(12),
+    tempPassword: '',
   };
 }
 
@@ -264,9 +265,12 @@ export default function EmployeesManager() {
       } else {
         const emailLower = form.officialEmail.trim().toLowerCase();
         const code = generateEmployeeCode(employees.map((x) => x.employeeCode));
-        const prov = await provisionEmployeeAuthUser(emailLower, form.tempPassword);
+        const rawPassword = form.tempPassword.trim();
+        const prov = rawPassword
+          ? await provisionEmployeeAuthUser(emailLower, rawPassword)
+          : { ok: false, authProviderDisabled: true, uid: undefined, error: undefined };
 
-        if (!prov.ok && !prov.authProviderDisabled) {
+        if (rawPassword && !prov.ok && !prov.authProviderDisabled) {
           setNotice({ type: 'error', message: prov.error || 'Could not create employee account.' });
           setSaving(false);
           return;
@@ -302,11 +306,12 @@ export default function EmployeesManager() {
           paymentDetails: form.paymentDetails.trim(),
           skills,
           notes: form.notes.trim(),
-          mustChangePassword: true,
+          mustChangePassword: Boolean(prov.ok && rawPassword),
           createdBy: adminUser.email.toLowerCase(),
         };
 
         await createEmployeeDoc(newRecord);
+        await createEmployeeInvite(newRecord);
         await writePortalAuditLog({
           actorId: adminUser.uid,
           actorEmail: adminUser.email,
@@ -314,14 +319,16 @@ export default function EmployeesManager() {
           action: 'employee_created',
           entityType: 'employee',
           entityId: id,
-          summary: `Created employee account ${newRecord.fullName} (${code}) with status "${status}".`,
+          summary: `Created employee account & Google invite for ${newRecord.fullName} (${code}).`,
         });
 
         setModalOpen(false);
         setCreatedCredentials({
           employee: newRecord as EmployeeRecord,
-          tempPassword: prov.ok ? form.tempPassword : undefined,
-          note: prov.ok ? undefined : prov.error,
+          tempPassword: prov.ok && rawPassword ? rawPassword : undefined,
+          note: prov.ok
+            ? undefined
+            : `Google Sign-In is ready immediately! Ask ${newRecord.fullName} to click "Continue with Google" using ${emailLower}.`,
         });
       }
     } catch (err) {
@@ -410,10 +417,10 @@ export default function EmployeesManager() {
 
   const buildShareText = (emp: EmployeeRecord, tempPassword?: string) => {
     const loginUrl = `${CONTACT_INFO.websiteUrl}/employee/login`;
-    const pwdLine = tempPassword
-      ? `1st / Temporary Password: ${tempPassword}\n`
-      : '';
-    return `Welcome to ${settings.companyName}, ${emp.fullName}!\nEmployee ID: ${emp.employeeCode}\nDesignation: ${emp.designation}\nPortal Login: ${loginUrl}\nOfficial Email: ${emp.officialEmail}\n${pwdLine}\nNote: Please change your 1st temporary password upon your first login.`;
+    const authLine = tempPassword
+      ? `1st / Temporary Password: ${tempPassword}\nNote: Please change your temporary password on first login, or sign in with Google.`
+      : `Sign-In Method: Click "Continue with Google" using ${emp.officialEmail} (no password required!).`;
+    return `Welcome to ${settings.companyName}, ${emp.fullName}!\nEmployee ID: ${emp.employeeCode}\nDesignation: ${emp.designation}\nPortal Login: ${loginUrl}\nOfficial Google Email: ${emp.officialEmail}\n\n${authLine}`;
   };
 
   return (
@@ -606,20 +613,20 @@ export default function EmployeesManager() {
             </div>
             {!editing && (
               <div>
-                <label className={LABEL_CLASS}>Temporary Password *</label>
+                <label className={LABEL_CLASS}>Temp Password (Optional — Google Sign-In works without one)</label>
                 <div className="flex gap-1.5">
                   <input
-                    required
                     minLength={6}
                     value={form.tempPassword}
                     onChange={(e) => setForm({ ...form, tempPassword: e.target.value })}
                     className={`${INPUT_CLASS} font-mono text-xs`}
+                    placeholder="Leave blank for Google Sign-In only"
                   />
                   <button
                     type="button"
                     onClick={() => setForm({ ...form, tempPassword: generateTempPassword(12) })}
                     className="px-2.5 rounded-xl border border-slate-200 hover:border-[#0284C7] text-slate-600 cursor-pointer shrink-0"
-                    title="Regenerate temporary password"
+                    title="Generate optional temporary password"
                   >
                     <RefreshCw className="w-4 h-4" />
                   </button>
@@ -810,7 +817,7 @@ export default function EmployeesManager() {
                 </div>
               )}
               {createdCredentials.note && (
-                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 p-3 rounded-xl">
+                <p className="text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 p-3 rounded-xl font-medium">
                   {createdCredentials.note}
                 </p>
               )}

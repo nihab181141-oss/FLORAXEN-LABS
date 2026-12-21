@@ -965,7 +965,87 @@ service cloud.firestore {
     // EMPLOYEE & BUSINESS MANAGEMENT PORTAL COLLECTIONS
     // =========================================================================
 
-    // 1. Employees Directory (Owner-created only; zero self-registration)
+    function isValidEmployeeInvite(data) {
+      return data.keys().hasAll([
+          'email', 'employeeId', 'employeeCode', 'fullName', 'designation', 'department',
+          'employmentType', 'joiningDate', 'monthlySalary', 'salaryCurrency',
+          'defaultCommissionRate', 'status', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'email', 'employeeId', 'employeeCode', 'fullName', 'designation', 'department',
+          'employmentType', 'joiningDate', 'personalEmail', 'phone', 'whatsapp', 'telegram',
+          'facebook', 'linkedin', 'address', 'dob', 'monthlySalary', 'salaryCurrency',
+          'defaultCommissionRate', 'paymentMethod', 'paymentDetails', 'skills', 'notes',
+          'status', 'claimedByUid', 'claimedAt', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && isValidId(data.employeeId)
+        && data.employeeCode is string && data.employeeCode.size() >= 2 && data.employeeCode.size() <= 32
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 140
+        && data.designation is string && data.designation.size() >= 1 && data.designation.size() <= 100
+        && data.department is string && data.department.size() >= 1 && data.department.size() <= 100
+        && data.employmentType in ['Full-time', 'Part-time', 'Contract', 'Commission-based', 'Freelance', 'Intern']
+        && data.joiningDate is string && data.joiningDate.size() <= 20
+        && isValidOptionalString(data, 'personalEmail', 200)
+        && isValidOptionalString(data, 'phone', 40)
+        && isValidOptionalString(data, 'whatsapp', 40)
+        && isValidOptionalString(data, 'telegram', 80)
+        && isValidOptionalString(data, 'facebook', 240)
+        && isValidOptionalString(data, 'linkedin', 240)
+        && isValidOptionalString(data, 'address', 400)
+        && isValidOptionalString(data, 'dob', 20)
+        && isValidNumber(data.monthlySalary, 0, 100000000)
+        && isValidCurrency(data.salaryCurrency)
+        && isValidNumber(data.defaultCommissionRate, 0, 100)
+        && isValidOptionalString(data, 'paymentMethod', 80)
+        && isValidOptionalString(data, 'paymentDetails', 300)
+        && (!('skills' in data) || isBoundedStringList(data.skills, 25))
+        && isValidOptionalString(data, 'notes', 2000)
+        && data.status in ['pending', 'claimed', 'revoked']
+        && isValidOptionalString(data, 'claimedByUid', 128)
+        && isValidOptionalTimestamp(data, 'claimedAt')
+        && data.createdBy is string && data.createdBy.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 0. Pre-approved Google Employee Invites (Admin creates; matching verified Google email can get & claim once)
+    match /employee_invites/{emailKey} {
+      allow get: if isAllowlistedAdmin()
+        || (hasVerifiedEmail() && emailKey == userEmailLower());
+      allow list: if isAllowlistedAdmin();
+
+      allow create: if isAllowlistedAdmin()
+        && isValidEmployeeInvite(incoming())
+        && incoming().email == emailKey
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidEmployeeInvite(incoming())
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAllowlistedAdmin()
+          || (
+            hasVerifiedEmail()
+            && emailKey == userEmailLower()
+            && existing().status == 'pending'
+            && incoming().status == 'claimed'
+            && incoming().claimedByUid == request.auth.uid
+            && incoming().claimedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'claimedByUid', 'claimedAt', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAllowlistedAdmin();
+    }
+
+    // 1. Employees Directory (Owner-created, or claimed once via verified Google invite matching admin record)
     match /employees/{employeeId} {
       allow get: if isValidId(employeeId) && (
         isAllowlistedAdmin()
@@ -973,12 +1053,33 @@ service cloud.firestore {
       );
       allow list: if isAllowlistedAdmin();
 
-      allow create: if isAllowlistedAdmin()
-        && isValidId(employeeId)
+      allow create: if isValidId(employeeId)
         && isValidEmployee(incoming())
         && incoming().id == employeeId
         && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+        && incoming().updatedAt == request.time
+        && (
+          isAllowlistedAdmin()
+          || (
+            hasVerifiedEmail()
+            && employeeId == request.auth.uid
+            && incoming().authUid == request.auth.uid
+            && incoming().role == 'employee'
+            && incoming().status == 'active'
+            && incoming().mustChangePassword == false
+            && incoming().officialEmail.lower() == userEmailLower()
+            && exists(/databases/$(database)/documents/employee_invites/$(userEmailLower()))
+            && get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.status == 'pending'
+            && incoming().employeeCode == get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.employeeCode
+            && incoming().fullName == get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.fullName
+            && incoming().designation == get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.designation
+            && incoming().department == get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.department
+            && incoming().employmentType == get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.employmentType
+            && incoming().monthlySalary == get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.monthlySalary
+            && incoming().salaryCurrency == get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.salaryCurrency
+            && incoming().defaultCommissionRate == get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.defaultCommissionRate
+          )
+        );
 
       allow update: if isValidId(employeeId) && isValidEmployee(incoming()) && (
         (

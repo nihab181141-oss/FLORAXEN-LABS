@@ -1,92 +1,231 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, KeyRound, Loader2, Lock } from 'lucide-react';
-import { auth, db, isAuthorizedAdminUser } from '@/lib/firebase';
-import { getEmployeeByUid, recordEmployeeLogin } from '@/lib/portalService';
+import {
+  getRedirectResult,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  type User,
+} from 'firebase/auth';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  KeyRound,
+  Loader2,
+  Lock,
+  LogOut,
+  ShieldCheck,
+  UserPlus,
+} from 'lucide-react';
+import { auth, db, googleProvider, isAuthorizedAdminUser } from '@/lib/firebase';
+import {
+  claimEmployeeInviteIfExists,
+  getEmployeeByUid,
+  recordEmployeeLogin,
+} from '@/lib/portalService';
 import { getAffiliateByUid, recordAffiliateLogin } from '@/lib/affiliateService';
 import { sendEmployeePasswordReset } from '@/lib/portalAuth';
 import Logo from '@/components/Logo';
 import Seo from '@/components/Seo';
+import GoogleSignInButton from '@/components/portal/GoogleSignInButton';
 
 export default function EmployeeLogin() {
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [unlinkedUser, setUnlinkedUser] = useState<User | null>(null);
+  const [ownerUser, setOwnerUser] = useState<User | null>(null);
+
+  // Legacy email/password toggle (collapsed by default)
+  const [showLegacy, setShowLegacy] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [resetMode, setResetMode] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [checking, setChecking] = useState(true);
+  const [legacyLoading, setLegacyLoading] = useState(false);
+
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
   const navigate = useNavigate();
   const location = useLocation();
   const requestedPath = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
+
+  const routeAuthenticatedUser = useCallback(
+    async (user: User, isInteractive: boolean) => {
+      if (!auth) return;
+
+      if (user.emailVerified && isAuthorizedAdminUser(user)) {
+        setOwnerUser(user);
+        setUnlinkedUser(null);
+        setChecking(false);
+        return;
+      }
+
+      try {
+        // 1. Existing employee account
+        const emp = await getEmployeeByUid(user.uid);
+        if (emp) {
+          if (emp.status === 'active') {
+            if (isInteractive) await recordEmployeeLogin(emp.id);
+            const target =
+              requestedPath && requestedPath.startsWith('/employee') ? requestedPath : '/employee';
+            navigate(target, { replace: true });
+            return;
+          }
+          await signOut(auth);
+          setUnlinkedUser(null);
+          setError(
+            `Your employee account is currently "${emp.status}". Please contact Floraxen Labs management.`
+          );
+          setChecking(false);
+          return;
+        }
+
+        // 2. Pending Google employee invite (created by Admin)
+        if (user.emailVerified) {
+          const claimed = await claimEmployeeInviteIfExists(user);
+          if (claimed) {
+            const target =
+              requestedPath && requestedPath.startsWith('/employee') ? requestedPath : '/employee';
+            navigate(target, { replace: true });
+            return;
+          }
+        }
+
+        // 3. Existing affiliate account
+        const aff = await getAffiliateByUid(user.uid);
+        if (aff) {
+          if (aff.status === 'active') {
+            if (isInteractive) await recordAffiliateLogin(aff.id);
+            const target =
+              requestedPath && requestedPath.startsWith('/affiliate/dashboard')
+                ? requestedPath
+                : '/affiliate/dashboard';
+            navigate(target, { replace: true });
+            return;
+          }
+          await signOut(auth);
+          setUnlinkedUser(null);
+          setError(
+            `Your affiliate account is currently "${aff.status}". Please contact Floraxen Labs management.`
+          );
+          setChecking(false);
+          return;
+        }
+
+        // 4. Signed in with Google, not yet linked to employee or affiliate workspace
+        setUnlinkedUser(user);
+        setOwnerUser(null);
+      } catch {
+        setUnlinkedUser(user);
+      } finally {
+        setChecking(false);
+      }
+    },
+    [navigate, requestedPath]
+  );
 
   useEffect(() => {
     if (!auth || !db) {
       setChecking(false);
       return;
     }
+
     const authInstance = auth;
     let active = true;
-    const unsub = onAuthStateChanged(authInstance, async (user) => {
+
+    getRedirectResult(authInstance)
+      .then((res) => {
+        if (active && res?.user) {
+          return routeAuthenticatedUser(res.user, true);
+        }
+        return undefined;
+      })
+      .catch((err: unknown) => {
+        if (active && err instanceof Error) {
+          setError(err.message);
+        }
+      });
+
+    const unsub = onAuthStateChanged(authInstance, (user) => {
       if (!active) return;
       if (user) {
-        // Don't auto-redirect owners into the employee/affiliate shell
-        if (isAuthorizedAdminUser(user)) {
-          setChecking(false);
-          return;
-        }
-        try {
-          const emp = await getEmployeeByUid(user.uid);
-          if (emp) {
-            if (emp.status === 'active') {
-              const target = requestedPath && requestedPath.startsWith('/employee') ? requestedPath : '/employee';
-              if (active) navigate(target, { replace: true });
-              return;
-            }
-            await signOut(authInstance);
-            if (active) {
-              setError(`Your employee account is currently "${emp.status}". Please contact Floraxen Labs management.`);
-            }
-            if (active) setChecking(false);
-            return;
-          }
-
-          const aff = await getAffiliateByUid(user.uid);
-          if (aff) {
-            if (aff.status === 'active') {
-              const target =
-                requestedPath && requestedPath.startsWith('/affiliate/dashboard')
-                  ? requestedPath
-                  : '/affiliate/dashboard';
-              if (active) navigate(target, { replace: true });
-              return;
-            }
-            await signOut(authInstance);
-            if (active) {
-              setError(`Your affiliate account is currently "${aff.status}". Please contact Floraxen Labs management.`);
-            }
-            if (active) setChecking(false);
-            return;
-          }
-
-          await signOut(authInstance);
-          if (active) {
-            setError('No active employee or affiliate account is linked to this login.');
-          }
-        } catch {
-          await signOut(authInstance);
-        }
+        void routeAuthenticatedUser(user, false);
+      } else {
+        setUnlinkedUser(null);
+        setOwnerUser(null);
+        setChecking(false);
       }
-      if (active) setChecking(false);
     });
+
     return () => {
       active = false;
       unsub();
     };
-  }, [navigate, requestedPath]);
+  }, [routeAuthenticatedUser]);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleGoogleSignIn = async () => {
+    setError('');
+    setSuccess('');
+    if (!auth || !db) {
+      setError('Firebase Authentication is not configured.');
+      return;
+    }
+
+    setGoogleLoading(true);
+    try {
+      const cred = await signInWithPopup(auth, googleProvider);
+      if (!cred.user.emailVerified) {
+        await signOut(auth);
+        setError('Your Google account email is not verified.');
+        return;
+      }
+      await routeAuthenticatedUser(cred.user, true);
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
+      if (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment'
+      ) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectErr: unknown) {
+          setError(
+            redirectErr instanceof Error
+              ? redirectErr.message
+              : 'Unable to open Google sign-in.'
+          );
+        }
+      } else if (code === 'auth/popup-closed-by-user') {
+        setError('Google sign-in popup was closed before completing login.');
+      } else if (code === 'auth/unauthorized-domain') {
+        setError(
+          'This domain is not yet authorized in Firebase Console -> Authentication -> Settings -> Authorized domains.'
+        );
+      } else {
+        setError(err instanceof Error ? err.message : 'Unable to sign in with Google.');
+      }
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
+  const handleSwitchAccount = async () => {
+    if (!auth) return;
+    setError('');
+    setSuccess('');
+    await signOut(auth);
+    setUnlinkedUser(null);
+    setOwnerUser(null);
+  };
+
+  const handleLegacyLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth) {
       setError('Firebase Authentication is not configured.');
@@ -94,53 +233,27 @@ export default function EmployeeLogin() {
     }
     setError('');
     setSuccess('');
-    setLoading(true);
+    setLegacyLoading(true);
     try {
       const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-      const emp = await getEmployeeByUid(cred.user.uid);
-      if (emp) {
-        if (emp.status !== 'active') {
-          await signOut(auth);
-          setError(`Your employee account status is "${emp.status}". Portal access is currently disabled.`);
-          return;
-        }
-        await recordEmployeeLogin(emp.id);
-        const target = requestedPath && requestedPath.startsWith('/employee') ? requestedPath : '/employee';
-        navigate(target, { replace: true });
-        return;
-      }
-
-      const aff = await getAffiliateByUid(cred.user.uid);
-      if (aff) {
-        if (aff.status !== 'active') {
-          await signOut(auth);
-          setError(`Your affiliate account status is "${aff.status}". Please contact Floraxen Labs management.`);
-          return;
-        }
-        await recordAffiliateLogin(aff.id);
-        const target =
-          requestedPath && requestedPath.startsWith('/affiliate/dashboard')
-            ? requestedPath
-            : '/affiliate/dashboard';
-        navigate(target, { replace: true });
-        return;
-      }
-
-      await signOut(auth);
-      setError('No employee or affiliate profile is linked to this account. Contact management.');
+      await routeAuthenticatedUser(cred.user, true);
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code || '';
-      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-        setError('Incorrect email or password. Please try again.');
+      if (
+        code === 'auth/invalid-credential' ||
+        code === 'auth/wrong-password' ||
+        code === 'auth/user-not-found'
+      ) {
+        setError('Incorrect email or password. Try "Continue with Google" instead.');
       } else if (code === 'auth/operation-not-allowed') {
-        setError('Email/Password sign-in is not yet enabled in Firebase Console. Ask your administrator to enable it.');
+        setError('Email/Password sign-in is disabled. Please use "Continue with Google".');
       } else if (code === 'auth/too-many-requests') {
-        setError('Too many failed attempts. Please wait a few minutes and try again.');
+        setError('Too many failed attempts. Please wait a few minutes or use Google Sign-In.');
       } else {
         setError(err instanceof Error ? err.message : 'Unable to sign in.');
       }
     } finally {
-      setLoading(false);
+      setLegacyLoading(false);
     }
   };
 
@@ -148,16 +261,18 @@ export default function EmployeeLogin() {
     e.preventDefault();
     setError('');
     setSuccess('');
-    setLoading(true);
+    setLegacyLoading(true);
     try {
       const res = await sendEmployeePasswordReset(email);
       if (res.ok) {
-        setSuccess('If this is an active employee email, password reset instructions have been sent. (Affiliate partners must contact Floraxen Labs Admin for password recovery.)');
+        setSuccess(
+          'If this is a legacy employee email account, password reset instructions have been sent.'
+        );
       } else {
         setError(res.error || 'Could not send reset email.');
       }
     } finally {
-      setLoading(false);
+      setLegacyLoading(false);
     }
   };
 
@@ -165,7 +280,7 @@ export default function EmployeeLogin() {
     return (
       <div className="min-h-screen flex items-center justify-center sky-hero">
         <div className="inline-flex items-center gap-2.5 bg-white text-heading px-6 py-3.5 rounded-full shadow-md text-sm font-semibold">
-          <Loader2 className="w-4 h-4 animate-spin text-[#0284C7]" />
+          <Loader2 className="w-4 h-4 animate-spin text-[#0284C7]" aria-hidden="true" />
           <span>Checking portal session...</span>
         </div>
       </div>
@@ -176,7 +291,7 @@ export default function EmployeeLogin() {
     <div className="min-h-screen sky-hero flex flex-col justify-between py-10 px-4 sm:px-6 lg:px-8">
       <Seo
         title="Employee & Affiliate Portal Login | Floraxen Labs"
-        description="Sign in to the Floraxen Labs Employee Workspace or Global Affiliate Partner Dashboard."
+        description="Sign in to the Floraxen Labs Employee Workspace or Global Affiliate Partner Dashboard with Google."
         path="/employee/login"
         noindex
       />
@@ -203,128 +318,225 @@ export default function EmployeeLogin() {
             </span>
           </h1>
           <p className="mt-3 text-sm text-white/92 font-medium max-w-sm mx-auto">
-            {resetMode
-              ? 'Employee password reset only. Affiliate partners must contact Admin for password recovery.'
-              : 'Unified sign-in for Floraxen Labs Employees and Global Affiliate Partners.'}
+            One-click Google Sign-In for Floraxen Labs Employees and Global Affiliate Partners.
           </p>
         </div>
 
         <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-[0_20px_50px_rgba(3,105,161,0.22)] space-y-5">
           {error && (
-            <div role="alert" className="flex items-start gap-2.5 bg-red-50 text-red-700 p-3.5 rounded-2xl text-xs sm:text-sm border border-red-200">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 bg-red-50 text-red-700 p-3.5 rounded-2xl text-xs sm:text-sm border border-red-200"
+            >
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
           {success && (
             <div className="flex items-start gap-2.5 bg-emerald-50 text-emerald-800 p-3.5 rounded-2xl text-xs sm:text-sm border border-emerald-200">
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{success}</span>
             </div>
           )}
 
-          {resetMode ? (
-            <form onSubmit={handleReset} className="space-y-4">
-              <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
-                <strong>Affiliate Partners:</strong> Self-service password renewal is disabled for affiliate accounts. Please message Floraxen Labs management if you lose your credentials.
+          {ownerUser ? (
+            <div className="space-y-4 text-center">
+              <div className="rounded-2xl bg-[#F4F9FD] border border-sky-200/80 p-4 space-y-1">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#075985]">
+                  <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                  <span>Owner Account Signed In</span>
+                </div>
+                <p className="text-sm font-bold text-heading break-all">{ownerUser.email}</p>
               </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">Official Employee Email</label>
-                <input
-                  required
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-heading focus:outline-none focus:border-[#0284C7]"
-                  placeholder="you@company.com"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm cursor-pointer disabled:opacity-50"
+              <Link
+                to="/admin"
+                className="studio-btn-lime w-full min-h-[50px]"
               >
-                <KeyRound className="w-4 h-4" />
-                <span>{loading ? 'Sending Reset Link...' : 'Send Employee Reset Email'}</span>
-              </button>
+                <span>Open Admin Dashboard</span>
+                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </span>
+              </Link>
               <button
                 type="button"
-                onClick={() => {
-                  setResetMode(false);
-                  setError('');
-                  setSuccess('');
-                }}
-                className="w-full text-xs font-bold text-[#0284C7] hover:underline cursor-pointer"
+                onClick={handleSwitchAccount}
+                className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
               >
-                Back to Sign In
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Use a Different Google Account</span>
               </button>
-            </form>
-          ) : (
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">Email / Gmail Address</label>
-                <input
-                  required
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-heading focus:outline-none focus:border-[#0284C7]"
-                  placeholder="you@gmail.com"
-                />
+            </div>
+          ) : unlinkedUser ? (
+            <div className="space-y-4">
+              <div className="rounded-2xl bg-[#F4F9FD] border border-sky-200/80 p-4 space-y-1.5 text-center">
+                <p className="text-sm font-extrabold text-heading">
+                  No workspace linked to {unlinkedUser.email} yet
+                </p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  If you are a new employee, ask your manager to add this Gmail address. If you want to earn by referring clients, join our free affiliate program right now!
+                </p>
               </div>
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-slate-700">Password</label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setResetMode(true);
-                      setError('');
-                      setSuccess('');
-                    }}
-                    className="text-xs font-bold text-[#0284C7] hover:underline cursor-pointer"
-                  >
-                    Employee reset?
-                  </button>
-                </div>
-                <input
-                  required
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-heading focus:outline-none focus:border-[#0284C7]"
-                  placeholder="Enter your password"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full flex items-center justify-between gap-3 pl-5 pr-2 py-2 rounded-full bg-[#CEFB3D] hover:bg-[#BEF264] text-heading font-extrabold text-sm shadow-sm transition-all disabled:opacity-50 cursor-pointer min-h-[50px]"
-              >
-                <span className="inline-flex items-center gap-2.5">
-                  <Lock className="w-4 h-4 text-[#075985]" />
-                  <span>{loading ? 'Signing in...' : 'Sign In to Portal'}</span>
-                </span>
-                <span className="w-9 h-9 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
-                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
-                </span>
-              </button>
-            </form>
-          )}
 
-          <div className="pt-3 border-t border-slate-100 text-center space-y-1.5">
-            <p className="text-xs text-slate-600">
-              Want to earn by referring clients?{' '}
-              <Link to="/affiliate/register" className="text-[#0284C7] font-bold hover:underline">
-                Join Affiliate Program
+              <Link
+                to="/affiliate/register"
+                className="studio-btn-lime w-full min-h-[50px]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <UserPlus className="w-4 h-4" aria-hidden="true" />
+                  <span>Join Affiliate Program (Free)</span>
+                </span>
+                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </span>
               </Link>
-            </p>
-            <p className="text-[11px] text-slate-500">
-              Your workspace is routed automatically based on your account type.
-            </p>
-          </div>
+
+              <button
+                type="button"
+                onClick={handleSwitchAccount}
+                className="w-full inline-flex items-center justify-center gap-1.5 py-3 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Use a Different Google Account</span>
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* Primary 1-Click Google Sign-In */}
+              <GoogleSignInButton
+                onClick={handleGoogleSignIn}
+                loading={googleLoading}
+                label="Continue with Google"
+                loadingLabel="Signing in with Google..."
+              />
+
+              <p className="text-center text-xs text-slate-500">
+                No password required. Employees and affiliates are routed automatically.
+              </p>
+
+              <div className="pt-3 border-t border-slate-100 text-center">
+                <p className="text-xs text-slate-600">
+                  Want to earn by referring clients?{' '}
+                  <Link
+                    to="/affiliate/register"
+                    className="text-[#0284C7] font-bold hover:underline"
+                  >
+                    Join Affiliate Program
+                  </Link>
+                </p>
+              </div>
+
+              {/* Collapsed Legacy Email/Password Option */}
+              <div className="pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowLegacy((prev) => !prev);
+                    setError('');
+                    setSuccess('');
+                  }}
+                  className="w-full flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-heading cursor-pointer py-1"
+                >
+                  {showLegacy ? (
+                    <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
+                  <span>Have an older email &amp; password account?</span>
+                </button>
+
+                {showLegacy && (
+                  <div className="mt-4 space-y-4">
+                    {resetMode ? (
+                      <form onSubmit={handleReset} className="space-y-3">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">
+                            Legacy Employee Email
+                          </label>
+                          <input
+                            required
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-heading focus:outline-none focus:border-[#0284C7]"
+                            placeholder="you@gmail.com"
+                          />
+                        </div>
+                        <button
+                          type="submit"
+                          disabled={legacyLoading}
+                          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-xs cursor-pointer disabled:opacity-50"
+                        >
+                          <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>{legacyLoading ? 'Sending...' : 'Send Reset Email'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setResetMode(false);
+                            setError('');
+                            setSuccess('');
+                          }}
+                          className="w-full text-xs font-bold text-[#0284C7] hover:underline cursor-pointer"
+                        >
+                          Back to password sign-in
+                        </button>
+                      </form>
+                    ) : (
+                      <form onSubmit={handleLegacyLogin} className="space-y-3">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">
+                            Email Address
+                          </label>
+                          <input
+                            required
+                            type="email"
+                            autoComplete="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-heading focus:outline-none focus:border-[#0284C7]"
+                            placeholder="you@gmail.com"
+                          />
+                        </div>
+                        <div>
+                          <div className="flex items-center justify-between mb-1">
+                            <label className="text-xs font-bold text-slate-700">Password</label>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setResetMode(true);
+                                setError('');
+                                setSuccess('');
+                              }}
+                              className="text-[11px] font-bold text-[#0284C7] hover:underline cursor-pointer"
+                            >
+                              Forgot?
+                            </button>
+                          </div>
+                          <input
+                            required
+                            type="password"
+                            autoComplete="current-password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-heading focus:outline-none focus:border-[#0284C7]"
+                            placeholder="Enter your password"
+                          />
+                        </div>
+                        <button
+                          type="submit"
+                          disabled={legacyLoading}
+                          className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer disabled:opacity-50"
+                        >
+                          <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>{legacyLoading ? 'Signing in...' : 'Sign In with Password'}</span>
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
         </div>
       </div>
 
