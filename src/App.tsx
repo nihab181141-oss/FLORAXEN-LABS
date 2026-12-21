@@ -69,6 +69,8 @@ const TeamMessagesManager = lazy(() => import('./pages/admin/TeamMessagesManager
 const NotificationsCenter = lazy(() => import('./pages/admin/NotificationsCenter'));
 const AuditLogsView = lazy(() => import('./pages/admin/AuditLogsView'));
 const PortalSettings = lazy(() => import('./pages/admin/PortalSettings'));
+const ApplicationsManager = lazy(() => import('./pages/admin/ApplicationsManager'));
+const ApplyEmployee = lazy(() => import('./pages/ApplyEmployee'));
 
 // Isolated Employee Workspace
 const EmployeeLogin = lazy(() => import('./pages/employee/EmployeeLogin'));
@@ -196,6 +198,9 @@ export default function App() {
                       <Route path="*" element={<CmsRouteWrapper fallback={<NotFound />} />} />
                     </Route>
 
+                    {/* Unlisted Standalone Employee Application Route (No Public Navbar/Footer) */}
+                    <Route path="/apply" element={<ApplyEmployee />} />
+
                     {/* Protected Admin Routes */}
                     <Route path="/admin/login" element={<Login />} />
                     <Route path="/admin" element={<AdminLayout />}>
@@ -213,6 +218,7 @@ export default function App() {
                       <Route path="settings" element={<AdminSettings />} />
                       <Route path="operations" element={<PortalOverview />} />
                       <Route path="employees" element={<EmployeesManager />} />
+                      <Route path="applications" element={<ApplicationsManager />} />
                       <Route path="employee-projects" element={<EmployeeProjectsManager />} />
                       <Route path="tasks" element={<TasksManager />} />
                       <Route path="finance" element={<FinanceManager />} />

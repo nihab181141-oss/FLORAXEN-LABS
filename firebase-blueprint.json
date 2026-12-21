@@ -505,6 +505,111 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["companyName", "defaultCurrency", "exchangeRates", "defaultCommissionRate", "payrollDay", "workStartTime", "designations", "departments", "serviceCategories", "updatedBy", "updatedAt"]
+    },
+    "JobApplication": {
+      "title": "Shareable Employee Job Application",
+      "description": "Comprehensive unlisted application submitted via /apply. Strictly Admin-only read; public create-only with atomic status companion record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trackingCode": { "type": "string", "pattern": "^FLX-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$" },
+        "status": { "type": "string", "enum": ["Pending", "Under Review", "Accepted", "Rejected"] },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "fatherName": { "type": "string", "maxLength": 140 },
+        "motherName": { "type": "string", "maxLength": 140 },
+        "dob": { "type": "string", "maxLength": 20 },
+        "gender": { "type": "string", "maxLength": 40 },
+        "nationality": { "type": "string", "maxLength": 80 },
+        "bloodGroup": { "type": "string", "maxLength": 16 },
+        "maritalStatus": { "type": "string", "maxLength": 32 },
+        "personalEmail": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 40 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "telegram": { "type": "string", "maxLength": 80 },
+        "currentAddress": { "type": "string", "maxLength": 400 },
+        "permanentAddress": { "type": "string", "maxLength": 400 },
+        "cityCountry": { "type": "string", "maxLength": 140 },
+        "positionApplied": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 100 },
+        "employmentType": { "type": "string", "enum": ["Full-time", "Part-time", "Contract", "Commission-based", "Freelance", "Intern"] },
+        "expectedSalary": { "type": "number" },
+        "salaryCurrency": { "type": "string", "enum": ["BDT", "USD", "EUR"] },
+        "earliestStartDate": { "type": "string", "maxLength": 20 },
+        "availabilitySchedule": { "type": "string", "maxLength": 300 },
+        "timezone": { "type": "string", "maxLength": 60 },
+        "workSetup": { "type": "string", "enum": ["Remote", "Hybrid", "On-site"] },
+        "educationDegree": { "type": "string", "maxLength": 160 },
+        "educationInstitution": { "type": "string", "maxLength": 200 },
+        "passingYear": { "type": "string", "maxLength": 16 },
+        "yearsExperience": { "type": "number" },
+        "previousCompany": { "type": "string", "maxLength": 160 },
+        "previousRole": { "type": "string", "maxLength": 140 },
+        "experienceSummary": { "type": "string", "maxLength": 2000 },
+        "skills": { "type": "array" },
+        "portfolioUrl": { "type": "string", "maxLength": 300 },
+        "githubUrl": { "type": "string", "maxLength": 300 },
+        "linkedinUrl": { "type": "string", "maxLength": 300 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "cvLink": { "type": "string", "maxLength": 500 },
+        "coverNote": { "type": "string", "maxLength": 2000 },
+        "emergencyName": { "type": "string", "maxLength": 140 },
+        "emergencyRelation": { "type": "string", "maxLength": 60 },
+        "emergencyPhone": { "type": "string", "maxLength": 40 },
+        "emergencyAddress": { "type": "string", "maxLength": 400 },
+        "paymentMethod": { "type": "string", "maxLength": 80 },
+        "accountHolderName": { "type": "string", "maxLength": 140 },
+        "accountNumber": { "type": "string", "maxLength": 120 },
+        "bankBranchRouting": { "type": "string", "maxLength": 240 },
+        "idType": { "type": "string", "enum": ["NID", "Passport", "Driving License"] },
+        "idNumber": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "docKeys": { "type": "array" },
+        "declarationAccepted": { "type": "boolean" },
+        "signedName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "signedDate": { "type": "string", "maxLength": 30 },
+        "adminNotes": { "type": "string", "maxLength": 2000 },
+        "rejectionReason": { "type": "string", "maxLength": 200 },
+        "decisionMessage": { "type": "string", "maxLength": 2500 },
+        "reviewedBy": { "type": "string", "maxLength": 200 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdEmployeeId": { "type": "string", "maxLength": 128 },
+        "createdEmployeeCode": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "trackingCode", "status", "fullName", "firstName", "personalEmail", "phone", "positionApplied", "employmentType", "expectedSalary", "salaryCurrency", "workSetup", "idType", "idNumber", "docKeys", "declarationAccepted", "signedName", "signedDate", "createdAt", "updatedAt"]
+    },
+    "ApplicationDocument": {
+      "title": "Protected Applicant Verification Document",
+      "description": "Optimized NID/Passport/Driving License image, portrait photo, signature, or CV stored strictly for allowlisted Admin review.",
+      "type": "object",
+      "properties": {
+        "docKey": { "type": "string", "enum": ["id_front", "id_back", "portrait_photo", "signature", "cv_file"] },
+        "appId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "mimeType": { "type": "string", "maxLength": 120 },
+        "sizeBytes": { "type": "number" },
+        "dataUrl": { "type": "string", "maxLength": 920000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["docKey", "appId", "fileName", "mimeType", "sizeBytes", "dataUrl", "createdAt"]
+    },
+    "ApplicationStatus": {
+      "title": "Public Non-PII Application Status Tracker",
+      "description": "Zero-PII status tracker keyed by unguessable tracking code so applicants can check decisions and download rejection letters.",
+      "type": "object",
+      "properties": {
+        "trackingCode": { "type": "string", "pattern": "^FLX-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$" },
+        "appId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "positionApplied": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Pending", "Under Review", "Accepted", "Rejected"] },
+        "decisionMessage": { "type": "string", "maxLength": 2500 },
+        "employeeCode": { "type": "string", "maxLength": 32 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["trackingCode", "appId", "firstName", "positionApplied", "status", "submittedAt"]
     }
   },
   "firestore": {
@@ -615,6 +720,18 @@
     "/systemSettings/{settingId}": {
       "schema": { "$ref": "#/entities/SystemSettings" },
       "description": "Portal configuration readable by admins & active employees, writable only by allowlisted verified admins."
+    },
+    "/job_applications/{appId}": {
+      "schema": { "$ref": "#/entities/JobApplication" },
+      "description": "Unlisted employee job applications; public create-only (with atomic status record), read/update/delete strictly reserved for allowlisted admins."
+    },
+    "/job_applications/{appId}/documents/{docKey}": {
+      "schema": { "$ref": "#/entities/ApplicationDocument" },
+      "description": "Sensitive verification images (NID/Passport/Driving License, portrait photo, signature, CV); public create-only during submission, read/delete strictly admin-only."
+    },
+    "/application_status/{trackingCode}": {
+      "schema": { "$ref": "#/entities/ApplicationStatus" },
+      "description": "Zero-PII status tracker allowing exact-code lookup only; no listing for public visitors, admin updates decisions."
     }
   }
 }

@@ -29,11 +29,13 @@ import {
   ShieldCheck,
   Sliders,
   Mail,
+  UserPlus,
 } from 'lucide-react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { auth, db, isAuthorizedAdminUser, OperationType, handleFirestoreError } from '@/lib/firebase';
 import { subscribeNotificationsForRecipient } from '@/lib/portalService';
+import { subscribeJobApplications } from '@/lib/applicationService';
 import Logo from '@/components/Logo';
 import Seo from '@/components/Seo';
 
@@ -43,11 +45,12 @@ interface NavEntry {
   icon: typeof LayoutDashboard;
   exact?: boolean;
   matchPrefix?: string;
-  badgeKey?: 'notifications';
+  badgeKey?: 'notifications' | 'applications';
 }
 
 const operationsNav: NavEntry[] = [
   { name: 'Business Overview', href: '/admin/operations', icon: Briefcase },
+  { name: 'Applications', href: '/admin/applications', icon: UserPlus, badgeKey: 'applications' },
   { name: 'Employees', href: '/admin/employees', icon: Users },
   { name: 'Client Projects', href: '/admin/employee-projects', icon: FolderKanban },
   { name: 'Tasks', href: '/admin/tasks', icon: CheckSquare },
@@ -84,6 +87,7 @@ export default function AdminLayout() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [pendingApplications, setPendingApplications] = useState(0);
   const location = useLocation();
 
   const isEditorRoute = location.pathname.startsWith('/admin/editor');
@@ -137,7 +141,13 @@ export default function AdminLayout() {
     const unsub = subscribeNotificationsForRecipient('ADMIN', (items) => {
       setUnreadNotifications(items.filter((i) => !i.isRead).length);
     });
-    return () => unsub();
+    const unsubApps = subscribeJobApplications((items) => {
+      setPendingApplications(items.filter((a) => a.status === 'Pending').length);
+    });
+    return () => {
+      unsub();
+      unsubApps();
+    };
   }, [isAdmin]);
 
   const handleSignOut = async () => {
@@ -178,7 +188,12 @@ export default function AdminLayout() {
 
   const renderNavLink = (item: NavEntry, compact = false) => {
     const isActive = isNavItemActive(item);
-    const badgeCount = item.badgeKey === 'notifications' ? unreadNotifications : 0;
+    const badgeCount =
+      item.badgeKey === 'notifications'
+        ? unreadNotifications
+        : item.badgeKey === 'applications'
+          ? pendingApplications
+          : 0;
     return (
       <Link
         key={item.href}
