@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { ArrowRight, Facebook, Mail, Instagram, MessageSquare, X } from 'lucide-react';
+import { ArrowRight, Facebook, Mail, Instagram, MessageSquare, UserCheck, X } from 'lucide-react';
 import Logo from '../Logo';
 import { CONTACT_INFO, buildMailtoUrl } from '@/config/contact';
 import { warmupPublishedProjectsShowcase } from '@/lib/projectsPrefetch';
@@ -94,9 +94,9 @@ export default function MobileNav({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 bg-[#FFFFFF] lg:hidden overflow-y-auto pt-4 pb-8"
+          className="fixed inset-0 z-50 bg-[#FFFFFF] lg:hidden overflow-y-auto h-[100dvh] pt-[max(1rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]"
         >
-          <div className="flex flex-col px-5 max-w-lg mx-auto">
+          <div className="flex flex-col px-4 min-[360px]:px-5 max-w-lg mx-auto">
             <div className="flex items-center justify-between pb-4 mb-5 border-b border-slate-200/90">
               <Link to="/" onClick={onClose} className="inline-flex items-center" aria-label="Floraxen Labs Home">
                 <Logo className="w-8 h-8" />
@@ -111,7 +111,7 @@ export default function MobileNav({
               </button>
             </div>
 
-            <nav aria-label="Mobile" className="grid grid-cols-2 gap-2.5 mb-6">
+            <nav aria-label="Mobile" className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2.5 mb-6">
               {mainLinks.map((item) => {
                 const isActive = location.pathname === item.href;
                 return (
@@ -149,6 +149,15 @@ export default function MobileNav({
                 className="w-full min-h-[48px] flex items-center justify-center bg-[#E0F2FE] text-heading border border-sky-200 px-6 py-3.5 rounded-full font-bold text-sm hover:bg-[#BAE6FD] transition-all"
               >
                 Request Free AI Audit
+              </Link>
+
+              <Link
+                to="/employee/login"
+                onClick={onClose}
+                className="w-full min-h-[48px] flex items-center justify-center gap-2 bg-[#075985] hover:bg-[#0369A1] text-white px-6 py-3.5 rounded-full font-bold text-sm shadow-xs transition-all"
+              >
+                <UserCheck className="w-4 h-4 text-[#CEFB3D] shrink-0" aria-hidden="true" />
+                <span>Employee Portal Login</span>
               </Link>
             </div>
 

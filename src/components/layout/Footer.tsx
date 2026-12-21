@@ -92,15 +92,24 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-body text-center sm:text-left">
-          <p>
-            © {new Date().getFullYear()}{' '}
-            {globalSettings.navigation.copyrightText || 'Floraxen Labs. All rights reserved.'}
-          </p>
-          <p className="flex flex-wrap items-center justify-center sm:justify-end gap-x-2 gap-y-1">
+        <div className="border-t border-slate-200 pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-body text-center md:text-left">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-2">
+            <p>
+              © {new Date().getFullYear()}{' '}
+              {globalSettings.navigation.copyrightText || 'Floraxen Labs. All rights reserved.'}
+            </p>
+            <span className="hidden sm:inline text-slate-300" aria-hidden="true">·</span>
+            <Link
+              to="/employee/login"
+              className="inline-flex items-center gap-1.5 text-slate-700 hover:text-primary font-bold underline-offset-4 hover:underline transition-colors min-h-[32px]"
+            >
+              <span>Employee Portal</span>
+            </Link>
+          </div>
+          <p className="flex flex-wrap items-center justify-center md:justify-end gap-x-2 gap-y-1">
             <span>Remote-First Studio</span>
             <span>·</span>
-            <a href={`mailto:${CONTACT_INFO.email}`} className="hover:text-primary transition-colors font-medium">
+            <a href={`mailto:${CONTACT_INFO.email}`} className="hover:text-primary transition-colors font-medium break-all sm:break-normal">
               {CONTACT_INFO.email}
             </a>
             <span>·</span>
@@ -108,7 +117,7 @@ export default function Footer() {
               href={CONTACT_INFO.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-primary transition-colors font-medium"
+              className="hover:text-primary transition-colors font-medium whitespace-nowrap"
             >
               WhatsApp {CONTACT_INFO.whatsappDisplay}
             </a>

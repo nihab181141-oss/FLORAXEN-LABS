@@ -317,15 +317,15 @@ export default function VisualEditor() {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       {/* Studio Top Bar matching Floraxen Labs Ocean Cobalt & Acid Lime bar */}
-      <header className="h-14 border-b border-slate-200 bg-white px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-30">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+      <header className="min-h-14 border-b border-slate-200 bg-white px-2.5 sm:px-4 py-2 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 z-30 overflow-x-clip">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
           <Link to="/admin" className="hidden sm:inline-flex items-center shrink-0" aria-label="Floraxen Admin Overview">
             <Logo className="w-7 h-7" hideText />
           </Link>
 
           <Link
             to="/admin/pages"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 hover:border-[#0284C7] hover:bg-[#F4F9FD] text-xs font-bold text-heading shrink-0"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-200 hover:border-[#0284C7] hover:bg-[#F4F9FD] text-xs font-bold text-heading shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-[#0284C7]" />
             <span className="hidden sm:inline">Pages</span>
@@ -335,7 +335,7 @@ export default function VisualEditor() {
             aria-label="Switch page in visual editor"
             value={pageId}
             onChange={(e) => navigate(`/admin/editor/${e.target.value}`)}
-            className="px-3 py-1.5 rounded-full border border-slate-200 bg-[#F4F9FD] text-xs font-bold text-heading outline-none focus:border-[#0284C7] max-w-[175px] sm:max-w-[230px]"
+            className="px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-200 bg-[#F4F9FD] text-xs font-bold text-heading outline-none focus:border-[#0284C7] min-w-0 flex-1 max-w-[160px] sm:max-w-[230px]"
           >
             {pages.map((p) => (
               <option key={p.id} value={p.id}>

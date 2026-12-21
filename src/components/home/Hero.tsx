@@ -210,19 +210,19 @@ export default function Hero() {
         </p>
 
         {/* Centered Dual Rounded Pill Actions */}
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 w-full max-w-[390px] sm:max-w-[440px] mx-auto mb-7 sm:mb-9">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5 sm:gap-3.5 w-full max-w-[390px] sm:max-w-[440px] mx-auto mb-7 sm:mb-9">
           <a
             href="#demo"
-            className="inline-flex items-center justify-center w-full h-[46px] sm:h-[48px] px-2.5 sm:px-5 rounded-full bg-[#FFFFFF] hover:bg-white text-heading text-[11px] min-[360px]:text-[12.5px] sm:text-sm font-bold shadow-[0_8px_22px_rgba(30,73,99,0.16)] hover:-translate-y-0.5 transition-all whitespace-nowrap"
+            className="inline-flex items-center justify-center w-full h-[46px] sm:h-[48px] px-4 sm:px-5 rounded-full bg-[#FFFFFF] hover:bg-white text-heading text-[12.5px] sm:text-sm font-bold shadow-[0_8px_22px_rgba(30,73,99,0.16)] hover:-translate-y-0.5 transition-all whitespace-nowrap"
           >
             See Live System
           </a>
           <Link
             to="/book"
-            className="inline-flex items-center justify-center gap-1.5 sm:gap-2 w-full h-[46px] sm:h-[48px] pl-2.5 pr-1.5 min-[360px]:pl-3.5 min-[360px]:pr-1.5 sm:pl-5 sm:pr-2 rounded-full bg-[#CEFB3D] hover:bg-[#BEF264] text-heading text-[11px] min-[360px]:text-[12.5px] sm:text-sm font-extrabold shadow-[0_8px_22px_rgba(30,73,99,0.18)] hover:-translate-y-0.5 transition-all whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 sm:gap-2 w-full h-[46px] sm:h-[48px] pl-4 pr-1.5 sm:pl-5 sm:pr-2 rounded-full bg-[#CEFB3D] hover:bg-[#BEF264] text-heading text-[12.5px] sm:text-sm font-extrabold shadow-[0_8px_22px_rgba(30,73,99,0.18)] hover:-translate-y-0.5 transition-all whitespace-nowrap"
           >
             <span>Start Your Project</span>
-            <span className="w-6 h-6 min-[360px]:w-7 min-[360px]:h-7 sm:w-8 sm:h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
               <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
             </span>
           </Link>

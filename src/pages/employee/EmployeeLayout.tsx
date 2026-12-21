@@ -187,9 +187,9 @@ export default function EmployeeLayout() {
 
   if (employee.mustChangePassword) {
     return (
-      <div className="min-h-screen sky-hero flex items-center justify-center p-4">
+      <div className="min-h-[100dvh] sky-hero flex items-center justify-center p-3 sm:p-4">
         <Seo title="Set New Password | Floraxen Labs" description="Change temporary password." path="/employee" noindex />
-        <div className="w-full max-w-md bg-white rounded-3xl border border-slate-200 p-7 shadow-2xl space-y-5">
+        <div className="w-full max-w-md bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-2xl space-y-5">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center">
               <Lock className="w-5 h-5" />
@@ -273,16 +273,16 @@ export default function EmployeeLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F9FD] flex flex-col md:flex-row font-sans">
+    <div className="min-h-[100dvh] bg-[#F4F9FD] flex flex-col lg:flex-row font-sans overflow-x-clip">
       <Seo title="Employee Workspace | Floraxen Labs" description="Floraxen Labs employee portal." path={location.pathname} noindex />
 
-      {/* Mobile Header */}
-      <header className="md:hidden bg-gradient-to-r from-[#075985] via-[#0284C7] to-[#0EA5E9] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm">
-        <Link to="/employee" className="flex items-center" aria-label="Employee Workspace">
+      {/* Mobile & Tablet Header */}
+      <header className="lg:hidden bg-gradient-to-r from-[#075985] via-[#0284C7] to-[#0EA5E9] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <Link to="/employee" className="flex items-center min-w-0 shrink-0" aria-label="Employee Workspace">
           <Logo className="w-8 h-8" light />
         </Link>
-        <div className="flex items-center gap-2">
-          <Link to="/employee/notifications" className="relative w-10 h-10 inline-flex items-center justify-center rounded-xl bg-white/15">
+        <div className="flex items-center gap-2 shrink-0">
+          <Link to="/employee/notifications" aria-label="Notifications" className="relative min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl bg-white/15 hover:bg-white/25">
             <Bell className="w-4 h-4" />
             {unreadCount > 0 && (
               <span className="absolute -top-1 -right-1 tabular-nums text-[10px] font-extrabold bg-[#CEFB3D] text-heading rounded-md px-1">
@@ -293,8 +293,9 @@ export default function EmployeeLayout() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((p) => !p)}
-            className="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-white/15 cursor-pointer"
-            aria-label="Toggle menu"
+            aria-expanded={mobileMenuOpen}
+            className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 cursor-pointer"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -302,21 +303,23 @@ export default function EmployeeLayout() {
       </header>
 
       {mobileMenuOpen && (
-        <nav className="md:hidden bg-white border-b border-slate-200 p-3 space-y-1 shadow-md">
+        <nav aria-label="Mobile employee navigation" className="lg:hidden bg-white border-b border-slate-200 p-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-1 shadow-md max-h-[calc(100dvh-64px)] overflow-y-auto sticky top-[64px] z-20">
           {navItems.map(renderLink)}
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-bold cursor-pointer"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Sign Out</span>
-          </button>
+          <div className="pt-2 mt-2 border-t border-slate-200">
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-bold cursor-pointer min-h-[42px]"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Sign Out</span>
+            </button>
+          </div>
         </nav>
       )}
 
       {/* Desktop Sidebar */}
-      <aside className="w-64 bg-white border-r border-slate-200/90 hidden md:flex md:flex-col shrink-0">
+      <aside className="w-64 bg-white border-r border-slate-200/90 hidden lg:flex lg:flex-col shrink-0">
         <div className="bg-gradient-to-br from-[#075985] via-[#0284C7] to-[#0EA5E9] px-5 py-5 text-white shrink-0">
           <Link to="/employee" className="flex items-center">
             <Logo className="w-8 h-8" light />
@@ -344,14 +347,14 @@ export default function EmployeeLayout() {
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="hidden md:flex items-center justify-between gap-4 bg-white border-b border-slate-200/90 px-8 py-3.5 sticky top-0 z-20">
+        <header className="hidden lg:flex items-center justify-between gap-4 bg-white border-b border-slate-200/90 px-6 xl:px-8 py-3.5 sticky top-0 z-20">
           <div className="flex items-center gap-2 text-sm min-w-0">
             <span className="font-bold text-slate-500">{settings.companyName}</span>
             <span className="text-slate-400">/</span>
             <span className="font-krisha text-xl text-heading tracking-wide truncate">{activeNav.name}</span>
           </div>
-          <div className="flex items-center gap-3">
-            <Link to="/employee/submit" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#CEFB3D] hover:bg-[#BEF264] text-heading text-xs font-extrabold whitespace-nowrap">
+          <div className="flex items-center gap-3 shrink-0">
+            <Link to="/employee/submit" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#CEFB3D] hover:bg-[#BEF264] text-heading text-xs font-extrabold whitespace-nowrap min-h-[40px]">
               <Send className="w-3.5 h-3.5 text-[#075985]" />
               <span>Submit Work</span>
             </Link>
@@ -361,12 +364,12 @@ export default function EmployeeLayout() {
         {settings.portalAnnouncement && (
           <div className="bg-[#075985] text-white px-4 sm:px-8 py-2.5 text-xs font-medium flex items-center gap-2">
             <Megaphone className="w-3.5 h-3.5 text-[#CEFB3D] shrink-0" />
-            <span>{settings.portalAnnouncement}</span>
+            <span className="break-words min-w-0">{settings.portalAnnouncement}</span>
           </div>
         )}
 
-        <main className="flex-1 overflow-auto">
-          <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
+        <main className="flex-1 min-w-0 overflow-x-clip">
+          <div className="p-3.5 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full min-w-0 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
             <Outlet context={{ user, employee, settings } satisfies EmployeeOutletContext} />
           </div>
         </main>

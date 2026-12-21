@@ -92,7 +92,7 @@ export function PortalPageHeader({
             {eyebrow}
           </p>
         )}
-        <h1 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.9] tracking-tight">
+        <h1 className="font-sugo text-2xl min-[380px]:text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.94] tracking-tight break-words">
           {title}{' '}
           {accent && (
             <span className="font-kage lowercase italic font-extrabold text-[#0284C7] tracking-normal">
@@ -100,9 +100,9 @@ export function PortalPageHeader({
             </span>
           )}
         </h1>
-        {subtitle && <p className="text-sm text-body mt-2 max-w-2xl">{subtitle}</p>}
+        {subtitle && <p className="text-xs sm:text-sm text-body mt-2 max-w-2xl break-words">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2.5 shrink-0">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0 max-w-full">{actions}</div>}
     </div>
   );
 }
@@ -143,13 +143,13 @@ export function KpiMetricTile({
     tone === 'white' ? 'text-slate-500' : tone === 'lime' ? 'text-heading/80' : 'text-sky-100/90';
 
   return (
-    <div className={`rounded-2xl border p-5 flex flex-col justify-between min-h-[126px] ${toneClass}`}>
+    <div className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between min-h-[116px] sm:min-h-[126px] min-w-0 ${toneClass}`}>
       <div className={`flex items-center justify-between gap-2 text-xs font-bold ${labelClass}`}>
         <span className="truncate">{label}</span>
         <span className="shrink-0">{icon}</span>
       </div>
-      <div className="mt-3">
-        <div className={`font-sugo tabular-nums text-3xl sm:text-4xl font-black leading-[0.95] truncate ${valueClass}`}>
+      <div className="mt-2.5 sm:mt-3 min-w-0">
+        <div className={`font-sugo tabular-nums text-2xl min-[380px]:text-3xl sm:text-4xl font-black leading-[0.95] truncate ${valueClass}`}>
           {value}
         </div>
         {sublabel && <p className={`text-[11px] font-medium mt-1.5 truncate ${subClass}`}>{sublabel}</p>}
@@ -245,27 +245,27 @@ export function PortalModal({
     size === 'md' ? 'max-w-lg' : size === 'xl' ? 'max-w-4xl' : 'max-w-2xl';
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px] overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/50 backdrop-blur-[2px] overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
-      <div className={`w-full ${maxW} bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col`}>
-        <div className="px-6 py-4 border-b border-slate-200/90 flex items-start justify-between gap-4 shrink-0 bg-[#F4F9FD]">
+      <div className={`w-full ${maxW} bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl overflow-hidden my-auto max-h-[92dvh] flex flex-col`}>
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/90 flex items-start justify-between gap-3 sm:gap-4 shrink-0 bg-[#F4F9FD]">
           <div className="min-w-0">
-            <h2 className="font-krisha text-2xl text-heading tracking-wide leading-tight">{title}</h2>
-            {subtitle && <p className="text-xs text-body mt-0.5">{subtitle}</p>}
+            <h2 className="font-krisha text-xl sm:text-2xl text-heading tracking-wide leading-tight break-words">{title}</h2>
+            {subtitle && <p className="text-xs text-body mt-0.5 break-words">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-2 rounded-xl text-slate-500 hover:bg-white hover:text-heading transition-colors cursor-pointer shrink-0"
+            className="p-2 rounded-xl text-slate-500 hover:bg-white hover:text-heading transition-colors cursor-pointer shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-6 overflow-y-auto flex-1">{children}</div>
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 min-w-0">{children}</div>
       </div>
     </div>
   );
@@ -277,13 +277,13 @@ export const INPUT_CLASS =
 export const LABEL_CLASS = 'block text-xs font-bold text-slate-700 mb-1.5';
 
 export const BTN_PRIMARY =
-  'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0';
+  'inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0 max-w-full min-h-[40px]';
 
 export const BTN_ACCENT =
-  'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#CEFB3D] hover:bg-[#BEF264] text-heading text-xs sm:text-sm font-extrabold transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0';
+  'inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#CEFB3D] hover:bg-[#BEF264] text-heading text-xs sm:text-sm font-extrabold transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0 max-w-full min-h-[40px]';
 
 export const BTN_OUTLINE =
-  'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#0284C7] text-heading text-xs sm:text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0';
+  'inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#0284C7] text-heading text-xs sm:text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0 max-w-full min-h-[40px]';
 
 export const BTN_DANGER =
-  'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs sm:text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0';
+  'inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs sm:text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0 max-w-full min-h-[40px]';

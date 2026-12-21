@@ -304,7 +304,7 @@ export default function PortalOverview() {
       </div>
 
       {/* Row 2: Workforce & Project Status KPIs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-3">
         {[
           { label: 'Total Staff', value: metrics.totalEmployees, icon: Users, color: 'text-[#0284C7]' },
           { label: 'Active', value: metrics.activeEmployees, icon: UserCheck, color: 'text-emerald-600' },
@@ -381,16 +381,16 @@ export default function PortalOverview() {
       </section>
 
       {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+        <div className="min-w-0 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
           <h3 className="font-krisha text-xl text-heading tracking-wide">Monthly Approved Revenue</h3>
           <p className="text-xs text-slate-500 mb-4">6-month trend in {displayCurrency} from approved deals</p>
-          <div className="h-64 w-full">
+          <div className="h-56 sm:h-64 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={monthlySeries}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                 <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#475569' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#475569' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#475569' }} width={46} />
                 <Tooltip formatter={(val: number) => formatMoney(val, displayCurrency)} />
                 <Line type="monotone" dataKey="revenue" name="Approved Revenue" stroke="#0284C7" strokeWidth={2.5} dot={{ r: 4 }} />
               </LineChart>
@@ -398,15 +398,15 @@ export default function PortalOverview() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5">
+        <div className="min-w-0 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
           <h3 className="font-krisha text-xl text-heading tracking-wide">Project Completion Trends</h3>
           <p className="text-xs text-slate-500 mb-4">Deals activity vs completed deliveries per month</p>
-          <div className="h-64 w-full">
+          <div className="h-56 sm:h-64 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={monthlySeries}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                 <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#475569' }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#475569' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#475569' }} width={36} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
                 <Bar dataKey="deals" name="Deals Active" fill="#0EA5E9" radius={[6, 6, 0, 0]} />
@@ -416,18 +416,18 @@ export default function PortalOverview() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5">
+        <div className="min-w-0 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
           <h3 className="font-krisha text-xl text-heading tracking-wide">Service-Wise Revenue Breakdown</h3>
           <p className="text-xs text-slate-500 mb-4">Approved revenue distributed across Floraxen Labs services</p>
           {serviceBreakdown.length === 0 ? (
-            <div className="h-64 flex items-center justify-center text-sm text-slate-400">
+            <div className="h-56 sm:h-64 flex items-center justify-center text-sm text-slate-400">
               No approved service revenue recorded yet.
             </div>
           ) : (
-            <div className="h-64 w-full">
+            <div className="h-56 sm:h-64 w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={serviceBreakdown} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={86} innerRadius={44}>
+                  <Pie data={serviceBreakdown} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius="74%" innerRadius="40%">
                     {serviceBreakdown.map((entry, idx) => (
                       <Cell key={entry.name} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
                     ))}
@@ -440,15 +440,15 @@ export default function PortalOverview() {
           )}
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5">
+        <div className="min-w-0 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
           <h3 className="font-krisha text-xl text-heading tracking-wide">Monthly Business Growth (%)</h3>
           <p className="text-xs text-slate-500 mb-4">Month-over-month approved revenue change</p>
-          <div className="h-64 w-full">
+          <div className="h-56 sm:h-64 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={monthlySeries}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                 <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#475569' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#475569' }} unit="%" />
+                <YAxis tick={{ fontSize: 11, fill: '#475569' }} unit="%" width={44} />
                 <Tooltip formatter={(val: number) => `${val}%`} />
                 <Area type="monotone" dataKey="growthPct" name="Growth %" stroke="#075985" fill="#E0F2FE" strokeWidth={2} />
               </AreaChart>
@@ -456,20 +456,20 @@ export default function PortalOverview() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5">
+        <div className="min-w-0 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
           <h3 className="font-krisha text-xl text-heading tracking-wide">Employee Performance Comparison</h3>
           <p className="text-xs text-slate-500 mb-4">Approved revenue ({displayCurrency}) alongside tasks completed</p>
           {employeePerf.length === 0 ? (
-            <div className="h-64 flex items-center justify-center text-sm text-slate-400">
+            <div className="h-56 sm:h-64 flex items-center justify-center text-sm text-slate-400">
               Add employees to view live comparison metrics.
             </div>
           ) : (
-            <div className="h-64 w-full">
+            <div className="h-56 sm:h-64 w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={employeePerf}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                   <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#475569' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#475569' }} />
+                  <YAxis tick={{ fontSize: 11, fill: '#475569' }} width={46} />
                   <Tooltip />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Bar dataKey="revenue" name={`Revenue (${displayCurrency})`} fill="#0284C7" radius={[6, 6, 0, 0]} />
@@ -479,25 +479,25 @@ export default function PortalOverview() {
           )}
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5">
+        <div className="min-w-0 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2 mb-4">
-            <div>
+            <div className="min-w-0">
               <h3 className="font-krisha text-xl text-heading tracking-wide">Employee Activity Overview</h3>
               <p className="text-xs text-slate-500">Completed tasks and logged attendance days</p>
             </div>
-            <CalendarClock className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
+            <CalendarClock className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
           </div>
           {employeePerf.length === 0 ? (
-            <div className="h-64 flex items-center justify-center text-sm text-slate-400">
+            <div className="h-56 sm:h-64 flex items-center justify-center text-sm text-slate-400">
               Activity populates once employees log attendance and complete tasks.
             </div>
           ) : (
-            <div className="h-64 w-full">
+            <div className="h-56 sm:h-64 w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={employeePerf}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                   <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#475569' }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#475569' }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#475569' }} width={36} />
                   <Tooltip />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Bar dataKey="tasksDone" name="Tasks Completed" fill="#16A34A" radius={[6, 6, 0, 0]} />

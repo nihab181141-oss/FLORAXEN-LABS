@@ -210,15 +210,15 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F9FD] flex flex-col md:flex-row font-sans">
+    <div className="min-h-[100dvh] bg-[#F4F9FD] flex flex-col lg:flex-row font-sans overflow-x-clip">
       <Seo title="Owner Control Center | Floraxen Labs" description="Floraxen Labs owner workspace." path={location.pathname} noindex />
 
-      {/* Mobile Header */}
-      <header className="md:hidden bg-gradient-to-r from-[#0369A1] via-[#0284C7] to-[#0EA5E9] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm">
-        <Link to="/admin/operations" className="flex items-center shrink-0" aria-label="Floraxen Control Center">
+      {/* Mobile & Tablet Header */}
+      <header className="lg:hidden bg-gradient-to-r from-[#0369A1] via-[#0284C7] to-[#0EA5E9] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <Link to="/admin/operations" className="flex items-center shrink-0 min-w-0" aria-label="Floraxen Control Center">
           <Logo className="w-8 h-8" light />
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <Link
             to="/admin/notifications"
             aria-label="Notifications"
@@ -244,7 +244,7 @@ export default function AdminLayout() {
       </header>
 
       {mobileMenuOpen && (
-        <nav aria-label="Mobile admin navigation" className="md:hidden bg-white border-b border-slate-200 p-3.5 space-y-4 shadow-md max-h-[80vh] overflow-y-auto">
+        <nav aria-label="Mobile admin navigation" className="lg:hidden bg-white border-b border-slate-200 p-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 shadow-md max-h-[calc(100dvh-64px)] overflow-y-auto sticky top-[64px] z-20">
           <div>
             <p className="px-3 mb-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
               Business Operations
@@ -280,7 +280,7 @@ export default function AdminLayout() {
       )}
 
       {/* Desktop Sidebar */}
-      <aside className="w-64 bg-white border-r border-slate-200/90 hidden md:flex md:flex-col shrink-0">
+      <aside className="w-64 bg-white border-r border-slate-200/90 hidden lg:flex lg:flex-col shrink-0">
         <div className="bg-gradient-to-br from-[#0369A1] via-[#0284C7] to-[#0EA5E9] px-5 py-5 text-white shrink-0">
           <Link to="/admin/operations" className="flex items-center">
             <Logo className="w-8 h-8" light />
@@ -335,7 +335,7 @@ export default function AdminLayout() {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="hidden md:flex items-center justify-between gap-6 bg-white border-b border-slate-200/90 px-8 py-3.5 sticky top-0 z-20">
+        <header className="hidden lg:flex items-center justify-between gap-6 bg-white border-b border-slate-200/90 px-6 xl:px-8 py-3.5 sticky top-0 z-20">
           <div className="flex items-center gap-2 text-sm min-w-0">
             <Link to="/admin/operations" className="font-bold text-slate-500 hover:text-[#0284C7] transition-colors whitespace-nowrap">
               Floraxen Labs
@@ -376,8 +376,8 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-auto">
-          <div className="p-4 sm:p-6 lg:p-8 max-w-[1380px] mx-auto">
+        <main className="flex-1 min-w-0 overflow-x-clip">
+          <div className="p-3.5 sm:p-6 lg:p-8 max-w-[1380px] mx-auto w-full min-w-0 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
             <Outlet context={{ user }} />
           </div>
         </main>

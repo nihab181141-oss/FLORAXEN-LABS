@@ -187,13 +187,13 @@ export default function Login() {
       />
 
       {/* Top Brand Bar matching real website */}
-      <div className="max-w-5xl w-full mx-auto flex items-center justify-between gap-4">
-        <Link to="/" aria-label="Return to Floraxen Labs homepage" className="inline-flex items-center">
-          <Logo className="w-9 h-9" light />
+      <div className="max-w-5xl w-full mx-auto flex items-center justify-between gap-2 sm:gap-4">
+        <Link to="/" aria-label="Return to Floraxen Labs homepage" className="inline-flex items-center shrink-0">
+          <Logo className="w-8 h-8 sm:w-9 sm:h-9" light />
         </Link>
         <Link
           to="/"
-          className="inline-flex items-center gap-2 bg-white/95 hover:bg-white text-heading px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-sm transition-all whitespace-nowrap shrink-0 min-h-[40px]"
+          className="inline-flex items-center gap-1.5 sm:gap-2 bg-white/95 hover:bg-white text-heading px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-sm transition-all whitespace-nowrap shrink-0 min-h-[40px]"
         >
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Live Website</span>
@@ -203,7 +203,7 @@ export default function Login() {
       {/* Main Centered Studio Card */}
       <div className="w-full max-w-md mx-auto my-8">
         <div className="text-center mb-6">
-          <h1 className="font-sugo text-5xl sm:text-6xl font-black uppercase text-white leading-[0.88] tracking-tight [text-wrap:balance]">
+          <h1 className="font-sugo text-4xl min-[380px]:text-5xl sm:text-6xl font-black uppercase text-white leading-[0.88] tracking-tight [text-wrap:balance]">
             Floraxen Admin{' '}
             <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
               studio
