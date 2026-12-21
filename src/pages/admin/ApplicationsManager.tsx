@@ -402,9 +402,15 @@ export default function ApplicationsManager() {
       const employeeId = provision.ok && provision.uid ? provision.uid : makeSafeId('emp');
       const employeeCode = generateEmployeeCode(employees.map((e) => e.employeeCode));
 
+      const verifiedIdsSummary = [
+        selectedApp.nidNumber ? `NID: ${selectedApp.nidNumber}` : '',
+        selectedApp.passportNumber ? `Passport: ${selectedApp.passportNumber}` : '',
+        selectedApp.licenseNumber ? `Driving License: ${selectedApp.licenseNumber}` : '',
+      ].filter(Boolean);
+
       const notesParts = [
         `Hired from Application ${selectedApp.trackingCode}`,
-        `ID Verified: ${selectedApp.idType} (${selectedApp.idNumber})`,
+        `ID Verified: ${verifiedIdsSummary.length > 0 ? verifiedIdsSummary.join(' | ') : `${selectedApp.idType} (${selectedApp.idNumber})`}`,
         selectedApp.educationDegree
           ? `Education: ${selectedApp.educationDegree}${selectedApp.educationInstitution ? ` — ${selectedApp.educationInstitution}` : ''}${selectedApp.passingYear ? ` (${selectedApp.passingYear})` : ''}`
           : '',
@@ -815,8 +821,12 @@ export default function ApplicationsManager() {
                     </td>
                     <td className="py-3.5 px-4">
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">
-                        <ShieldCheck className="w-3 h-3 text-[#0284C7]" aria-hidden="true" />
-                        {app.idType}
+                        <ShieldCheck className="w-3 h-3 text-[#0284C7] shrink-0" aria-hidden="true" />
+                        <span>
+                          {app.idTypes && app.idTypes.length > 0
+                            ? app.idTypes.join(', ')
+                            : app.idType}
+                        </span>
                       </span>
                     </td>
                     <td className="py-3.5 px-4 tabular-nums font-bold text-heading">
@@ -962,8 +972,16 @@ export default function ApplicationsManager() {
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0284C7]">
                   Verification Documents & Signature (Admin-Only)
                 </h3>
-                <span className="text-[11px] font-bold text-slate-500">
-                  {selectedApp.idType} · #{selectedApp.idNumber}
+                <span className="text-[11px] font-bold text-slate-500 text-right">
+                  {selectedApp.nidNumber || selectedApp.passportNumber || selectedApp.licenseNumber
+                    ? [
+                        selectedApp.nidNumber ? `NID: #${selectedApp.nidNumber}` : '',
+                        selectedApp.passportNumber ? `Passport: #${selectedApp.passportNumber}` : '',
+                        selectedApp.licenseNumber ? `License: #${selectedApp.licenseNumber}` : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')
+                    : `${selectedApp.idType} · #${selectedApp.idNumber}`}
                 </span>
               </div>
 

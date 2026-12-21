@@ -563,6 +563,10 @@
         "bankBranchRouting": { "type": "string", "maxLength": 240 },
         "idType": { "type": "string", "enum": ["NID", "Passport", "Driving License"] },
         "idNumber": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "idTypes": { "type": "array" },
+        "nidNumber": { "type": "string", "maxLength": 80 },
+        "passportNumber": { "type": "string", "maxLength": 80 },
+        "licenseNumber": { "type": "string", "maxLength": 80 },
         "docKeys": { "type": "array" },
         "declarationAccepted": { "type": "boolean" },
         "signedName": { "type": "string", "minLength": 1, "maxLength": 140 },
@@ -584,7 +588,21 @@
       "description": "Optimized NID/Passport/Driving License image, portrait photo, signature, or CV stored strictly for allowlisted Admin review.",
       "type": "object",
       "properties": {
-        "docKey": { "type": "string", "enum": ["id_front", "id_back", "portrait_photo", "signature", "cv_file"] },
+        "docKey": {
+          "type": "string",
+          "enum": [
+            "id_front",
+            "id_back",
+            "nid_front",
+            "nid_back",
+            "passport_photo",
+            "license_front",
+            "license_back",
+            "portrait_photo",
+            "signature",
+            "cv_file"
+          ]
+        },
         "appId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "fileName": { "type": "string", "minLength": 1, "maxLength": 180 },
         "mimeType": { "type": "string", "maxLength": 120 },

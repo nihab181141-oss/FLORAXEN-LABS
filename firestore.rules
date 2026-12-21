@@ -1527,7 +1527,8 @@ service cloud.firestore {
           'skills', 'portfolioUrl', 'githubUrl', 'linkedinUrl', 'facebookUrl', 'cvLink', 'coverNote',
           'emergencyName', 'emergencyRelation', 'emergencyPhone', 'emergencyAddress',
           'paymentMethod', 'accountHolderName', 'accountNumber', 'bankBranchRouting',
-          'idType', 'idNumber', 'docKeys', 'declarationAccepted', 'signedName', 'signedDate',
+          'idType', 'idNumber', 'idTypes', 'nidNumber', 'passportNumber', 'licenseNumber',
+          'docKeys', 'declarationAccepted', 'signedName', 'signedDate',
           'adminNotes', 'rejectionReason', 'decisionMessage',
           'reviewedBy', 'reviewedAt', 'createdEmployeeId', 'createdEmployeeCode',
           'createdAt', 'updatedAt'
@@ -1585,8 +1586,16 @@ service cloud.firestore {
         && isValidOptionalString(data, 'bankBranchRouting', 240)
         && data.idType in ['NID', 'Passport', 'Driving License']
         && data.idNumber is string && data.idNumber.size() >= 3 && data.idNumber.size() <= 80
-        && data.docKeys is list && data.docKeys.size() >= 3 && data.docKeys.size() <= 5
-        && data.docKeys.hasOnly(['id_front', 'id_back', 'portrait_photo', 'signature', 'cv_file'])
+        && (!('idTypes' in data) || (data.idTypes is list && data.idTypes.size() >= 1 && data.idTypes.size() <= 3 && data.idTypes.hasOnly(['NID', 'Passport', 'Driving License'])))
+        && isValidOptionalString(data, 'nidNumber', 80)
+        && isValidOptionalString(data, 'passportNumber', 80)
+        && isValidOptionalString(data, 'licenseNumber', 80)
+        && data.docKeys is list && data.docKeys.size() >= 3 && data.docKeys.size() <= 8
+        && data.docKeys.hasOnly([
+          'id_front', 'id_back',
+          'nid_front', 'nid_back', 'passport_photo', 'license_front', 'license_back',
+          'portrait_photo', 'signature', 'cv_file'
+        ])
         && data.declarationAccepted == true
         && data.signedName is string && data.signedName.size() >= 1 && data.signedName.size() <= 140
         && data.signedDate is string && data.signedDate.size() >= 4 && data.signedDate.size() <= 30
@@ -1604,7 +1613,11 @@ service cloud.firestore {
     function isValidApplicationDocument(data) {
       return data.keys().hasAll(['docKey', 'appId', 'fileName', 'mimeType', 'sizeBytes', 'dataUrl', 'createdAt'])
         && data.keys().hasOnly(['docKey', 'appId', 'fileName', 'mimeType', 'sizeBytes', 'dataUrl', 'createdAt'])
-        && data.docKey in ['id_front', 'id_back', 'portrait_photo', 'signature', 'cv_file']
+        && data.docKey in [
+          'id_front', 'id_back',
+          'nid_front', 'nid_back', 'passport_photo', 'license_front', 'license_back',
+          'portrait_photo', 'signature', 'cv_file'
+        ]
         && isValidId(data.appId)
         && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 180
         && data.mimeType in [

@@ -10,6 +10,11 @@ export type WorkSetup = 'Remote' | 'Hybrid' | 'On-site';
 export type ApplicationDocKey =
   | 'id_front'
   | 'id_back'
+  | 'nid_front'
+  | 'nid_back'
+  | 'passport_photo'
+  | 'license_front'
+  | 'license_back'
   | 'portrait_photo'
   | 'signature'
   | 'cv_file';
@@ -92,9 +97,13 @@ export interface JobApplicationRecord {
   accountNumber?: string;
   bankBranchRouting?: string;
 
-  // Step 5: Identity & Declaration
+  // Step 5: Identity & Declaration (at least 1 of NID / Passport / Driving License required; all 3 allowed)
   idType: IdDocumentType;
   idNumber: string;
+  idTypes?: IdDocumentType[];
+  nidNumber?: string;
+  passportNumber?: string;
+  licenseNumber?: string;
   docKeys: ApplicationDocKey[];
   declarationAccepted: boolean;
   signedName: string;
@@ -170,6 +179,11 @@ export const REJECTION_REASON_PRESETS = [
 export const DOC_LABELS: Record<ApplicationDocKey, string> = {
   id_front: 'ID Front / Bio Page',
   id_back: 'ID Back Side',
+  nid_front: 'NID Front Side',
+  nid_back: 'NID Back Side',
+  passport_photo: 'Passport Bio Page',
+  license_front: 'Driving License Front',
+  license_back: 'Driving License Back',
   portrait_photo: 'Portrait Photo',
   signature: 'Digital Signature',
   cv_file: 'CV / Resume',

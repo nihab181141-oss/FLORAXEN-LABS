@@ -67,6 +67,7 @@ export function generateApplicationReceiptPdf(
     | 'salaryCurrency'
     | 'workSetup'
     | 'idType'
+    | 'idTypes'
     | 'docKeys'
     | 'signedName'
     | 'signedDate'
@@ -127,7 +128,7 @@ export function generateApplicationReceiptPdf(
       ['Expected Salary', formatMoney(application.expectedSalary, application.salaryCurrency)],
       ['Contact Email', application.personalEmail],
       ['Phone', application.phone],
-      ['ID Verification Type', application.idType],
+      ['ID Verification Type(s)', (application.idTypes && application.idTypes.length > 0 ? application.idTypes.join(', ') : application.idType)],
       ['Uploaded Documents', application.docKeys.map((k) => DOC_LABELS[k] || k).join(', ')],
       ['Signed By', `${application.signedName} (${application.signedDate})`],
     ],

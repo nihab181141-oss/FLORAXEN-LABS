@@ -7,6 +7,8 @@ import {
   Briefcase,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardCheck,
   Copy,
   CreditCard,
@@ -48,7 +50,6 @@ import {
   BLOOD_GROUP_OPTIONS,
   DOC_LABELS,
   GENDER_OPTIONS,
-  ID_DOCUMENT_TYPES,
   MARITAL_STATUS_OPTIONS,
   WORK_SETUP_OPTIONS,
   type ApplicationDocKey,
@@ -151,9 +152,10 @@ interface DraftFormState {
   accountNumber: string;
   bankBranchRouting: string;
 
-  // Step 5
-  idType: IdDocumentType;
-  idNumber: string;
+  // Step 5 (all 3 optional individually; at least 1 complete ID required)
+  nidNumber: string;
+  passportNumber: string;
+  licenseNumber: string;
   declarationAccepted: boolean;
   signedName: string;
 }
@@ -210,19 +212,22 @@ const INITIAL_FORM: DraftFormState = {
   accountNumber: '',
   bankBranchRouting: '',
 
-  idType: 'NID',
-  idNumber: '',
+  nidNumber: '',
+  passportNumber: '',
+  licenseNumber: '',
   declarationAccepted: false,
   signedName: '',
 };
 
 type SafeDraftKeys = Exclude<
   keyof DraftFormState,
-  'idNumber' | 'accountNumber' | 'bankBranchRouting' | 'accountHolderName'
+  'nidNumber' | 'passportNumber' | 'licenseNumber' | 'accountNumber' | 'bankBranchRouting' | 'accountHolderName'
 >;
 
 const EXCLUDED_DRAFT_KEYS = new Set<string>([
-  'idNumber',
+  'nidNumber',
+  'passportNumber',
+  'licenseNumber',
   'accountNumber',
   'bankBranchRouting',
   'accountHolderName',
@@ -418,6 +423,7 @@ interface ReceiptData {
   salaryCurrency: PortalCurrency;
   workSetup: WorkSetup;
   idType: IdDocumentType;
+  idTypes: IdDocumentType[];
   docKeys: ApplicationDocKey[];
   signedName: string;
   signedDate: string;
@@ -465,7 +471,54 @@ export default function ApplyEmployee() {
       ? form.positionCustom.trim()
       : form.positionSelect.trim();
 
-  const needsIdBack = form.idType !== 'Passport';
+  const [openIds, setOpenIds] = useState<Record<IdDocumentType, boolean>>({
+    NID: true,
+    Passport: false,
+    'Driving License': false,
+  });
+
+  const nidStarted = Boolean(form.nidNumber.trim() || docs.nid_front || docs.nid_back);
+  const nidComplete = Boolean(
+    form.nidNumber.trim().length >= 3 && docs.nid_front && docs.nid_back
+  );
+
+  const passportStarted = Boolean(form.passportNumber.trim() || docs.passport_photo);
+  const passportComplete = Boolean(
+    form.passportNumber.trim().length >= 3 && docs.passport_photo
+  );
+
+  const licenseStarted = Boolean(
+    form.licenseNumber.trim() || docs.license_front || docs.license_back
+  );
+  const licenseComplete = Boolean(
+    form.licenseNumber.trim().length >= 3 && docs.license_front && docs.license_back
+  );
+
+  const completedIdTypes: IdDocumentType[] = [
+    ...(nidComplete ? (['NID'] as const) : []),
+    ...(passportComplete ? (['Passport'] as const) : []),
+    ...(licenseComplete ? (['Driving License'] as const) : []),
+  ];
+
+  const toggleIdCard = (type: IdDocumentType) => {
+    setOpenIds((prev) => ({ ...prev, [type]: !prev[type] }));
+  };
+
+  const clearIdSection = (type: IdDocumentType) => {
+    if (type === 'NID') {
+      updateField('nidNumber', '');
+      setDocs((prev) => ({ ...prev, nid_front: undefined, nid_back: undefined }));
+      setDocErrors((prev) => ({ ...prev, nid_front: undefined, nid_back: undefined }));
+    } else if (type === 'Passport') {
+      updateField('passportNumber', '');
+      setDocs((prev) => ({ ...prev, passport_photo: undefined }));
+      setDocErrors((prev) => ({ ...prev, passport_photo: undefined }));
+    } else {
+      updateField('licenseNumber', '');
+      setDocs((prev) => ({ ...prev, license_front: undefined, license_back: undefined }));
+      setDocErrors((prev) => ({ ...prev, license_front: undefined, license_back: undefined }));
+    }
+  };
 
   // Auto-save non-sensitive draft text fields
   useEffect(() => {
@@ -668,18 +721,31 @@ export default function ApplyEmployee() {
       }
     }
     if (targetStep === 5) {
-      if (form.idNumber.trim().length < 3) {
-        errs.push(`Please enter your ${form.idType} number (minimum 3 characters).`);
-      }
-      if (!docs.id_front) {
+      if (completedIdTypes.length === 0 && !nidStarted && !passportStarted && !licenseStarted) {
         errs.push(
-          form.idType === 'Passport'
-            ? 'Please upload a clear photo of your Passport Bio Page.'
-            : `Please upload a clear photo of the front side of your ${form.idType}.`
+          'Please complete at least ONE identity document (NID, Passport, or Driving License) with its number and clear photo(s).'
         );
-      }
-      if (needsIdBack && !docs.id_back) {
-        errs.push(`Please upload a clear photo of the back side of your ${form.idType}.`);
+      } else {
+        if (nidStarted && !nidComplete) {
+          errs.push(
+            'NID Card is incomplete — please enter the NID number (min 3 characters) and upload both Front & Back photos, or click Clear on NID.'
+          );
+        }
+        if (passportStarted && !passportComplete) {
+          errs.push(
+            'Passport is incomplete — please enter the Passport number (min 3 characters) and upload the Bio Page photo, or click Clear on Passport.'
+          );
+        }
+        if (licenseStarted && !licenseComplete) {
+          errs.push(
+            'Driving License is incomplete — please enter the License number (min 3 characters) and upload both Front & Back photos, or click Clear on Driving License.'
+          );
+        }
+        if (completedIdTypes.length === 0) {
+          errs.push(
+            'Please finish at least ONE identity document (NID, Passport, or Driving License) to submit.'
+          );
+        }
       }
       if (!docs.portrait_photo) {
         errs.push('Please upload a recent portrait / headshot photo.');
@@ -754,9 +820,20 @@ export default function ApplyEmployee() {
         signatureDoc = renderTypedSignature(form.signedName);
       }
 
+      const primaryIdType: IdDocumentType = completedIdTypes[0] || 'NID';
+      const primaryIdNumber =
+        primaryIdType === 'NID'
+          ? form.nidNumber.trim()
+          : primaryIdType === 'Passport'
+            ? form.passportNumber.trim()
+            : form.licenseNumber.trim();
+
       const payloadDocs: UploadedDraftDoc[] = [
-        docs.id_front!,
-        ...(needsIdBack && docs.id_back ? [docs.id_back] : []),
+        ...(nidComplete && docs.nid_front && docs.nid_back ? [docs.nid_front, docs.nid_back] : []),
+        ...(passportComplete && docs.passport_photo ? [docs.passport_photo] : []),
+        ...(licenseComplete && docs.license_front && docs.license_back
+          ? [docs.license_front, docs.license_back]
+          : []),
         docs.portrait_photo!,
         signatureDoc,
         ...(docs.cv_file ? [docs.cv_file] : []),
@@ -813,8 +890,12 @@ export default function ApplyEmployee() {
         accountHolderName: form.accountHolderName,
         accountNumber: form.accountNumber,
         bankBranchRouting: form.bankBranchRouting,
-        idType: form.idType,
-        idNumber: form.idNumber,
+        idType: primaryIdType,
+        idNumber: primaryIdNumber,
+        idTypes: completedIdTypes,
+        nidNumber: nidComplete ? form.nidNumber.trim() : undefined,
+        passportNumber: passportComplete ? form.passportNumber.trim() : undefined,
+        licenseNumber: licenseComplete ? form.licenseNumber.trim() : undefined,
         signedName: form.signedName,
         docs: payloadDocs,
       });
@@ -838,7 +919,8 @@ export default function ApplyEmployee() {
         expectedSalary: expectedSalaryNum,
         salaryCurrency: form.salaryCurrency,
         workSetup: form.workSetup,
-        idType: form.idType,
+        idType: primaryIdType,
+        idTypes: completedIdTypes,
         docKeys: result.docKeys,
         signedName: form.signedName.trim(),
         signedDate: result.signedDate,
@@ -1197,8 +1279,10 @@ export default function ApplyEmployee() {
                     </p>
                   </div>
                   <div className="rounded-xl border border-slate-200 p-3">
-                    <p className="text-slate-500 font-semibold">ID Document Verified</p>
-                    <p className="font-bold text-heading mt-0.5">{receipt.idType}</p>
+                    <p className="text-slate-500 font-semibold">ID Document(s) Verified</p>
+                    <p className="font-bold text-heading mt-0.5">
+                      {receipt.idTypes.length > 0 ? receipt.idTypes.join(', ') : receipt.idType}
+                    </p>
                   </div>
                   <div className="rounded-xl border border-slate-200 p-3">
                     <p className="text-slate-500 font-semibold">Attachments Stored</p>
@@ -2149,7 +2233,7 @@ export default function ApplyEmployee() {
                   </div>
                 )}
 
-                {/* STEP 5: MANDATORY IDENTITY VERIFICATION & SIGNATURE */}
+                {/* STEP 5: IDENTITY VERIFICATION (ANY 1 REQUIRED; ALL 3 OPTIONAL & ALLOWED) */}
                 {step === 5 && (
                   <div className="space-y-6">
                     <div className="border-b border-slate-100 pb-3">
@@ -2159,80 +2243,366 @@ export default function ApplyEmployee() {
                       </p>
                     </div>
 
-                    {/* ID Type Selector */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className={LABEL_CLASS}>
-                          Verification Document Type <span className="text-red-600">*</span>
-                        </label>
-                        <div className="grid grid-cols-3 gap-2">
-                          {ID_DOCUMENT_TYPES.map((t) => (
-                            <button
-                              key={t}
-                              type="button"
-                              onClick={() => updateField('idType', t)}
-                              className={`py-2.5 px-2 rounded-xl border text-[11px] sm:text-xs font-bold transition-colors cursor-pointer min-h-[44px] ${
-                                form.idType === t
-                                  ? 'bg-[#0284C7] border-[#0284C7] text-white'
-                                  : 'bg-white border-slate-200 text-heading hover:border-[#0284C7]'
-                              }`}
-                            >
-                              {t}
-                            </button>
-                          ))}
-                        </div>
+                    {/* Clear At-Least-One Notice Banner */}
+                    <div
+                      className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                        completedIdTypes.length > 0
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                          : 'bg-[#F4F9FD] border-[#0284C7]/30 text-heading'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-sm font-extrabold">
+                          Provide at least ONE valid ID — NID, Passport, OR Driving License
+                        </p>
+                        <p className="text-[11px] sm:text-xs opacity-80 mt-0.5">
+                          Each option below is individually optional. Submit just <strong>one</strong>, any <strong>two</strong>, or all <strong>three</strong> if you prefer.
+                        </p>
                       </div>
-                      <div>
-                        <label htmlFor="idNumber" className={LABEL_CLASS}>
-                          {form.idType} Number <span className="text-red-600">*</span>
-                        </label>
-                        <input
-                          id="idNumber"
-                          type="text"
-                          required
-                          maxLength={80}
-                          value={form.idNumber}
-                          onChange={(e) => updateField('idNumber', e.target.value)}
-                          placeholder={`Enter your ${form.idType} number`}
-                          className={`${INPUT_CLASS} min-h-[44px]`}
-                        />
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 self-start sm:self-center ${
+                          completedIdTypes.length > 0
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-amber-100 text-amber-900 border border-amber-200'
+                        }`}
+                      >
+                        {completedIdTypes.length > 0 ? (
+                          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        ) : (
+                          <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                        )}
+                        <span>
+                          {completedIdTypes.length} of 3 ready
+                          {completedIdTypes.length === 0 ? ' (min 1 needed)' : ''}
+                        </span>
+                      </span>
+                    </div>
+
+                    {/* 3 Independent Optional Identity Document Cards */}
+                    <div className="space-y-3.5">
+                      {/* Card 1: NID */}
+                      <div
+                        className={`rounded-2xl border transition-colors overflow-hidden ${
+                          nidComplete
+                            ? 'border-emerald-300 bg-emerald-50/20'
+                            : nidStarted
+                              ? 'border-amber-300 bg-amber-50/20'
+                              : 'border-slate-200 bg-white'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => toggleIdCard('NID')}
+                          aria-expanded={openIds.NID}
+                          className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#F4F9FD]/60 transition-colors"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-sm font-extrabold text-heading">
+                                1. National ID Card (NID)
+                              </span>
+                              <span
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${
+                                  nidComplete
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : nidStarted
+                                      ? 'bg-amber-100 text-amber-800'
+                                      : 'bg-slate-100 text-slate-600'
+                                }`}
+                              >
+                                {nidComplete ? (
+                                  <>
+                                    <Check className="w-3 h-3" aria-hidden="true" />
+                                    Complete
+                                  </>
+                                ) : nidStarted ? (
+                                  'In progress'
+                                ) : (
+                                  'Optional'
+                                )}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-500 mt-0.5">
+                              NID number + front & back side photos
+                            </p>
+                          </div>
+                          {openIds.NID ? (
+                            <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
+                          )}
+                        </button>
+
+                        {openIds.NID && (
+                          <div className="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 space-y-4">
+                            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                              <div className="flex-1">
+                                <label htmlFor="nidNumber" className={LABEL_CLASS}>
+                                  NID Number <span className="text-slate-400 font-semibold">(Optional unless using NID)</span>
+                                </label>
+                                <input
+                                  id="nidNumber"
+                                  type="text"
+                                  maxLength={80}
+                                  value={form.nidNumber}
+                                  onChange={(e) => updateField('nidNumber', e.target.value)}
+                                  placeholder="Enter your 10, 13, or 17 digit NID number"
+                                  className={`${INPUT_CLASS} min-h-[44px]`}
+                                />
+                              </div>
+                              {nidStarted && (
+                                <button
+                                  type="button"
+                                  onClick={() => clearIdSection('NID')}
+                                  className="text-xs font-bold text-red-600 hover:text-red-800 cursor-pointer self-start sm:self-end pb-2.5"
+                                >
+                                  Clear NID
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <PhotoUploadTile
+                                docKey="nid_front"
+                                title="NID Front Side"
+                                hint="Clear photo showing your name, photo, and NID number."
+                                required={false}
+                                doc={docs.nid_front}
+                                processing={processingDocs.nid_front}
+                                error={docErrors.nid_front}
+                                onSelectFile={(f) => void handleImageUpload('nid_front', f)}
+                                onRemove={() => setDocs((prev) => ({ ...prev, nid_front: undefined }))}
+                              />
+                              <PhotoUploadTile
+                                docKey="nid_back"
+                                title="NID Back Side"
+                                hint="Include full edges, address, and barcode."
+                                required={false}
+                                doc={docs.nid_back}
+                                processing={processingDocs.nid_back}
+                                error={docErrors.nid_back}
+                                onSelectFile={(f) => void handleImageUpload('nid_back', f)}
+                                onRemove={() => setDocs((prev) => ({ ...prev, nid_back: undefined }))}
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Card 2: Passport */}
+                      <div
+                        className={`rounded-2xl border transition-colors overflow-hidden ${
+                          passportComplete
+                            ? 'border-emerald-300 bg-emerald-50/20'
+                            : passportStarted
+                              ? 'border-amber-300 bg-amber-50/20'
+                              : 'border-slate-200 bg-white'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => toggleIdCard('Passport')}
+                          aria-expanded={openIds.Passport}
+                          className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#F4F9FD]/60 transition-colors"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-sm font-extrabold text-heading">
+                                2. Passport
+                              </span>
+                              <span
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${
+                                  passportComplete
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : passportStarted
+                                      ? 'bg-amber-100 text-amber-800'
+                                      : 'bg-slate-100 text-slate-600'
+                                }`}
+                              >
+                                {passportComplete ? (
+                                  <>
+                                    <Check className="w-3 h-3" aria-hidden="true" />
+                                    Complete
+                                  </>
+                                ) : passportStarted ? (
+                                  'In progress'
+                                ) : (
+                                  'Optional'
+                                )}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-500 mt-0.5">
+                              Passport number + bio/information page photo
+                            </p>
+                          </div>
+                          {openIds.Passport ? (
+                            <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
+                          )}
+                        </button>
+
+                        {openIds.Passport && (
+                          <div className="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 space-y-4">
+                            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                              <div className="flex-1">
+                                <label htmlFor="passportNumber" className={LABEL_CLASS}>
+                                  Passport Number <span className="text-slate-400 font-semibold">(Optional unless using Passport)</span>
+                                </label>
+                                <input
+                                  id="passportNumber"
+                                  type="text"
+                                  maxLength={80}
+                                  value={form.passportNumber}
+                                  onChange={(e) => updateField('passportNumber', e.target.value)}
+                                  placeholder="Enter your passport number"
+                                  className={`${INPUT_CLASS} min-h-[44px]`}
+                                />
+                              </div>
+                              {passportStarted && (
+                                <button
+                                  type="button"
+                                  onClick={() => clearIdSection('Passport')}
+                                  className="text-xs font-bold text-red-600 hover:text-red-800 cursor-pointer self-start sm:self-end pb-2.5"
+                                >
+                                  Clear Passport
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="max-w-md">
+                              <PhotoUploadTile
+                                docKey="passport_photo"
+                                title="Passport Bio Page Photo"
+                                hint="Full photo page with passport number and machine-readable zone clearly visible."
+                                required={false}
+                                doc={docs.passport_photo}
+                                processing={processingDocs.passport_photo}
+                                error={docErrors.passport_photo}
+                                onSelectFile={(f) => void handleImageUpload('passport_photo', f)}
+                                onRemove={() => setDocs((prev) => ({ ...prev, passport_photo: undefined }))}
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Card 3: Driving License */}
+                      <div
+                        className={`rounded-2xl border transition-colors overflow-hidden ${
+                          licenseComplete
+                            ? 'border-emerald-300 bg-emerald-50/20'
+                            : licenseStarted
+                              ? 'border-amber-300 bg-amber-50/20'
+                              : 'border-slate-200 bg-white'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => toggleIdCard('Driving License')}
+                          aria-expanded={openIds['Driving License']}
+                          className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#F4F9FD]/60 transition-colors"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-sm font-extrabold text-heading">
+                                3. Driving License
+                              </span>
+                              <span
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${
+                                  licenseComplete
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : licenseStarted
+                                      ? 'bg-amber-100 text-amber-800'
+                                      : 'bg-slate-100 text-slate-600'
+                                }`}
+                              >
+                                {licenseComplete ? (
+                                  <>
+                                    <Check className="w-3 h-3" aria-hidden="true" />
+                                    Complete
+                                  </>
+                                ) : licenseStarted ? (
+                                  'In progress'
+                                ) : (
+                                  'Optional'
+                                )}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-500 mt-0.5">
+                              License number + front & back side photos
+                            </p>
+                          </div>
+                          {openIds['Driving License'] ? (
+                            <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
+                          )}
+                        </button>
+
+                        {openIds['Driving License'] && (
+                          <div className="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 space-y-4">
+                            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                              <div className="flex-1">
+                                <label htmlFor="licenseNumber" className={LABEL_CLASS}>
+                                  Driving License Number <span className="text-slate-400 font-semibold">(Optional unless using License)</span>
+                                </label>
+                                <input
+                                  id="licenseNumber"
+                                  type="text"
+                                  maxLength={80}
+                                  value={form.licenseNumber}
+                                  onChange={(e) => updateField('licenseNumber', e.target.value)}
+                                  placeholder="Enter your driving license number"
+                                  className={`${INPUT_CLASS} min-h-[44px]`}
+                                />
+                              </div>
+                              {licenseStarted && (
+                                <button
+                                  type="button"
+                                  onClick={() => clearIdSection('Driving License')}
+                                  className="text-xs font-bold text-red-600 hover:text-red-800 cursor-pointer self-start sm:self-end pb-2.5"
+                                >
+                                  Clear License
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <PhotoUploadTile
+                                docKey="license_front"
+                                title="Driving License Front Side"
+                                hint="Clear photo showing your name, photo, and license number."
+                                required={false}
+                                doc={docs.license_front}
+                                processing={processingDocs.license_front}
+                                error={docErrors.license_front}
+                                onSelectFile={(f) => void handleImageUpload('license_front', f)}
+                                onRemove={() => setDocs((prev) => ({ ...prev, license_front: undefined }))}
+                              />
+                              <PhotoUploadTile
+                                docKey="license_back"
+                                title="Driving License Back Side"
+                                hint="Include full edges and validity details."
+                                required={false}
+                                doc={docs.license_back}
+                                processing={processingDocs.license_back}
+                                error={docErrors.license_back}
+                                onSelectFile={(f) => void handleImageUpload('license_back', f)}
+                                onRemove={() => setDocs((prev) => ({ ...prev, license_back: undefined }))}
+                              />
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
 
-                    {/* Required Photo Uploaders */}
-                    <div className={`grid grid-cols-1 ${needsIdBack ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-4`}>
-                      <PhotoUploadTile
-                        docKey="id_front"
-                        title={
-                          form.idType === 'Passport'
-                            ? 'Passport Bio Page Photo'
-                            : `${form.idType} Front Side`
-                        }
-                        hint="Make sure text and photo are clear and readable."
-                        doc={docs.id_front}
-                        processing={processingDocs.id_front}
-                        error={docErrors.id_front}
-                        onSelectFile={(f) => void handleImageUpload('id_front', f)}
-                        onRemove={() => setDocs((prev) => ({ ...prev, id_front: undefined }))}
-                      />
-
-                      {needsIdBack && (
-                        <PhotoUploadTile
-                          docKey="id_back"
-                          title={`${form.idType} Back Side`}
-                          hint="Include full edges and barcode/back text."
-                          doc={docs.id_back}
-                          processing={processingDocs.id_back}
-                          error={docErrors.id_back}
-                          onSelectFile={(f) => void handleImageUpload('id_back', f)}
-                          onRemove={() => setDocs((prev) => ({ ...prev, id_back: undefined }))}
-                        />
-                      )}
-
+                    {/* Required Portrait / Headshot Photo */}
+                    <div className="max-w-md">
                       <PhotoUploadTile
                         docKey="portrait_photo"
                         title="Recent Portrait / Headshot"
-                        hint="A clear, well-lit photo of your face."
+                        hint="A clear, well-lit photo of your face (required for your profile)."
                         doc={docs.portrait_photo}
                         processing={processingDocs.portrait_photo}
                         error={docErrors.portrait_photo}
@@ -2374,14 +2744,19 @@ export default function ApplyEmployee() {
                         </div>
                         <div className="rounded-xl bg-[#F4F9FD] p-2.5">
                           <p className="text-slate-500">ID Verification</p>
-                          <p className="font-bold text-heading truncate">{form.idType}</p>
+                          <p className="font-bold text-heading truncate">
+                            {completedIdTypes.length > 0 ? completedIdTypes.join(', ') : 'None yet (min 1)'}
+                          </p>
                         </div>
                         <div className="rounded-xl bg-[#F4F9FD] p-2.5">
                           <p className="text-slate-500">Files Ready</p>
                           <p className="font-bold text-heading truncate">
                             {[
-                              docs.id_front ? DOC_LABELS.id_front : null,
-                              needsIdBack && docs.id_back ? DOC_LABELS.id_back : null,
+                              docs.nid_front ? DOC_LABELS.nid_front : null,
+                              docs.nid_back ? DOC_LABELS.nid_back : null,
+                              docs.passport_photo ? DOC_LABELS.passport_photo : null,
+                              docs.license_front ? DOC_LABELS.license_front : null,
+                              docs.license_back ? DOC_LABELS.license_back : null,
                               docs.portrait_photo ? DOC_LABELS.portrait_photo : null,
                               docs.cv_file ? DOC_LABELS.cv_file : null,
                             ]
