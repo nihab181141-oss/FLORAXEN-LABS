@@ -16,7 +16,6 @@ const mainLinks = [
   { name: 'Web Development', href: '/web-development' },
   { name: 'Social Media', href: '/social-media' },
   { name: 'Logo & Branding', href: '/logo-branding' },
-  { name: 'Consulting', href: '/book' },
   { name: 'Pricing', href: '/pricing' },
   { name: 'Projects', href: '/projects' },
   { name: 'Portfolio', href: '/portfolio' },
@@ -140,9 +139,9 @@ export default function MobileNav({
               <Link
                 to="/book"
                 onClick={onClose}
-                className="w-full min-h-[50px] flex items-center justify-between gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-2 rounded-full font-extrabold text-sm shadow-[0_6px_18px_rgba(7,89,133,0.14)] transition-all"
+                className="w-full min-h-[50px] flex items-center justify-between gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-12 pr-2 py-2 rounded-full font-extrabold text-sm shadow-[0_6px_18px_rgba(7,89,133,0.14)] transition-all"
               >
-                <span>Book Free Consultation</span>
+                <span className="flex-1 text-center">Book Free Consultation</span>
                 <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </span>
@@ -154,14 +153,6 @@ export default function MobileNav({
                 className="w-full min-h-[48px] flex items-center justify-center bg-[#E0F2FE] text-heading border border-sky-200 px-6 py-3.5 rounded-full font-bold text-sm hover:bg-[#BAE6FD] transition-all"
               >
                 Request Free AI Audit
-              </Link>
-
-              <Link
-                to="/apply"
-                onClick={onClose}
-                className="w-full min-h-[48px] flex items-center justify-center gap-2 bg-white text-heading border border-sky-300 px-6 py-3.5 rounded-full font-bold text-sm hover:bg-[#F4F9FD] transition-all"
-              >
-                <span>Apply as Employee</span>
               </Link>
 
               <Link
