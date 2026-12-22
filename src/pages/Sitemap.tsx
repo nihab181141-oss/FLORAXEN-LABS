@@ -2,43 +2,19 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import Seo from '@/components/Seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import seoPagesConfig from '@/config/seoPages.json';
 import { projects } from '@/data/projects';
 import { posts } from '@/data/blogPosts';
 
-const corePages = [
-  { label: 'Home', to: '/', desc: 'AI automation, custom websites, and connected business systems.' },
-  { label: 'Logo & Brand Identity', to: '/logo-branding', desc: 'Bespoke logos, monochrome & responsive lockups, vector SVGs, and brand guidelines.' },
-  { label: 'Social Media Marketing', to: '/social-media', desc: 'Monthly content planning, Reels editing, community care, and Meta/Google ads.' },
-  { label: 'AI Automation', to: '/ai-automation', desc: '24/7 WhatsApp, Instagram, Messenger, CRM, and AI agent workflow systems.' },
-  { label: 'Voice Agents', to: '/voice-agents', desc: 'Custom AI phone receptionists, voice automation, call routing, and booking workflows.' },
-  { label: 'Web Development', to: '/web-development', desc: 'Landing pages, business websites, e-commerce, booking portals, custom CRMs & fixes.' },
-  { label: 'Services', to: '/services', desc: '25+ website, AI agent, chatbot, and workflow automation services.' },
-  { label: 'Solutions', to: '/solutions', desc: 'Ready-to-deploy systems for support, sales, and operations.' },
-  { label: 'Industries', to: '/industries', desc: 'Automation blueprints tailored across 22+ business sectors.' },
-  { label: 'Pricing', to: '/pricing', desc: 'Transparent setup and monthly plan pricing in BDT, USD, and EUR.' },
-  { label: 'Our Projects', to: '/projects', desc: 'Live showcase of websites, platforms, and AI automation solutions built by Floraxen Labs.' },
-  { label: 'Portfolio', to: '/portfolio', desc: 'Verified automation case studies and measurable outcomes.' },
-  { label: 'Book a Consultation', to: '/book', desc: 'Schedule a discovery call to plan your website or automation.' },
-  { label: 'Free AI Audit', to: '/audit', desc: 'Get a workflow assessment identifying high-ROI automation wins.' },
-  { label: 'About Floraxen Labs', to: '/about', desc: 'Our mission, methodology, and engineering approach.' },
-  { label: 'Meet the Founder', to: '/founder', desc: 'Nihab Al Mahjabin — founder story, principles, and companies.' },
-  { label: 'Blog & Insights', to: '/blog', desc: 'Practical guides on AI agents, support automation, and ROI.' },
-  { label: 'Careers', to: '/careers', desc: 'Culture, collaboration models, and how to send a general application.' },
-  { label: 'Contact', to: '/contact', desc: 'Direct email, social channels, and office hours.' },
-];
-
-const legalPages = [
-  { label: 'Privacy Policy', to: '/privacy-policy' },
-  { label: 'Terms & Conditions', to: '/terms' },
-  { label: 'Cookie Policy', to: '/cookie-policy' },
-];
+const corePages = seoPagesConfig.publicPages.filter((p) => p.path !== '/sitemap');
+const legalPages = seoPagesConfig.legalPages;
 
 export default function Sitemap() {
   return (
     <>
       <Seo
-        title="HTML Sitemap | Floraxen Labs"
-        description="Browse the complete directory of Floraxen Labs pages, AI automation services, industry guides, case studies, and blog insights."
+        title="HTML Sitemap & Directory | Floraxen Labs"
+        description="Browse the complete directory of Floraxen Labs pages, AI automation services, voice agents, pricing, affiliate program, careers, case studies, and blog insights."
         path="/sitemap"
       />
 
@@ -50,7 +26,7 @@ export default function Sitemap() {
             <span className="font-kage lowercase italic text-[#CEFB3D]">sitemap</span>
           </h1>
           <p className="text-sm sm:text-base md:text-lg text-sky-50/95 max-w-2xl mx-auto leading-relaxed">
-            Navigate every public page, case study, and article across Floraxen Labs.
+            Navigate every public page, service, partner program, case study, and article across Floraxen Labs.
           </p>
         </div>
       </section>
@@ -64,8 +40,8 @@ export default function Sitemap() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               {corePages.map((page) => (
                 <Link
-                  key={page.to}
-                  to={page.to}
+                  key={page.path}
+                  to={page.path}
                   className="group bento-tile p-6 bg-white hover:bg-[#F4F9FD] flex flex-col justify-between"
                 >
                   <div>
@@ -77,7 +53,7 @@ export default function Sitemap() {
                         <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                       </span>
                     </div>
-                    <p className="text-sm text-body leading-relaxed">{page.desc}</p>
+                    <p className="text-sm text-body leading-relaxed">{page.shortDesc}</p>
                   </div>
                 </Link>
               ))}
@@ -97,7 +73,9 @@ export default function Sitemap() {
                       className="inline-flex items-start gap-2.5 text-sm sm:text-base text-body hover:text-[#0284C7] font-semibold transition-colors"
                     >
                       <ArrowRight className="w-4 h-4 text-[#0284C7] shrink-0 mt-1" aria-hidden="true" />
-                      <span>{project.title} ({project.industry})</span>
+                      <span>
+                        {project.title} ({project.industry})
+                      </span>
                     </Link>
                   </li>
                 ))}
@@ -121,11 +99,11 @@ export default function Sitemap() {
                   </li>
                 ))}
               </ul>
-              <h3 className="font-krisha text-lg text-heading tracking-wide mb-3">Legal &amp; Resources</h3>
+              <h3 className="font-krisha text-lg text-heading tracking-wide mb-3">Legal &amp; Crawler Resources</h3>
               <ul className="flex flex-wrap gap-x-5 gap-y-2">
                 {legalPages.map((page) => (
-                  <li key={page.to}>
-                    <Link to={page.to} className="text-sm text-body hover:text-[#0284C7] font-semibold transition-colors">
+                  <li key={page.path}>
+                    <Link to={page.path} className="text-sm text-body hover:text-[#0284C7] font-semibold transition-colors">
                       {page.label}
                     </Link>
                   </li>
@@ -133,6 +111,16 @@ export default function Sitemap() {
                 <li>
                   <a href="/sitemap.xml" className="text-sm text-body hover:text-[#0284C7] font-semibold transition-colors">
                     XML Sitemap
+                  </a>
+                </li>
+                <li>
+                  <a href="/llms.txt" className="text-sm text-body hover:text-[#0284C7] font-semibold transition-colors">
+                    AI / LLMs Directory
+                  </a>
+                </li>
+                <li>
+                  <a href="/robots.txt" className="text-sm text-body hover:text-[#0284C7] font-semibold transition-colors">
+                    robots.txt
                   </a>
                 </li>
               </ul>

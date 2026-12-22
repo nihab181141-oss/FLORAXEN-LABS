@@ -12,6 +12,8 @@ import {
   UserCheck,
   Wallet,
   X,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { auth, db } from '@/lib/firebase';
 import {
@@ -79,6 +81,25 @@ export default function AffiliateLayout() {
   const [notifications, setNotifications] = useState<AffiliateNotificationRecord[]>([]);
   const [displayCurrency, setDisplayCurrency] = useState<AffiliateCurrency>('BDT');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(() => {
+    try {
+      return localStorage.getItem('flx_affiliate_sidebar') !== 'collapsed';
+    } catch {
+      return true;
+    }
+  });
+
+  const toggleSidebar = () => {
+    setSidebarOpen((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('flx_affiliate_sidebar', next ? 'open' : 'collapsed');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -271,14 +292,31 @@ export default function AffiliateLayout() {
           </nav>
         )}
 
-        {/* Desktop Sidebar (Matches AdminLayout & EmployeeLayout Byte-for-Byte) */}
-        <aside className="w-64 bg-white border-r border-slate-200/90 hidden lg:flex lg:flex-col shrink-0">
-          <div className="bg-gradient-to-br from-[#075985] via-[#0284C7] to-[#0EA5E9] px-5 py-5 text-white shrink-0">
-            <Link to="/affiliate/dashboard" className="flex items-center">
-              <Logo className="w-8 h-8" light />
-            </Link>
-            <p className="mt-2 text-[11px] font-bold text-sky-100/90">Affiliate Partner Portal</p>
-          </div>
+        {/* Desktop Collapsible Sidebar (Claude-style toggle) */}
+        <aside
+          aria-hidden={!sidebarOpen}
+          className={`bg-white hidden lg:flex lg:flex-col shrink-0 overflow-hidden transition-[width,opacity] duration-200 ease-out ${
+            sidebarOpen ? 'w-64 opacity-100 border-r border-slate-200/90' : 'w-0 opacity-0 border-r-0 pointer-events-none'
+          }`}
+        >
+          <div className="w-64 flex flex-col flex-1 min-h-0">
+            <div className="bg-gradient-to-br from-[#075985] via-[#0284C7] to-[#0EA5E9] px-4 py-4 text-white shrink-0">
+              <div className="flex items-center justify-between gap-2">
+                <Link to="/affiliate/dashboard" className="flex items-center min-w-0">
+                  <Logo className="w-8 h-8" light />
+                </Link>
+                <button
+                  type="button"
+                  onClick={toggleSidebar}
+                  aria-label="Collapse sidebar navigation"
+                  title="Collapse sidebar"
+                  className="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer shrink-0"
+                >
+                  <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+              <p className="mt-2 text-[11px] font-bold text-sky-100/90">Affiliate Partner Portal</p>
+            </div>
 
           <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">{navItems.map(renderLink)}</nav>
 
@@ -305,12 +343,24 @@ export default function AffiliateLayout() {
               <span>Sign Out</span>
             </button>
           </div>
+          </div>
         </aside>
 
         {/* Main Content */}
         <div className="flex-1 flex flex-col min-w-0">
           <header className="hidden lg:flex items-center justify-between gap-4 bg-white border-b border-slate-200/90 px-6 xl:px-8 py-3.5 sticky top-0 z-20">
-            <div className="flex items-center gap-2 text-sm min-w-0">
+            <div className="flex items-center gap-3 text-sm min-w-0">
+              {!sidebarOpen && (
+                <button
+                  type="button"
+                  onClick={toggleSidebar}
+                  aria-label="Open sidebar navigation"
+                  title="Open sidebar"
+                  className="w-9 h-9 inline-flex items-center justify-center rounded-xl border border-slate-200 bg-[#F4F9FD] hover:bg-sky-50 hover:border-[#0284C7] text-heading transition-colors cursor-pointer shrink-0"
+                >
+                  <PanelLeftOpen className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
+                </button>
+              )}
               <span className="font-bold text-slate-500">Floraxen Labs</span>
               <span className="text-slate-400">/</span>
               <span className="font-krisha text-xl text-heading tracking-wide truncate">

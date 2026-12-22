@@ -10,8 +10,9 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
+    "og:images": "node scripts/generate-og-images.mjs",
     "sitemap": "node scripts/generate-sitemap.mjs",
-    "prebuild": "npm run sitemap",
+    "prebuild": "npm run og:images && npm run sitemap",
     "postbuild": "node scripts/generate-static-seo-pages.mjs"
   },
   "dependencies": {

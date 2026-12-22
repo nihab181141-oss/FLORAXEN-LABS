@@ -1,0 +1,53 @@
+# Floraxen Labs
+
+> Floraxen Labs is a remote-first AI automation agency and digital solutions studio building custom AI agents, conversational AI voice receptionists, WhatsApp & social media DM bots, CRM pipelines, high-converting websites, social media campaigns, and brand identity systems.
+
+- Official Website: https://floraxen-labs.vercel.app
+- Founder: Nihab Al Mahjabin
+- Contact Email: floraxenlabs@gmail.com
+- WhatsApp: +8801902646475
+- Currencies Supported: BDT, USD, EUR
+- Sitemap: https://floraxen-labs.vercel.app/sitemap.xml
+- Full Knowledge File: https://floraxen-labs.vercel.app/llms-full.txt
+
+## Key Pages
+
+- [Home](https://floraxen-labs.vercel.app/): Floraxen Labs is an AI automation agency building custom AI agents, voice receptionists, WhatsApp & social bots, CRM pipelines, and high-converting websites.
+- [AI Automation](https://floraxen-labs.vercel.app/ai-automation): Automate WhatsApp, Instagram DMs, Facebook Messenger, email, CRM pipelines, and customer support 24/7 with Floraxen Labs. Transparent pricing in BDT, USD & EUR.
+- [Voice Agents](https://floraxen-labs.vercel.app/voice-agents): Deploy human-like AI voice agents that answer calls 24/7, book appointments, handle reservations, qualify leads, and integrate with your CRM automatically.
+- [Web Development](https://floraxen-labs.vercel.app/web-development): High-converting custom websites, landing pages, e-commerce stores, booking portals, and internal CRMs engineered by Floraxen Labs in BDT, USD & EUR.
+- [Social Media Marketing](https://floraxen-labs.vercel.app/social-media): Grow consistently with social media management, Reels & creative production, community care, and ROI-focused Meta & Google Ads by Floraxen Labs.
+- [Logo & Brand Identity](https://floraxen-labs.vercel.app/logo-branding): Stand out with custom logo design and full brand identity kits — responsive vector SVGs, color systems, typography, and brand guidelines in BDT, USD & EUR.
+- [Services](https://floraxen-labs.vercel.app/services): Explore 25+ Floraxen Labs capabilities across AI agents, voice receptionists, WhatsApp & social bots, custom websites, CRM workflows, social media, and branding.
+- [Solutions](https://floraxen-labs.vercel.app/solutions): Deploy proven AI solutions for 24/7 customer support, lead qualification, appointment scheduling, billing follow-ups, and connected business operations.
+- [Industries](https://floraxen-labs.vercel.app/industries): Discover tailored AI automation blueprints for healthcare, hospitality, real estate, e-commerce, restaurants, education, and local service businesses.
+- [Pricing](https://floraxen-labs.vercel.app/pricing): Compare transparent setup and monthly plans for AI automation, voice agents, chatbots, custom websites, branding, and social media in BDT, USD & EUR.
+- [Our Projects](https://floraxen-labs.vercel.app/projects): Explore live digital platforms, interactive web applications, and AI automation systems engineered and launched by Floraxen Labs.
+- [Portfolio](https://floraxen-labs.vercel.app/portfolio): Review real Floraxen Labs case studies across AI chatbots, lead qualification, customer support automation, reservations, and workflow engineering.
+- [Affiliate Program](https://floraxen-labs.vercel.app/affiliate): Join the Floraxen Labs Global Client Referral & Affiliate Program for free. Introduce businesses needing websites or AI automation and earn commissions on completed projects.
+- [Affiliate Registration](https://floraxen-labs.vercel.app/affiliate/register): Sign in with Google to activate your free Floraxen Labs Affiliate Partner account in seconds. Start submitting referrals and tracking commissions instantly.
+- [Book a Consultation](https://floraxen-labs.vercel.app/book): Schedule a free consultation call with Floraxen Labs to plan your AI automation, voice agent, custom website, or connected business system.
+- [Free AI Audit](https://floraxen-labs.vercel.app/audit): Request a free AI workflow audit from Floraxen Labs to uncover repetitive tasks, missed leads, and high-ROI automation opportunities in your business.
+- [About Floraxen Labs](https://floraxen-labs.vercel.app/about): Meet Floraxen Labs — a remote-first AI automation and digital engineering studio building practical systems that help modern businesses run faster.
+- [Meet the Founder](https://floraxen-labs.vercel.app/founder): Meet Nihab Al Mahjabin, founder of Floraxen Labs, building practical AI agents, voice systems, modern websites, and automation platforms for growing businesses.
+- [Contact](https://floraxen-labs.vercel.app/contact): Contact Floraxen Labs via email or WhatsApp to discuss AI automation, voice agents, custom website development, branding, or partnership inquiries.
+- [Blog & Insights](https://floraxen-labs.vercel.app/blog): Read practical guides from Floraxen Labs on autonomous AI agents, customer support automation, ROI calculations, and Make vs Zapier workflows.
+- [Careers](https://floraxen-labs.vercel.app/careers): Explore remote-first career opportunities at Floraxen Labs in AI automation, voice systems, full-stack web engineering, design, and client growth.
+- [Apply as Employee](https://floraxen-labs.vercel.app/apply): Submit your official employee application to Floraxen Labs with portfolio, CV, verification ID, and availability details. Track your review status online.
+- [HTML Sitemap](https://floraxen-labs.vercel.app/sitemap): Browse the complete directory of Floraxen Labs services, AI automation guides, pricing, live projects, case studies, and partner programs.
+
+## Blog Guides
+
+- [The Future of AI Agents in Small Business](https://floraxen-labs.vercel.app/blog/the-future-of-ai-agents)
+- [Automating Customer Support Without Losing the Human Touch](https://floraxen-labs.vercel.app/blog/automating-customer-support)
+- [Calculating the True ROI of Business Automation](https://floraxen-labs.vercel.app/blog/roi-of-automation)
+- [Zapier vs. Make: Which Automation Platform is Right for You?](https://floraxen-labs.vercel.app/blog/zapier-vs-make)
+
+## Case Studies
+
+- [Automated Patient Intake & Support (Healthcare)](https://floraxen-labs.vercel.app/case-study/1): Reduced no-shows by 40%
+- [Smart Restaurant Reservation System (Restaurant)](https://floraxen-labs.vercel.app/case-study/2): 24/7 automated bookings
+- [Real Estate Lead Qualification (Real Estate)](https://floraxen-labs.vercel.app/case-study/3): 3x increase in qualified leads
+- [E-commerce Support & Cart Recovery (E-commerce)](https://floraxen-labs.vercel.app/case-study/4): Recovered 25% of abandoned carts
+- [University Admissions Chatbot (Education)](https://floraxen-labs.vercel.app/case-study/5): Handled 10,000+ student queries
+- [Marketing Agency Client Onboarding (Agency)](https://floraxen-labs.vercel.app/case-study/6): Saved 15 hours per client

@@ -1,148 +1,334 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://floraxen-labs.vercel.app/</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://floraxen-labs.vercel.app/logo-branding</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://floraxen-labs.vercel.app/social-media</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/home.jpg</image:loc>
+      <image:title>Floraxen Labs | AI Automation Agency — Automate Anything</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/ai-automation</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/ai-automation.jpg</image:loc>
+      <image:title>AI Automation &amp; Custom AI Agents | Floraxen Labs</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://floraxen-labs.vercel.app/voice-agents</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/voice-agents.jpg</image:loc>
+      <image:title>AI Voice Agents &amp; Phone Automation | Floraxen Labs</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/web-development</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/web-development.jpg</image:loc>
+      <image:title>Web Development &amp; Custom Platforms | Floraxen Labs</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://floraxen-labs.vercel.app/social-media</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/social-media.jpg</image:loc>
+      <image:title>Social Media Management &amp; Ads | Floraxen Labs</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://floraxen-labs.vercel.app/logo-branding</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/logo-branding.jpg</image:loc>
+      <image:title>Logo Design &amp; Brand Identity | Floraxen Labs</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/services</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/services.jpg</image:loc>
+      <image:title>AI Automation &amp; Digital Services | Floraxen Labs</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/solutions</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/solutions.jpg</image:loc>
+      <image:title>Business AI Solutions &amp; Workflows | Floraxen Labs</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/industries</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/industries.jpg</image:loc>
+      <image:title>AI Automation by Industry | Floraxen Labs</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/pricing</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/pricing.jpg</image:loc>
+      <image:title>AI Automation &amp; Website Pricing | Floraxen Labs</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/projects</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/projects.jpg</image:loc>
+      <image:title>Live Projects &amp; Showcase | Floraxen Labs</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/portfolio</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/portfolio.jpg</image:loc>
+      <image:title>Case Studies &amp; Portfolio | Floraxen Labs</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://floraxen-labs.vercel.app/affiliate</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/affiliate.jpg</image:loc>
+      <image:title>Global Affiliate Program | Floraxen Labs</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://floraxen-labs.vercel.app/affiliate/register</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/affiliate-register.jpg</image:loc>
+      <image:title>Join Affiliate Program Free | Floraxen Labs</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/book</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/book.jpg</image:loc>
+      <image:title>Book a Free Consultation | Floraxen Labs</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/audit</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/audit.jpg</image:loc>
+      <image:title>Free AI Automation Audit | Floraxen Labs</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/about</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/about.jpg</image:loc>
+      <image:title>About Floraxen Labs | AI Automation Studio</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/founder</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/founder.jpg</image:loc>
+      <image:title>Nihab Al Mahjabin — Founder | Floraxen Labs</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/contact</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/contact.jpg</image:loc>
+      <image:title>Contact Floraxen Labs | AI &amp; Web Inquiries</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/blog</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/blog.jpg</image:loc>
+      <image:title>AI &amp; Automation Insights Blog | Floraxen Labs</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/careers</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/careers.jpg</image:loc>
+      <image:title>Careers at Floraxen Labs | AI &amp; Web Roles</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://floraxen-labs.vercel.app/apply</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/apply.jpg</image:loc>
+      <image:title>Apply as Employee | Floraxen Labs Careers</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/sitemap</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/sitemap.jpg</image:loc>
+      <image:title>HTML Sitemap &amp; Directory | Floraxen Labs</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/blog/the-future-of-ai-agents</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/blog-the-future-of-ai-agents.jpg</image:loc>
+      <image:title>The Future of AI Agents in Small Business | Floraxen Labs Blog</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/blog/automating-customer-support</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/blog-automating-customer-support.jpg</image:loc>
+      <image:title>Automating Customer Support Without Losing the Human Touch | Floraxen Labs Blog</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/blog/roi-of-automation</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/blog-roi-of-automation.jpg</image:loc>
+      <image:title>Calculating the True ROI of Business Automation | Floraxen Labs Blog</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/blog/zapier-vs-make</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/blog-zapier-vs-make.jpg</image:loc>
+      <image:title>Zapier vs. Make: Which Automation Platform is Right for You? | Floraxen Labs Blog</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/case-study/1</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/case-study-1.jpg</image:loc>
+      <image:title>Automated Patient Intake &amp; Support | Floraxen Labs Case Study</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/case-study/2</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/case-study-2.jpg</image:loc>
+      <image:title>Smart Restaurant Reservation System | Floraxen Labs Case Study</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/case-study/3</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/case-study-3.jpg</image:loc>
+      <image:title>Real Estate Lead Qualification | Floraxen Labs Case Study</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/case-study/4</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/case-study-4.jpg</image:loc>
+      <image:title>E-commerce Support &amp; Cart Recovery | Floraxen Labs Case Study</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/case-study/5</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/case-study-5.jpg</image:loc>
+      <image:title>University Admissions Chatbot | Floraxen Labs Case Study</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://floraxen-labs.vercel.app/case-study/6</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://floraxen-labs.vercel.app/og/case-study-6.jpg</image:loc>
+      <image:title>Marketing Agency Client Onboarding | Floraxen Labs Case Study</image:title>
+    </image:image>
   </url>
 </urlset>

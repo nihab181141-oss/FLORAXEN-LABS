@@ -177,7 +177,8 @@ async function startServer() {
       if (
         req.path.startsWith('/assets/') ||
         req.path.startsWith('/brand/') ||
-        req.path.startsWith('/images/')
+        req.path.startsWith('/images/') ||
+        req.path.startsWith('/og/')
       ) {
         const publicAssetPath = path.resolve(__dirname, 'public', req.path.replace(/^\/+/, ''));
         const publicDir = path.resolve(__dirname, 'public');

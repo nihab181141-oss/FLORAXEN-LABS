@@ -1,6 +1,44 @@
+# Floraxen Labs — Search & AI Crawler Policy
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /employee/
+Disallow: /affiliate/dashboard
 Disallow: /404
 
+# Explicitly welcome Google, Bing, and generative AI search engines
+User-agent: Googlebot
+Allow: /
+Disallow: /admin/
+Disallow: /employee/
+Disallow: /affiliate/dashboard
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+Disallow: /employee/
+Disallow: /affiliate/dashboard
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
 Sitemap: https://floraxen-labs.vercel.app/sitemap.xml
+Host: floraxen-labs.vercel.app

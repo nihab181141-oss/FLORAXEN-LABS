@@ -11,8 +11,12 @@ import {
 import { CONTACT_INFO } from '@/config/contact';
 import type { PageSeoMeta } from '@/puck/defaultPages';
 import { MediaPickerModal } from '@/pages/admin/MediaManager';
+import seoPagesConfig from '@/config/seoPages.json';
 
 const SITE_URL = CONTACT_INFO.websiteUrl;
+const DEFAULT_OG_MAP = new Map<string, string>(
+  seoPagesConfig.publicPages.map((p) => [p.path, `${SITE_URL}/og/${p.ogSlug}.jpg`])
+);
 
 export default function SeoManager() {
   const [pages, setPages] = useState<CmsPageRecord[]>([]);
@@ -21,7 +25,7 @@ export default function SeoManager() {
     title: 'Floraxen Labs | AI Automation & Business Systems',
     description: '',
     canonicalUrl: `${SITE_URL}/`,
-    ogImage: `${SITE_URL}/og-image.jpg`,
+    ogImage: `${SITE_URL}/og/home.jpg`,
     robots: 'index, follow',
   });
   const [saving, setSaving] = useState(false);
@@ -64,7 +68,10 @@ export default function SeoManager() {
         selectedPage.seo?.description ||
         'Floraxen Labs builds custom AI agents, automation workflows, and high-converting websites.',
       canonicalUrl: selectedPage.seo?.canonicalUrl || fallbackCanonical,
-      ogImage: selectedPage.seo?.ogImage || `${SITE_URL}/og-image.jpg`,
+      ogImage:
+        selectedPage.seo?.ogImage ||
+        DEFAULT_OG_MAP.get(selectedPage.slug) ||
+        `${SITE_URL}/og/home.jpg`,
       robots: selectedPage.seo?.robots === 'noindex, nofollow' ? 'noindex, nofollow' : 'index, follow',
     });
   }, [selectedPage]);

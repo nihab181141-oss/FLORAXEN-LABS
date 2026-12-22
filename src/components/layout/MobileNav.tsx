@@ -21,6 +21,8 @@ const mainLinks = [
   { name: 'Projects', href: '/projects' },
   { name: 'Portfolio', href: '/portfolio' },
   { name: 'Affiliate Program', href: '/affiliate' },
+  { name: 'Careers', href: '/careers' },
+  { name: 'Apply', href: '/apply' },
   { name: 'About', href: '/about' },
   { name: 'Contact', href: '/contact' },
 ];
@@ -152,6 +154,14 @@ export default function MobileNav({
                 className="w-full min-h-[48px] flex items-center justify-center bg-[#E0F2FE] text-heading border border-sky-200 px-6 py-3.5 rounded-full font-bold text-sm hover:bg-[#BAE6FD] transition-all"
               >
                 Request Free AI Audit
+              </Link>
+
+              <Link
+                to="/apply"
+                onClick={onClose}
+                className="w-full min-h-[48px] flex items-center justify-center gap-2 bg-white text-heading border border-sky-300 px-6 py-3.5 rounded-full font-bold text-sm hover:bg-[#F4F9FD] transition-all"
+              >
+                <span>Apply as Employee</span>
               </Link>
 
               <Link
