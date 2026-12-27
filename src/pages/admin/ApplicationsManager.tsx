@@ -61,6 +61,11 @@ import {
   subscribeJobApplications,
   updateApplicationDecision,
 } from '@/lib/applicationService';
+import {
+  sendEmployeeAcceptedEmail,
+  sendEmployeeRejectedEmail,
+  type NotifyEmailResult,
+} from '@/lib/emailNotifyClient';
 import { formatBytesCompact } from '@/lib/applicationMedia';
 import { generateRejectionLetterPdf } from '@/lib/applicationPdf';
 import {
@@ -153,12 +158,14 @@ interface ProvisionedSummary {
   authWarning?: string;
   trackingCode: string;
   whatsappPhone: string;
+  emailResult?: NotifyEmailResult;
 }
 
 interface RejectionSummary {
   app: JobApplicationRecord;
   reasonLabel: string;
   decisionMessage: string;
+  emailResult?: NotifyEmailResult;
 }
 
 export default function ApplicationsManager() {
@@ -388,6 +395,63 @@ export default function ApplicationsManager() {
     }
   };
 
+  const handleResendWelcomeEmail = async (app: JobApplicationRecord) => {
+    setActionBusy(true);
+    try {
+      const emp = buildSnapshotForWelcomePdf(app);
+      const emailRes = await sendEmployeeAcceptedEmail(user, {
+        fullName: emp.fullName,
+        officialEmail: emp.officialEmail,
+        personalEmail: emp.personalEmail,
+        employeeCode: emp.employeeCode,
+        designation: emp.designation,
+        department: emp.department,
+        employmentType: emp.employmentType,
+        joiningDate: emp.joiningDate,
+        salaryText: formatMoney(emp.monthlySalary, emp.salaryCurrency),
+        commissionText: `${emp.defaultCommissionRate}%`,
+        trackingCode: app.trackingCode,
+      });
+      setNotice({
+        type: emailRes.sent ? 'success' : 'error',
+        message: emailRes.sent
+          ? `Welcome email sent from floraxenlabs@gmail.com to ${emailRes.recipient || emp.officialEmail}.`
+          : emailRes.reason === 'not_configured'
+            ? 'Automatic email is not active yet — add GMAIL_APP_PASSWORD in server environment variables.'
+            : emailRes.error || 'Could not send welcome email right now.',
+      });
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const handleResendRejectionEmail = async (app: JobApplicationRecord) => {
+    setActionBusy(true);
+    try {
+      const emailRes = await sendEmployeeRejectedEmail(user, {
+        fullName: app.fullName,
+        email: app.personalEmail,
+        trackingCode: app.trackingCode,
+        positionApplied: app.positionApplied,
+        reasonLabel: app.rejectionReason,
+        decisionMessage:
+          app.decisionMessage ||
+          'Thank you for your interest in Floraxen Labs. We will not be moving forward with your application at this time.',
+        reviewedDate: app.reviewedAt ? formatShortDate(app.reviewedAt) : undefined,
+      });
+      setNotice({
+        type: emailRes.sent ? 'success' : 'error',
+        message: emailRes.sent
+          ? `Decision email sent from floraxenlabs@gmail.com to ${app.personalEmail}.`
+          : emailRes.reason === 'not_configured'
+            ? 'Automatic email is not active yet — add GMAIL_APP_PASSWORD in server environment variables.'
+            : emailRes.error || 'Could not send decision email right now.',
+      });
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
   const handleDeleteApplication = async (app: JobApplicationRecord) => {
     setActionBusy(true);
     try {
@@ -560,6 +624,21 @@ export default function ApplicationsManager() {
         summary: `Accepted ${selectedApp.fullName} (${selectedApp.trackingCode}) and created employee ${employeeCode}.`,
       });
 
+      const emailResult = await sendEmployeeAcceptedEmail(user, {
+        fullName: employeePayload.fullName,
+        officialEmail: cleanEmail,
+        personalEmail: selectedApp.personalEmail,
+        employeeCode,
+        designation: employeePayload.designation,
+        department: employeePayload.department,
+        employmentType: employeePayload.employmentType,
+        joiningDate: employeePayload.joiningDate,
+        salaryText: formatMoney(monthlySalaryNum, acceptForm.salaryCurrency),
+        commissionText: `${commissionNum}%`,
+        trackingCode: selectedApp.trackingCode,
+        tempPassword: provision.ok && rawPassword ? rawPassword : undefined,
+      });
+
       setProvisioned({
         employee: employeePayload as EmployeeRecord,
         tempPassword: provision.ok && rawPassword ? rawPassword : undefined,
@@ -567,10 +646,13 @@ export default function ApplicationsManager() {
         authWarning: undefined,
         trackingCode: selectedApp.trackingCode,
         whatsappPhone: sanitizePhoneForWa(selectedApp.whatsapp || selectedApp.phone),
+        emailResult,
       });
       setNotice({
         type: 'success',
-        message: `${selectedApp.fullName} accepted and onboarded as ${employeeCode}.`,
+        message: emailResult.sent
+          ? `${selectedApp.fullName} accepted as ${employeeCode} and welcome email sent automatically to ${emailResult.recipient || cleanEmail}.`
+          : `${selectedApp.fullName} accepted and onboarded as ${employeeCode}.`,
       });
     } catch (err) {
       setAcceptError(
@@ -630,14 +712,26 @@ export default function ApplicationsManager() {
         summary: `Rejected application ${selectedApp.trackingCode} (${selectedApp.fullName}).`,
       });
 
+      const emailResult = await sendEmployeeRejectedEmail(user, {
+        fullName: selectedApp.fullName,
+        email: selectedApp.personalEmail,
+        trackingCode: selectedApp.trackingCode,
+        positionApplied: selectedApp.positionApplied,
+        reasonLabel: rejectReason.trim() || 'Application not selected',
+        decisionMessage: rejectMessage.trim(),
+      });
+
       setRejectionSaved({
         app: selectedApp,
         reasonLabel: rejectReason.trim() || 'Application not selected',
         decisionMessage: rejectMessage.trim(),
+        emailResult,
       });
       setNotice({
         type: 'success',
-        message: `Decision recorded for ${selectedApp.fullName}. Download the PDF or share the message now.`,
+        message: emailResult.sent
+          ? `Decision recorded for ${selectedApp.fullName} and update email sent automatically to ${selectedApp.personalEmail}.`
+          : `Decision recorded for ${selectedApp.fullName}. Download the PDF or share the message now.`,
       });
     } catch (err) {
       setRejectError(
@@ -1009,6 +1103,15 @@ export default function ApplicationsManager() {
                     </button>
                     <button
                       type="button"
+                      disabled={actionBusy}
+                      onClick={() => void handleResendWelcomeEmail(selectedApp)}
+                      className={BTN_OUTLINE}
+                    >
+                      <Mail className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
+                      <span>Resend Welcome Email</span>
+                    </button>
+                    <button
+                      type="button"
                       onClick={() =>
                         generateEmployeeWelcomePdf(
                           buildSnapshotForWelcomePdf(selectedApp),
@@ -1024,27 +1127,38 @@ export default function ApplicationsManager() {
                 )}
 
                 {selectedApp.status === 'Rejected' && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      generateRejectionLetterPdf({
-                        recipientName: selectedApp.fullName,
-                        trackingCode: selectedApp.trackingCode,
-                        positionApplied: selectedApp.positionApplied,
-                        reasonLabel: selectedApp.rejectionReason,
-                        decisionMessage:
-                          selectedApp.decisionMessage ||
-                          'Thank you for your interest in Floraxen Labs.',
-                        reviewedDate: selectedApp.reviewedAt
-                          ? formatShortDate(selectedApp.reviewedAt)
-                          : undefined,
-                      })
-                    }
-                    className={BTN_OUTLINE}
-                  >
-                    <Download className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
-                    <span>Rejection PDF</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      disabled={actionBusy}
+                      onClick={() => void handleResendRejectionEmail(selectedApp)}
+                      className={BTN_OUTLINE}
+                    >
+                      <Mail className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
+                      <span>Resend Decision Email</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        generateRejectionLetterPdf({
+                          recipientName: selectedApp.fullName,
+                          trackingCode: selectedApp.trackingCode,
+                          positionApplied: selectedApp.positionApplied,
+                          reasonLabel: selectedApp.rejectionReason,
+                          decisionMessage:
+                            selectedApp.decisionMessage ||
+                            'Thank you for your interest in Floraxen Labs.',
+                          reviewedDate: selectedApp.reviewedAt
+                            ? formatShortDate(selectedApp.reviewedAt)
+                            : undefined,
+                        })
+                      }
+                      className={BTN_OUTLINE}
+                    >
+                      <Download className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
+                      <span>Rejection PDF</span>
+                    </button>
+                  </>
                 )}
               </div>
             </div>
@@ -1329,6 +1443,19 @@ export default function ApplicationsManager() {
               </p>
             </div>
 
+            {provisioned.emailResult && (
+              <PortalNotice
+                type={provisioned.emailResult.sent ? 'success' : 'error'}
+                message={
+                  provisioned.emailResult.sent
+                    ? `Automatic welcome email sent from floraxenlabs@gmail.com to ${provisioned.emailResult.recipient || provisioned.employee.officialEmail}.`
+                    : provisioned.emailResult.reason === 'not_configured'
+                      ? 'Account created! Add GMAIL_APP_PASSWORD in server secrets (Settings → Secrets / Vercel Env) to turn on 24/7 automatic emails from floraxenlabs@gmail.com.'
+                      : provisioned.emailResult.error || 'Automatic welcome email could not be delivered — use Resend or Send Email below.'
+                }
+              />
+            )}
+
             <div className="rounded-2xl border border-slate-200 bg-[#F4F9FD] p-4 space-y-3 text-xs sm:text-sm">
               <div className="flex items-center justify-between gap-3">
                 <div>
@@ -1598,6 +1725,19 @@ export default function ApplicationsManager() {
             <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
               Decision recorded and public status tracker updated for <strong>{rejectionSaved.app.trackingCode}</strong>. You can download the official letter PDF or share the message directly below.
             </div>
+
+            {rejectionSaved.emailResult && (
+              <PortalNotice
+                type={rejectionSaved.emailResult.sent ? 'success' : 'error'}
+                message={
+                  rejectionSaved.emailResult.sent
+                    ? `Automatic decision email sent from floraxenlabs@gmail.com to ${rejectionSaved.app.personalEmail}.`
+                    : rejectionSaved.emailResult.reason === 'not_configured'
+                      ? 'Decision saved! Add GMAIL_APP_PASSWORD in server secrets (Settings → Secrets / Vercel Env) to turn on 24/7 automatic emails from floraxenlabs@gmail.com.'
+                      : rejectionSaved.emailResult.error || 'Automatic decision email could not be delivered — use Send Email below.'
+                }
+              />
+            )}
 
             <div className="rounded-2xl border border-slate-200 bg-[#F4F9FD] p-4 text-xs sm:text-sm text-slate-700 whitespace-pre-line">
               {rejectionSaved.decisionMessage}

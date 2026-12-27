@@ -16,6 +16,7 @@ import {
   FileText,
   GraduationCap,
   Loader2,
+  Mail,
   PenTool,
   RefreshCw,
   RotateCcw,
@@ -72,6 +73,10 @@ import {
   normalizeTrackingCode,
   submitJobApplication,
 } from '@/lib/applicationService';
+import {
+  sendApplicationReceivedEmail,
+  type NotifyEmailResult,
+} from '@/lib/emailNotifyClient';
 import {
   generateApplicationReceiptPdf,
   generateRejectionLetterPdf,
@@ -471,6 +476,7 @@ export default function ApplyEmployee() {
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  const [receiptEmailStatus, setReceiptEmailStatus] = useState<'idle' | 'sending' | NotifyEmailResult>('idle');
   const [copiedField, setCopiedField] = useState<'code' | 'link' | null>(null);
 
   // Status Tracker
@@ -894,11 +900,12 @@ export default function ApplyEmployee() {
         // Ignore
       }
 
+      const cleanApplicantEmail = form.personalEmail.trim().toLowerCase();
       setReceipt({
         id: result.id,
         trackingCode: result.trackingCode,
         fullName: form.fullName.trim(),
-        personalEmail: form.personalEmail.trim().toLowerCase(),
+        personalEmail: cleanApplicantEmail,
         phone: form.phone.trim(),
         positionApplied,
         department: form.department,
@@ -912,6 +919,25 @@ export default function ApplyEmployee() {
         signedName: form.signedName.trim() || undefined,
         signedDate: result.signedDate,
       });
+      setReceiptEmailStatus('sending');
+      void sendApplicationReceivedEmail({
+        fullName: form.fullName.trim(),
+        email: cleanApplicantEmail,
+        trackingCode: result.trackingCode,
+        positionApplied,
+        department: form.department,
+        employmentType: form.employmentType,
+        workSetup: form.workSetup,
+        phone: form.phone.trim(),
+      })
+        .then((emailRes) => setReceiptEmailStatus(emailRes))
+        .catch(() =>
+          setReceiptEmailStatus({
+            ok: false,
+            sent: false,
+            reason: 'network_error',
+          })
+        );
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       setSubmitError(
@@ -1307,6 +1333,26 @@ export default function ApplyEmployee() {
                     <p className="font-bold text-heading mt-0.5">{receipt.docKeys.length} file(s)</p>
                   </div>
                 </div>
+
+                {receiptEmailStatus === 'sending' ? (
+                  <div className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 flex items-center gap-2 text-xs font-semibold text-sky-900">
+                    <Loader2 className="w-4 h-4 animate-spin text-[#0284C7] shrink-0" aria-hidden="true" />
+                    <span>Sending confirmation email to {receipt.personalEmail}...</span>
+                  </div>
+                ) : receiptEmailStatus !== 'idle' && receiptEmailStatus.sent ? (
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 flex items-center gap-2 text-xs font-semibold text-emerald-900">
+                    <Mail className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
+                    <span>
+                      Confirmation email sent from <strong>floraxenlabs@gmail.com</strong> to{' '}
+                      <strong>{receipt.personalEmail}</strong>.
+                    </span>
+                  </div>
+                ) : receiptEmailStatus !== 'idle' && receiptEmailStatus.reason !== 'not_configured' ? (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 flex items-center gap-2 text-xs text-slate-600">
+                    <Mail className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+                    <span>Your application is saved! Use your tracking code above anytime to check status live.</span>
+                  </div>
+                ) : null}
 
                 <div className="flex flex-col sm:flex-row gap-3 pt-2">
                   <button

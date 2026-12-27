@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createServer as createViteServer } from 'vite';
 import { handleContactSubmission } from './server/contactService.js';
 import { checkMeetingAvailability } from './server/availabilityService.js';
+import { handleNotifyEmail } from './server/notifyEmailService.js';
 import {
   checkWebsitePreviewability,
   proxySafeImage,
@@ -88,6 +89,32 @@ async function startServer() {
       res.status(500).json({
         ok: false,
         error: 'Internal server error while processing your request.',
+      });
+    }
+  });
+
+  app.post('/api/notify-email', async (req, res) => {
+    try {
+      const forwarded = req.headers['x-forwarded-for'];
+      const clientIp = Array.isArray(forwarded)
+        ? forwarded[0]
+        : typeof forwarded === 'string'
+          ? forwarded.split(',')[0].trim()
+          : req.ip || 'unknown';
+      const authHeader =
+        typeof req.headers.authorization === 'string'
+          ? req.headers.authorization
+          : undefined;
+
+      const result = await handleNotifyEmail(req.body, authHeader, clientIp);
+      res.status(result.statusCode).json(result.body);
+    } catch (error) {
+      console.error('Unhandled /api/notify-email error:', error);
+      res.status(500).json({
+        ok: false,
+        sent: false,
+        reason: 'provider_error',
+        error: 'Internal server error while sending notification email.',
       });
     }
   });

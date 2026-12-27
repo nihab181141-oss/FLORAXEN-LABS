@@ -33,6 +33,7 @@ import {
   registerAffiliateWithGoogle,
   subscribeAffiliateSettings,
 } from '@/lib/affiliateService';
+import { sendAffiliateWelcomeEmail } from '@/lib/emailNotifyClient';
 import { claimEmployeeInviteIfExists, getEmployeeByUid } from '@/lib/portalService';
 import { BTN_ACCENT, BTN_OUTLINE, INPUT_CLASS, LABEL_CLASS } from '@/components/portal/PortalUi';
 
@@ -252,7 +253,7 @@ export default function AffiliateRegister() {
 
     setSubmitting(true);
     try {
-      await registerAffiliateWithGoogle(googleUser, {
+      const { affiliate } = await registerAffiliateWithGoogle(googleUser, {
         fullName: cleanName,
         whatsapp: cleanWhatsapp,
         country: cleanCountry,
@@ -265,6 +266,26 @@ export default function AffiliateRegister() {
         clientPlan,
         notes,
       });
+
+      // Dispatch branded welcome email + admin copy from floraxenlabs@gmail.com (non-blocking)
+      try {
+        await Promise.race([
+          sendAffiliateWelcomeEmail(googleUser, {
+            fullName: cleanName,
+            email: affiliate.email,
+            affiliateCode: affiliate.affiliateCode,
+            country: cleanCountry,
+            whatsapp: cleanWhatsapp,
+            bkashNumber: cleanBkash,
+            altPaymentMethod: altPaymentMethod || undefined,
+            altPaymentAccount: altPaymentAccount || undefined,
+          }),
+          new Promise((resolve) => window.setTimeout(resolve, 4500)),
+        ]);
+      } catch {
+        // Never block affiliate onboarding if email delivery is unconfigured or slow
+      }
+
       navigate('/affiliate/dashboard', { replace: true });
     } catch (err: unknown) {
       setError(
