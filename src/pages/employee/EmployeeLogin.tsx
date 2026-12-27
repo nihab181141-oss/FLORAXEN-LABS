@@ -13,15 +13,19 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Briefcase,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Clock,
   KeyRound,
   Loader2,
   Lock,
   LogOut,
+  Search,
   ShieldCheck,
   UserPlus,
+  XCircle,
 } from 'lucide-react';
 import { auth, db, googleProvider, isAuthorizedAdminUser } from '@/lib/firebase';
 import {
@@ -30,7 +34,9 @@ import {
   recordEmployeeLogin,
 } from '@/lib/portalService';
 import { getAffiliateByUid, recordAffiliateLogin } from '@/lib/affiliateService';
+import { lookupApplicationStatusByEmail } from '@/lib/applicationService';
 import { sendEmployeePasswordReset } from '@/lib/portalAuth';
+import type { ApplicationEmailStatusRecord } from '@/types/application';
 import Logo from '@/components/Logo';
 import Seo from '@/components/Seo';
 import GoogleSignInButton from '@/components/portal/GoogleSignInButton';
@@ -39,6 +45,7 @@ export default function EmployeeLogin() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [checking, setChecking] = useState(true);
   const [unlinkedUser, setUnlinkedUser] = useState<User | null>(null);
+  const [pendingApp, setPendingApp] = useState<ApplicationEmailStatusRecord | null>(null);
   const [ownerUser, setOwnerUser] = useState<User | null>(null);
 
   // Legacy email/password toggle (collapsed by default)
@@ -118,10 +125,24 @@ export default function EmployeeLogin() {
           return;
         }
 
-        // 4. Signed in with Google, not yet linked to employee or affiliate workspace
+        // 4. Submitted job application status (via zero-PII SHA-256 email hash)
+        if (user.email) {
+          const appStatus = await lookupApplicationStatusByEmail(user.email);
+          if (appStatus) {
+            setPendingApp(appStatus);
+            setUnlinkedUser(user);
+            setOwnerUser(null);
+            setChecking(false);
+            return;
+          }
+        }
+
+        // 5. Signed in with Google, not yet linked to employee, affiliate, or application
+        setPendingApp(null);
         setUnlinkedUser(user);
         setOwnerUser(null);
       } catch {
+        setPendingApp(null);
         setUnlinkedUser(user);
       } finally {
         setChecking(false);
@@ -158,6 +179,7 @@ export default function EmployeeLogin() {
         void routeAuthenticatedUser(user, false);
       } else {
         setUnlinkedUser(null);
+        setPendingApp(null);
         setOwnerUser(null);
         setChecking(false);
       }
@@ -222,6 +244,7 @@ export default function EmployeeLogin() {
     setSuccess('');
     await signOut(auth);
     setUnlinkedUser(null);
+    setPendingApp(null);
     setOwnerUser(null);
   };
 
@@ -366,6 +389,96 @@ export default function EmployeeLogin() {
                 <span>Use a Different Google Account</span>
               </button>
             </div>
+          ) : unlinkedUser && pendingApp ? (
+            <div className="space-y-4">
+              {pendingApp.status === 'Rejected' ? (
+                <div className="rounded-2xl bg-red-50/80 border border-red-200 p-4 space-y-2 text-center">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 text-red-800 text-xs font-extrabold">
+                    <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Application Not Selected</span>
+                  </div>
+                  <p className="text-sm font-extrabold text-heading break-all">
+                    {unlinkedUser.email}
+                  </p>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Your application for <strong className="text-heading">{pendingApp.positionApplied}</strong> was not selected at this time. You can view the full decision letter or apply again anytime.
+                  </p>
+                  <p className="text-[11px] font-mono font-bold text-slate-500 pt-1">
+                    Tracking ID: {pendingApp.trackingCode}
+                  </p>
+                </div>
+              ) : pendingApp.status === 'Accepted' ? (
+                <div className="rounded-2xl bg-emerald-50/90 border border-emerald-200 p-4 space-y-2 text-center">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Application Approved</span>
+                  </div>
+                  <p className="text-sm font-extrabold text-heading break-all">
+                    {unlinkedUser.email}
+                  </p>
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    Your application for <strong className="text-heading">{pendingApp.positionApplied}</strong> has been approved! Your workspace invite is being finalized — please refresh and sign in again shortly or contact management.
+                  </p>
+                  <p className="text-[11px] font-mono font-bold text-slate-500 pt-1">
+                    Tracking ID: {pendingApp.trackingCode}
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-2xl bg-amber-50/85 border border-amber-200 p-4 space-y-2 text-center">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">
+                    <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>
+                      {pendingApp.status === 'Under Review'
+                        ? 'Application Under Review'
+                        : 'Application Pending Review'}
+                    </span>
+                  </div>
+                  <p className="text-sm font-extrabold text-heading break-all">
+                    {unlinkedUser.email}
+                  </p>
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    We received your application for{' '}
+                    <strong className="text-heading">{pendingApp.positionApplied}</strong>. It is currently{' '}
+                    <strong className="text-heading">{pendingApp.status.toLowerCase()}</strong> by Floraxen Labs management. As soon as your application is approved, you will be able to sign in directly with this Google account.
+                  </p>
+                  <p className="text-[11px] font-mono font-bold text-slate-500 pt-1">
+                    Tracking ID: {pendingApp.trackingCode}
+                  </p>
+                </div>
+              )}
+
+              <Link
+                to={`/apply/form?track=${encodeURIComponent(pendingApp.trackingCode)}`}
+                className="studio-btn-lime w-full min-h-[50px]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Search className="w-4 h-4" aria-hidden="true" />
+                  <span>Check Live Status</span>
+                </span>
+                <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </span>
+              </Link>
+
+              {pendingApp.status === 'Rejected' && (
+                <Link
+                  to="/apply/form"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full border border-sky-200 bg-[#F4F9FD] hover:bg-sky-100 text-xs font-bold text-[#075985]"
+                >
+                  <Briefcase className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Submit a New Application</span>
+                </Link>
+              )}
+
+              <button
+                type="button"
+                onClick={handleSwitchAccount}
+                className="w-full inline-flex items-center justify-center gap-1.5 py-3 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Use a Different Google Account</span>
+              </button>
+            </div>
           ) : unlinkedUser ? (
             <div className="space-y-4">
               <div className="rounded-2xl bg-[#F4F9FD] border border-sky-200/80 p-4 space-y-1.5 text-center">
@@ -373,21 +486,29 @@ export default function EmployeeLogin() {
                   No workspace linked to {unlinkedUser.email} yet
                 </p>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  If you are a new employee, ask your manager to add this Gmail address. If you want to earn by referring clients, join our free affiliate program right now!
+                  Want to join our team as an employee? Apply first and wait for management approval. Or join our free affiliate program right now!
                 </p>
               </div>
 
               <Link
-                to="/affiliate/register"
+                to="/apply"
                 className="studio-btn-lime w-full min-h-[50px]"
               >
                 <span className="inline-flex items-center gap-2">
-                  <UserPlus className="w-4 h-4" aria-hidden="true" />
-                  <span>Join Affiliate Program (Free)</span>
+                  <Briefcase className="w-4 h-4" aria-hidden="true" />
+                  <span>Apply as Employee</span>
                 </span>
                 <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </span>
+              </Link>
+
+              <Link
+                to="/affiliate/register"
+                className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full border border-sky-200 bg-[#F4F9FD] hover:bg-sky-100 text-xs font-bold text-[#075985]"
+              >
+                <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Join Affiliate Program (Free)</span>
               </Link>
 
               <button

@@ -242,9 +242,24 @@ function loadSafeDraft(): Partial<DraftFormState> {
     const safe: Partial<DraftFormState> = {};
     for (const [k, v] of Object.entries(parsed)) {
       if (EXCLUDED_DRAFT_KEYS.has(k)) continue;
-      if (k in INITIAL_FORM) {
+      if (k in INITIAL_FORM && v !== undefined && v !== null) {
         (safe as Record<string, unknown>)[k] = v;
       }
+    }
+    if (safe.employmentType && !EMPLOYMENT_TYPES.includes(safe.employmentType)) {
+      safe.employmentType = INITIAL_FORM.employmentType;
+    }
+    if (safe.workSetup && !WORK_SETUP_OPTIONS.includes(safe.workSetup)) {
+      safe.workSetup = INITIAL_FORM.workSetup;
+    }
+    if (safe.salaryCurrency && !['BDT', 'USD', 'EUR'].includes(safe.salaryCurrency)) {
+      safe.salaryCurrency = INITIAL_FORM.salaryCurrency;
+    }
+    if (safe.skills && !Array.isArray(safe.skills)) {
+      safe.skills = [];
+    }
+    if (typeof safe.declarationAccepted !== 'boolean') {
+      safe.declarationAccepted = false;
     }
     return safe;
   } catch {

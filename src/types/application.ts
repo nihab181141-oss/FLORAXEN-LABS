@@ -133,6 +133,16 @@ export interface ApplicationStatusRecord {
   reviewedAt?: Timestamp | null;
 }
 
+export interface ApplicationEmailStatusRecord {
+  emailHash: string;
+  appId: string;
+  trackingCode: string;
+  positionApplied: string;
+  status: ApplicationStatus;
+  submittedAt?: Timestamp | null;
+  updatedAt?: Timestamp | null;
+}
+
 export const ID_DOCUMENT_TYPES: IdDocumentType[] = ['NID', 'Passport', 'Driving License'];
 
 export const WORK_SETUP_OPTIONS: WorkSetup[] = ['Remote', 'Hybrid', 'On-site'];

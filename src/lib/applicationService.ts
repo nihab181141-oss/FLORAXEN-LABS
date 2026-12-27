@@ -18,11 +18,39 @@ import { createPortalNotification } from './portalService';
 import type {
   ApplicationDocKey,
   ApplicationDocumentRecord,
+  ApplicationEmailStatusRecord,
   ApplicationStatus,
   ApplicationStatusRecord,
+  IdDocumentType,
   JobApplicationRecord,
   UploadedDraftDoc,
+  WorkSetup,
 } from '@/types/application';
+import type { EmploymentType, PortalCurrency } from '@/types/portal';
+
+const VALID_EMPLOYMENT_TYPES = new Set<EmploymentType>([
+  'Full-time',
+  'Part-time',
+  'Contract',
+  'Commission-based',
+  'Freelance',
+  'Intern',
+]);
+const VALID_WORK_SETUPS = new Set<WorkSetup>(['Remote', 'Hybrid', 'On-site']);
+const VALID_CURRENCIES = new Set<PortalCurrency>(['BDT', 'USD', 'EUR']);
+const VALID_ID_TYPES = new Set<IdDocumentType>(['NID', 'Passport', 'Driving License']);
+const VALID_DOC_KEYS = new Set<ApplicationDocKey>([
+  'id_front',
+  'id_back',
+  'nid_front',
+  'nid_back',
+  'passport_photo',
+  'license_front',
+  'license_back',
+  'portrait_photo',
+  'signature',
+  'cv_file',
+]);
 
 function stripUndefined<T extends Record<string, unknown>>(obj: T): Record<string, unknown> {
   const clean: Record<string, unknown> = {};
@@ -52,6 +80,19 @@ export function normalizeTrackingCode(raw: string): string {
 
 export function isValidTrackingCodeFormat(code: string): boolean {
   return /^FLX-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code);
+}
+
+/**
+ * Computes a lowercase SHA-256 hex digest of a normalized email address.
+ * Enables zero-PII exact-match status lookups without exposing applicant emails.
+ */
+export async function hashApplicationEmail(rawEmail: string): Promise<string> {
+  const normalized = rawEmail.trim().toLowerCase();
+  const data = new TextEncoder().encode(normalized);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
 }
 
 export interface SubmitApplicationInput {
@@ -113,8 +154,8 @@ export interface SubmitApplicationInput {
 }
 
 /**
- * Atomically submits a job application, its protected verification documents,
- * and its zero-PII public status tracker in a single Firestore writeBatch.
+ * Atomically submits a job application, its protected verification documents (optional),
+ * its zero-PII public status tracker, and its SHA-256 email-hash status pointer.
  */
 export async function submitJobApplication(input: SubmitApplicationInput): Promise<{
   id: string;
@@ -129,10 +170,56 @@ export async function submitJobApplication(input: SubmitApplicationInput): Promi
 
   const id = makeSafeId('app');
   const trackingCode = generateTrackingCode();
-  const trimmedFull = input.fullName.trim().slice(0, 140);
+  const trimmedFull = (input.fullName || '').trim().slice(0, 140) || 'Applicant';
   const firstName = (trimmedFull.split(/\s+/)[0] || 'Applicant').slice(0, 60);
+  const normalizedEmail = (input.personalEmail || '').trim().toLowerCase().slice(0, 200);
+  const safePosition = (input.positionApplied || '').trim().slice(0, 120) || 'General Application';
+  const safePhone = (input.phone || '').trim().slice(0, 40);
+  const safeEmploymentType: EmploymentType = VALID_EMPLOYMENT_TYPES.has(input.employmentType)
+    ? input.employmentType
+    : 'Full-time';
+  const safeWorkSetup: WorkSetup = VALID_WORK_SETUPS.has(input.workSetup)
+    ? input.workSetup
+    : 'Remote';
+  const safeCurrency: PortalCurrency = VALID_CURRENCIES.has(input.salaryCurrency)
+    ? input.salaryCurrency
+    : 'BDT';
+  const safeSalary =
+    typeof input.expectedSalary === 'number' && Number.isFinite(input.expectedSalary)
+      ? Math.min(100000000, Math.max(0, input.expectedSalary))
+      : 0;
+
   const signedDate = new Date().toISOString().slice(0, 10);
-  const docKeys = input.docs.map((d) => d.docKey);
+  const safeDocs = (input.docs || []).filter((d) => d && VALID_DOC_KEYS.has(d.docKey));
+  const docKeys = Array.from(new Set(safeDocs.map((d) => d.docKey))).slice(0, 8);
+  const safeIdType = input.idType && VALID_ID_TYPES.has(input.idType) ? input.idType : undefined;
+  const safeIdTypes =
+    input.idTypes && input.idTypes.length > 0
+      ? Array.from(new Set(input.idTypes.filter((t) => VALID_ID_TYPES.has(t)))).slice(0, 3)
+      : undefined;
+  const safeSkills =
+    input.skills && input.skills.length > 0
+      ? input.skills
+          .map((s) => String(s).trim().slice(0, 80))
+          .filter(Boolean)
+          .slice(0, 30)
+      : undefined;
+
+  const emailHash = await hashApplicationEmail(normalizedEmail);
+  const emailStatusRef = doc(db, 'application_email_status', emailHash);
+
+  // Only create/update the email-hash pointer if none exists yet or the previous application was rejected.
+  // Prevents PERMISSION_DENIED when an applicant submits again while a prior application is still Pending.
+  let shouldWriteEmailStatus = true;
+  try {
+    const existingEmailStatus = await getDoc(emailStatusRef);
+    if (existingEmailStatus.exists()) {
+      const prev = existingEmailStatus.data() as ApplicationEmailStatusRecord;
+      shouldWriteEmailStatus = prev.status === 'Rejected';
+    }
+  } catch {
+    shouldWriteEmailStatus = false;
+  }
 
   const batch = writeBatch(db);
 
@@ -152,22 +239,22 @@ export async function submitJobApplication(input: SubmitApplicationInput): Promi
     nationality: input.nationality?.trim().slice(0, 80),
     bloodGroup: input.bloodGroup?.trim().slice(0, 16),
     maritalStatus: input.maritalStatus?.trim().slice(0, 32),
-    personalEmail: input.personalEmail.trim().toLowerCase().slice(0, 200),
-    phone: input.phone.trim().slice(0, 40),
+    personalEmail: normalizedEmail,
+    phone: safePhone,
     whatsapp: input.whatsapp?.trim().slice(0, 40),
     telegram: input.telegram?.trim().slice(0, 80),
     currentAddress: input.currentAddress?.trim().slice(0, 400),
     permanentAddress: input.permanentAddress?.trim().slice(0, 400),
     cityCountry: input.cityCountry?.trim().slice(0, 140),
-    positionApplied: input.positionApplied.trim().slice(0, 120),
+    positionApplied: safePosition,
     department: input.department?.trim().slice(0, 100),
-    employmentType: input.employmentType,
-    expectedSalary: Number.isFinite(input.expectedSalary) ? Math.max(0, input.expectedSalary) : 0,
-    salaryCurrency: input.salaryCurrency,
+    employmentType: safeEmploymentType,
+    expectedSalary: safeSalary,
+    salaryCurrency: safeCurrency,
     earliestStartDate: input.earliestStartDate?.trim().slice(0, 20),
     availabilitySchedule: input.availabilitySchedule?.trim().slice(0, 300),
     timezone: input.timezone?.trim().slice(0, 60),
-    workSetup: input.workSetup,
+    workSetup: safeWorkSetup,
     educationDegree: input.educationDegree?.trim().slice(0, 160),
     educationInstitution: input.educationInstitution?.trim().slice(0, 200),
     passingYear: input.passingYear?.trim().slice(0, 16),
@@ -178,10 +265,7 @@ export async function submitJobApplication(input: SubmitApplicationInput): Promi
     previousCompany: input.previousCompany?.trim().slice(0, 160),
     previousRole: input.previousRole?.trim().slice(0, 140),
     experienceSummary: input.experienceSummary?.trim().slice(0, 2000),
-    skills:
-      input.skills && input.skills.length > 0
-        ? input.skills.map((s) => s.trim()).filter(Boolean).slice(0, 30)
-        : undefined,
+    skills: safeSkills && safeSkills.length > 0 ? safeSkills : undefined,
     portfolioUrl: input.portfolioUrl?.trim().slice(0, 300),
     githubUrl: input.githubUrl?.trim().slice(0, 300),
     linkedinUrl: input.linkedinUrl?.trim().slice(0, 300),
@@ -196,9 +280,9 @@ export async function submitJobApplication(input: SubmitApplicationInput): Promi
     accountHolderName: input.accountHolderName?.trim().slice(0, 140),
     accountNumber: input.accountNumber?.trim().slice(0, 120),
     bankBranchRouting: input.bankBranchRouting?.trim().slice(0, 240),
-    idType: input.idType,
+    idType: safeIdType,
     idNumber: input.idNumber?.trim().slice(0, 80),
-    idTypes: input.idTypes && input.idTypes.length > 0 ? input.idTypes.slice(0, 3) : undefined,
+    idTypes: safeIdTypes && safeIdTypes.length > 0 ? safeIdTypes : undefined,
     nidNumber: input.nidNumber?.trim().slice(0, 80),
     passportNumber: input.passportNumber?.trim().slice(0, 80),
     licenseNumber: input.licenseNumber?.trim().slice(0, 80),
@@ -216,12 +300,24 @@ export async function submitJobApplication(input: SubmitApplicationInput): Promi
     trackingCode,
     appId: id,
     firstName,
-    positionApplied: input.positionApplied.trim().slice(0, 120),
+    positionApplied: safePosition,
     status: 'Pending',
     submittedAt: serverTimestamp(),
   });
 
-  for (const d of input.docs) {
+  if (shouldWriteEmailStatus) {
+    batch.set(emailStatusRef, {
+      emailHash,
+      appId: id,
+      trackingCode,
+      positionApplied: safePosition,
+      status: 'Pending',
+      submittedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  for (const d of safeDocs) {
     const docRef = doc(db, 'job_applications', id, 'documents', d.docKey);
     batch.set(docRef, {
       docKey: d.docKey,
@@ -237,23 +333,39 @@ export async function submitJobApplication(input: SubmitApplicationInput): Promi
   try {
     await batch.commit();
   } catch (error) {
-    console.error('Job application batch commit failed:', error);
-    const message =
-      error instanceof Error && error.message.toLowerCase().includes('permission')
-        ? 'Submission was rejected by server validation. Please double-check required fields and photo sizes.'
-        : error instanceof Error
-          ? error.message
-          : 'Unable to submit your application right now. Please try again.';
+    const errCode = (error as { code?: string })?.code || '';
+    console.error('Job application batch commit failed:', {
+      code: errCode,
+      message: error instanceof Error ? error.message : String(error),
+      schemaCheck: {
+        keyCount: Object.keys(payload).length,
+        docCount: safeDocs.length,
+        docKeys,
+        employmentType: safeEmploymentType,
+        workSetup: safeWorkSetup,
+        salaryCurrency: safeCurrency,
+        declarationAccepted: Boolean(input.declarationAccepted),
+        shouldWriteEmailStatus,
+      },
+    });
+    const isPermission =
+      errCode === 'permission-denied' ||
+      (error instanceof Error && error.message.toLowerCase().includes('permission'));
+    const message = isPermission
+      ? safeDocs.length > 0
+        ? 'Could not submit your application. Please double-check your details and uploaded file sizes, then try again.'
+        : 'Could not submit your application due to a server validation error. Please refresh the page and try again.'
+      : error instanceof Error
+        ? error.message
+        : 'Unable to submit your application right now. Please try again.';
     throw new Error(message);
   }
 
-  // Note: unauthenticated visitors cannot create admin notifications under RBAC rules.
-  // Admin sidebar subscribes live to job_applications for instant pending badge updates!
   return { id, trackingCode, firstName, signedDate, docKeys };
 }
 
 /**
- * Zero-PII exact-code status lookup for applicants on /apply?track=...
+ * Zero-PII exact-code status lookup for applicants on /apply/form?track=...
  */
 export async function lookupApplicationStatus(
   rawCode: string
@@ -266,6 +378,24 @@ export async function lookupApplicationStatus(
   const snap = await getDoc(doc(db, 'application_status', code));
   if (!snap.exists()) return null;
   return snap.data() as ApplicationStatusRecord;
+}
+
+/**
+ * Zero-PII exact email-hash lookup used on /employee/login so applicants see
+ * their Pending / Under Review / Rejected status before Admin approves their Gmail.
+ */
+export async function lookupApplicationStatusByEmail(
+  rawEmail: string
+): Promise<ApplicationEmailStatusRecord | null> {
+  if (!db || !rawEmail.trim()) return null;
+  try {
+    const emailHash = await hashApplicationEmail(rawEmail);
+    const snap = await getDoc(doc(db, 'application_email_status', emailHash));
+    if (!snap.exists()) return null;
+    return snap.data() as ApplicationEmailStatusRecord;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -307,7 +437,7 @@ export async function fetchApplicationDocuments(appId: string): Promise<Applicat
 
 /**
  * Admin update for status changes (Under Review, Accepted, Rejected) with atomic sync
- * to the non-PII application_status/{trackingCode} record.
+ * to both application_status/{trackingCode} and application_email_status/{emailHash}.
  */
 export async function updateApplicationDecision(params: {
   app: JobApplicationRecord;
@@ -348,6 +478,20 @@ export async function updateApplicationDecision(params: {
   batch.update(appRef, appPatch);
   batch.update(statusRef, statusPatch);
 
+  if (params.app.personalEmail) {
+    const emailHash = await hashApplicationEmail(params.app.personalEmail);
+    const emailStatusRef = doc(db, 'application_email_status', emailHash);
+    batch.set(emailStatusRef, {
+      emailHash,
+      appId: params.app.id,
+      trackingCode: params.app.trackingCode,
+      positionApplied: (params.app.positionApplied || 'General Application').trim().slice(0, 120),
+      status: params.status,
+      submittedAt: params.app.createdAt || serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+
   try {
     await batch.commit();
   } catch (error) {
@@ -368,7 +512,8 @@ export async function updateApplicationDecision(params: {
 }
 
 /**
- * Admin cleanup: deletes application, its verification documents, and public status record.
+ * Admin cleanup: deletes application, its verification documents, public status record,
+ * and matching SHA-256 email-hash lookup record.
  */
 export async function deleteJobApplication(app: JobApplicationRecord): Promise<void> {
   if (!db) return;
@@ -380,6 +525,19 @@ export async function deleteJobApplication(app: JobApplicationRecord): Promise<v
     }
     batch.delete(doc(db, 'job_applications', app.id));
     batch.delete(doc(db, 'application_status', app.trackingCode));
+
+    if (app.personalEmail) {
+      const emailHash = await hashApplicationEmail(app.personalEmail);
+      const emailStatusRef = doc(db, 'application_email_status', emailHash);
+      const emailStatusSnap = await getDoc(emailStatusRef);
+      if (
+        emailStatusSnap.exists() &&
+        (emailStatusSnap.data() as ApplicationEmailStatusRecord).appId === app.id
+      ) {
+        batch.delete(emailStatusRef);
+      }
+    }
+
     await batch.commit();
   } catch {
     // Best-effort fallback deleting main record
