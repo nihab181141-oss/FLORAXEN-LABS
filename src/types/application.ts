@@ -97,16 +97,16 @@ export interface JobApplicationRecord {
   accountNumber?: string;
   bankBranchRouting?: string;
 
-  // Step 5: Identity & Declaration (at least 1 of NID / Passport / Driving License required; all 3 allowed)
-  idType: IdDocumentType;
-  idNumber: string;
+  // Step 5: Identity & Declaration (all optional — recommended for faster management review)
+  idType?: IdDocumentType;
+  idNumber?: string;
   idTypes?: IdDocumentType[];
   nidNumber?: string;
   passportNumber?: string;
   licenseNumber?: string;
   docKeys: ApplicationDocKey[];
   declarationAccepted: boolean;
-  signedName: string;
+  signedName?: string;
   signedDate: string;
 
   // Admin Review Metadata

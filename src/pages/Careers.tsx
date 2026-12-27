@@ -120,15 +120,15 @@ export default function Careers() {
               While we do not have fixed scheduled openings posted right now, we actively review portfolios, GitHub profiles, and automation demos year-round.
             </p>
             <div className="flex flex-wrap justify-center items-center gap-3">
-              <a
-                href="mailto:floraxenlabs@gmail.com?subject=General%20Application%20%E2%80%94%20Floraxen%20Labs"
+              <Link
+                to="/apply"
                 className="studio-btn-lime"
               >
-                <span>Send General Application</span>
+                <span>Apply Online Now</span>
                 <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </span>
-              </a>
+              </Link>
               <Link
                 to="/about"
                 className="studio-btn-white"

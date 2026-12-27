@@ -28,7 +28,8 @@ import {
   User,
   X,
 } from 'lucide-react';
-import Logo from '@/components/Logo';
+import { motion } from 'motion/react';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import Seo from '@/components/Seo';
 import {
   BTN_ACCENT,
@@ -422,18 +423,19 @@ interface ReceiptData {
   expectedSalary: number;
   salaryCurrency: PortalCurrency;
   workSetup: WorkSetup;
-  idType: IdDocumentType;
+  idType?: IdDocumentType;
   idTypes: IdDocumentType[];
   docKeys: ApplicationDocKey[];
-  signedName: string;
+  signedName?: string;
   signedDate: string;
 }
 
 export default function ApplyEmployee() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTrack = searchParams.get('track') || '';
+  const initialMode = searchParams.get('mode') === 'track' || Boolean(initialTrack) ? 'track' : 'apply';
 
-  const [mode, setMode] = useState<'apply' | 'track'>(initialTrack ? 'track' : 'apply');
+  const [mode, setMode] = useState<'apply' | 'track'>(initialMode);
   const [step, setStep] = useState<number>(1);
   const [form, setForm] = useState<DraftFormState>(() => ({ ...INITIAL_FORM, ...loadSafeDraft() }));
   const [skillInput, setSkillInput] = useState('');
@@ -720,46 +722,8 @@ export default function ApplyEmployee() {
         errs.push('Please enter your expected monthly salary (0 or higher).');
       }
     }
-    if (targetStep === 5) {
-      if (completedIdTypes.length === 0 && !nidStarted && !passportStarted && !licenseStarted) {
-        errs.push(
-          'Please complete at least ONE identity document (NID, Passport, or Driving License) with its number and clear photo(s).'
-        );
-      } else {
-        if (nidStarted && !nidComplete) {
-          errs.push(
-            'NID Card is incomplete — please enter the NID number (min 3 characters) and upload both Front & Back photos, or click Clear on NID.'
-          );
-        }
-        if (passportStarted && !passportComplete) {
-          errs.push(
-            'Passport is incomplete — please enter the Passport number (min 3 characters) and upload the Bio Page photo, or click Clear on Passport.'
-          );
-        }
-        if (licenseStarted && !licenseComplete) {
-          errs.push(
-            'Driving License is incomplete — please enter the License number (min 3 characters) and upload both Front & Back photos, or click Clear on Driving License.'
-          );
-        }
-        if (completedIdTypes.length === 0) {
-          errs.push(
-            'Please finish at least ONE identity document (NID, Passport, or Driving License) to submit.'
-          );
-        }
-      }
-      if (!docs.portrait_photo) {
-        errs.push('Please upload a recent portrait / headshot photo.');
-      }
-      if (!form.declarationAccepted) {
-        errs.push('Please check the declaration box confirming your information is accurate.');
-      }
-      if (form.signedName.trim().length < 2) {
-        errs.push('Please type your legal name in the signature confirmation field.');
-      }
-      if (sigMode === 'draw' && !hasDrawnSig) {
-        errs.push('Please draw your signature in the signature box (or switch to Type Legal Name).');
-      }
-    }
+    // Step 5 (ID verification, portrait photo, declaration, and signature) is intentionally optional
+    // so candidates can apply immediately while still being encouraged to add them for faster review.
     return errs;
   };
 
@@ -813,29 +777,36 @@ export default function ApplyEmployee() {
     setSubmitting(true);
 
     try {
-      let signatureDoc: UploadedDraftDoc;
-      if (sigMode === 'draw' && canvasRef.current) {
-        signatureDoc = exportSignatureCanvas(canvasRef.current, form.signedName);
-      } else {
-        signatureDoc = renderTypedSignature(form.signedName);
+      let signatureDoc: UploadedDraftDoc | null = null;
+      if (sigMode === 'draw' && hasDrawnSig && canvasRef.current) {
+        signatureDoc = exportSignatureCanvas(canvasRef.current, form.signedName.trim() || form.fullName.trim());
+      } else if (sigMode === 'type' && form.signedName.trim().length >= 2) {
+        signatureDoc = renderTypedSignature(form.signedName.trim());
       }
 
-      const primaryIdType: IdDocumentType = completedIdTypes[0] || 'NID';
+      const providedIdTypes: IdDocumentType[] = [];
+      if (form.nidNumber.trim() || docs.nid_front || docs.nid_back) providedIdTypes.push('NID');
+      if (form.passportNumber.trim() || docs.passport_photo) providedIdTypes.push('Passport');
+      if (form.licenseNumber.trim() || docs.license_front || docs.license_back) providedIdTypes.push('Driving License');
+
+      const primaryIdType: IdDocumentType | undefined = completedIdTypes[0] || providedIdTypes[0];
       const primaryIdNumber =
         primaryIdType === 'NID'
           ? form.nidNumber.trim()
           : primaryIdType === 'Passport'
             ? form.passportNumber.trim()
-            : form.licenseNumber.trim();
+            : primaryIdType === 'Driving License'
+              ? form.licenseNumber.trim()
+              : '';
 
       const payloadDocs: UploadedDraftDoc[] = [
-        ...(nidComplete && docs.nid_front && docs.nid_back ? [docs.nid_front, docs.nid_back] : []),
-        ...(passportComplete && docs.passport_photo ? [docs.passport_photo] : []),
-        ...(licenseComplete && docs.license_front && docs.license_back
-          ? [docs.license_front, docs.license_back]
-          : []),
-        docs.portrait_photo!,
-        signatureDoc,
+        ...(docs.nid_front ? [docs.nid_front] : []),
+        ...(docs.nid_back ? [docs.nid_back] : []),
+        ...(docs.passport_photo ? [docs.passport_photo] : []),
+        ...(docs.license_front ? [docs.license_front] : []),
+        ...(docs.license_back ? [docs.license_back] : []),
+        ...(docs.portrait_photo ? [docs.portrait_photo] : []),
+        ...(signatureDoc ? [signatureDoc] : []),
         ...(docs.cv_file ? [docs.cv_file] : []),
       ];
 
@@ -891,12 +862,13 @@ export default function ApplyEmployee() {
         accountNumber: form.accountNumber,
         bankBranchRouting: form.bankBranchRouting,
         idType: primaryIdType,
-        idNumber: primaryIdNumber,
-        idTypes: completedIdTypes,
-        nidNumber: nidComplete ? form.nidNumber.trim() : undefined,
-        passportNumber: passportComplete ? form.passportNumber.trim() : undefined,
-        licenseNumber: licenseComplete ? form.licenseNumber.trim() : undefined,
-        signedName: form.signedName,
+        idNumber: primaryIdNumber || undefined,
+        idTypes: completedIdTypes.length > 0 ? completedIdTypes : providedIdTypes.length > 0 ? providedIdTypes : undefined,
+        nidNumber: form.nidNumber.trim() || undefined,
+        passportNumber: form.passportNumber.trim() || undefined,
+        licenseNumber: form.licenseNumber.trim() || undefined,
+        declarationAccepted: Boolean(form.declarationAccepted),
+        signedName: form.signedName.trim() || undefined,
         docs: payloadDocs,
       });
 
@@ -920,9 +892,9 @@ export default function ApplyEmployee() {
         salaryCurrency: form.salaryCurrency,
         workSetup: form.workSetup,
         idType: primaryIdType,
-        idTypes: completedIdTypes,
+        idTypes: completedIdTypes.length > 0 ? completedIdTypes : providedIdTypes,
         docKeys: result.docKeys,
-        signedName: form.signedName.trim(),
+        signedName: form.signedName.trim() || undefined,
         signedDate: result.signedDate,
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -964,13 +936,15 @@ export default function ApplyEmployee() {
   };
 
   const trackUrlFor = (code: string) =>
-    `${CONTACT_INFO.websiteUrl}/apply?track=${encodeURIComponent(code)}`;
+    `${CONTACT_INFO.websiteUrl}/apply/form?track=${encodeURIComponent(code)}`;
 
   const switchToTrack = (code?: string) => {
     setMode('track');
     if (code) {
       setSearchParams({ track: code });
       void runStatusLookup(code);
+    } else {
+      setSearchParams({ mode: 'track' });
     }
   };
 
@@ -979,36 +953,74 @@ export default function ApplyEmployee() {
     setSearchParams({});
   };
 
+  const applyBreadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${CONTACT_INFO.websiteUrl}/` },
+      { '@type': 'ListItem', position: 2, name: 'Careers', item: `${CONTACT_INFO.websiteUrl}/careers` },
+      { '@type': 'ListItem', position: 3, name: 'Apply', item: `${CONTACT_INFO.websiteUrl}/apply` },
+      { '@type': 'ListItem', position: 4, name: 'Application Form', item: `${CONTACT_INFO.websiteUrl}/apply/form` },
+    ],
+  };
+
   return (
-    <div className="min-h-[100dvh] bg-[#F4F9FD] text-heading font-sans flex flex-col overflow-x-clip">
+    <>
       <Seo
-        title="Apply to Join Floraxen Labs"
-        description="Submit your confidential employment application and track your hiring status at Floraxen Labs."
-        path="/apply"
-        noindex
+        title="Employee Application Form | Floraxen Labs"
+        description="Complete the 5-step Floraxen Labs employee application form, upload any one verification ID, receive your PDF receipt, and track review status live."
+        keywords="Floraxen Labs application form, apply as employee form, submit job application, check application status, remote jobs form"
+        path="/apply/form"
+        jsonLd={applyBreadcrumbJsonLd}
       />
 
-      {/* Minimal standalone header (unlisted page — no public navbar/footer) */}
-      <header className="bg-gradient-to-r from-[#075985] via-[#0369A1] to-[#0284C7] text-white border-b border-sky-400/20 pt-[env(safe-area-inset-top)]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <Logo className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" light />
-            <div className="hidden min-[420px]:block border-l border-white/25 pl-3 min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-sky-100/90 leading-none">
-                Hiring Portal
-              </p>
-              <p className="text-xs font-extrabold text-white truncate mt-0.5">
-                Employee Application
-              </p>
-            </div>
-          </div>
+      {/* Signature Floraxen Labs sky-hero-compact header matching all public pages */}
+      <section className="relative pt-24 pb-11 sm:pt-28 sm:pb-14 overflow-hidden sky-hero-compact text-white text-center">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <Breadcrumbs
+            items={[
+              { label: 'Careers', to: '/careers' },
+              { label: 'Apply', to: '/apply' },
+              { label: mode === 'track' ? 'Status Tracker' : 'Application Form' },
+            ]}
+            light
+            className="mb-4"
+          />
 
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="inline-flex rounded-xl bg-white/15 p-1 border border-white/20">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+          >
+            <h1 className="font-sugo text-[2.65rem] sm:text-6xl lg:text-[4.25rem] font-black uppercase leading-[0.9] tracking-tight mb-3.5 [text-wrap:balance] text-white max-w-4xl mx-auto">
+              {mode === 'track' ? (
+                <>
+                  Check your{' '}
+                  <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
+                    status
+                  </span>
+                </>
+              ) : (
+                <>
+                  Apply as an{' '}
+                  <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
+                    employee
+                  </span>
+                </>
+              )}
+            </h1>
+            <p className="text-sm sm:text-base lg:text-lg text-sky-50/95 font-medium leading-relaxed max-w-2xl mx-auto">
+              {mode === 'track'
+                ? 'Enter the tracking code shown after submitting your application. For your privacy, only non-sensitive decision status is displayed.'
+                : 'Submit your official employee application to join our remote-first AI automation, engineering, design, and growth team.'}
+            </p>
+
+            {/* Clean mode switcher matching studio controls */}
+            <div className="mt-6 inline-flex items-center rounded-full bg-white/15 p-1 border border-white/25 backdrop-blur-xs">
               <button
                 type="button"
                 onClick={switchToApply}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer min-h-[34px] ${
+                className={`px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer min-h-[40px] ${
                   mode === 'apply'
                     ? 'bg-[#CEFB3D] text-heading shadow-xs'
                     : 'text-white hover:bg-white/10'
@@ -1019,7 +1031,7 @@ export default function ApplyEmployee() {
               <button
                 type="button"
                 onClick={() => switchToTrack()}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer min-h-[34px] ${
+                className={`px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer min-h-[40px] ${
                   mode === 'track'
                     ? 'bg-[#CEFB3D] text-heading shadow-xs'
                     : 'text-white hover:bg-white/10'
@@ -1028,33 +1040,24 @@ export default function ApplyEmployee() {
                 Check Status
               </button>
             </div>
-
-            <Link
-              to="/employee/login"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-colors min-h-[40px] whitespace-nowrap"
-            >
-              Employee Login
-            </Link>
-          </div>
+          </motion.div>
         </div>
-      </header>
+      </section>
 
-      <main className="flex-1 w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
+      <section className="py-10 sm:py-14 bg-[#F4F9FD] text-heading font-sans overflow-x-clip">
+        <div className="w-full max-w-4xl mx-auto px-3.5 sm:px-6">
         {/* STATUS TRACKER VIEW */}
         {mode === 'track' && (
           <div className="space-y-6">
             <div className="text-center max-w-xl mx-auto">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0284C7] mb-1">
-                Application Status Tracker
-              </p>
-              <h1 className="font-sugo text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.95]">
-                Check Your{' '}
+              <h2 className="font-sugo text-2xl sm:text-4xl font-black uppercase text-heading leading-[0.95]">
+                Application Status{' '}
                 <span className="font-kage lowercase italic text-[#0284C7] tracking-normal">
-                  status
+                  tracker
                 </span>
-              </h1>
+              </h2>
               <p className="text-xs sm:text-sm text-body mt-2">
-                Enter the tracking code shown after submitting your application. For your privacy, only non-sensitive decision status is displayed.
+                Look up your review stage using the unique code issued on your confirmation receipt.
               </p>
             </div>
 
@@ -1223,9 +1226,9 @@ export default function ApplyEmployee() {
                 <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-100">
                   Submission Confirmed
                 </p>
-                <h1 className="font-sugo text-3xl sm:text-5xl font-black uppercase mt-1 leading-none">
+                <h2 className="font-sugo text-3xl sm:text-5xl font-black uppercase mt-1 leading-none">
                   Application Received
-                </h1>
+                </h2>
                 <p className="text-xs sm:text-sm text-sky-100 mt-2 max-w-md mx-auto">
                   Thank you, <strong className="text-white">{receipt.fullName}</strong>. Your documents are securely stored for management review only.
                 </p>
@@ -1279,9 +1282,9 @@ export default function ApplyEmployee() {
                     </p>
                   </div>
                   <div className="rounded-xl border border-slate-200 p-3">
-                    <p className="text-slate-500 font-semibold">ID Document(s) Verified</p>
+                    <p className="text-slate-500 font-semibold">ID Document(s) Attached</p>
                     <p className="font-bold text-heading mt-0.5">
-                      {receipt.idTypes.length > 0 ? receipt.idTypes.join(', ') : receipt.idType}
+                      {receipt.idTypes.length > 0 ? receipt.idTypes.join(', ') : receipt.idType || 'Skipped (Optional)'}
                     </p>
                   </div>
                   <div className="rounded-xl border border-slate-200 p-3">
@@ -1316,20 +1319,17 @@ export default function ApplyEmployee() {
         {/* APPLICATION FORM WIZARD */}
         {mode === 'apply' && !receipt && (
           <div ref={formTopRef} className="space-y-6 scroll-mt-4">
-            {/* Hero Intro */}
+            {/* Form Section Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0284C7] mb-1">
-                  Confidential Onboarding Form
-                </p>
-                <h1 className="font-sugo text-3xl min-[400px]:text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.94]">
-                  Apply as an{' '}
+                <h2 className="font-sugo text-2xl min-[400px]:text-3xl sm:text-4xl font-black uppercase text-heading leading-[0.95]">
+                  Complete Your{' '}
                   <span className="font-kage lowercase italic text-[#0284C7] tracking-normal">
-                    employee
+                    application
                   </span>
-                </h1>
-                <p className="text-xs sm:text-sm text-body mt-2 max-w-2xl">
-                  Complete all sections carefully and upload clear verification photos. Large phone photos are automatically resized so uploads succeed without errors.
+                </h2>
+                <p className="text-xs sm:text-sm text-body mt-1.5 max-w-2xl">
+                  Fill in the basics to apply right away. Verification documents, portrait photo, and signature in Step 5 are completely optional — recommended for a faster response from management.
                 </p>
               </div>
               <button
@@ -2233,17 +2233,22 @@ export default function ApplyEmployee() {
                   </div>
                 )}
 
-                {/* STEP 5: IDENTITY VERIFICATION (ANY 1 REQUIRED; ALL 3 OPTIONAL & ALLOWED) */}
+                {/* STEP 5: IDENTITY VERIFICATION & SIGNATURE (ALL OPTIONAL — RECOMMENDED FOR FASTER RESPONSE) */}
                 {step === 5 && (
                   <div className="space-y-6">
                     <div className="border-b border-slate-100 pb-3">
-                      <h2 className="font-krisha text-2xl text-heading">Identity Verification & Signature</h2>
+                      <h2 className="font-krisha text-2xl text-heading">
+                        Identity Verification &amp; Signature{' '}
+                        <span className="font-sans text-xs font-bold text-[#0284C7] uppercase tracking-wider ml-1.5">
+                          (Optional)
+                        </span>
+                      </h2>
                       <p className="text-xs text-slate-500 mt-0.5">
-                        All identity documents are strictly private and visible only to the company owner. Even large smartphone photos are auto-optimized cleanly.
+                        Everything on this step is optional — you can submit your application without these items. Uploading them is recommended for a faster response from management.
                       </p>
                     </div>
 
-                    {/* Clear At-Least-One Notice Banner */}
+                    {/* Clear Optional & Recommended Banner */}
                     <div
                       className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                         completedIdTypes.length > 0
@@ -2253,27 +2258,28 @@ export default function ApplyEmployee() {
                     >
                       <div className="min-w-0">
                         <p className="text-xs sm:text-sm font-extrabold">
-                          Provide at least ONE valid ID — NID, Passport, OR Driving License
+                          Optional — Recommended for a faster response from management
                         </p>
                         <p className="text-[11px] sm:text-xs opacity-80 mt-0.5">
-                          Each option below is individually optional. Submit just <strong>one</strong>, any <strong>two</strong>, or all <strong>three</strong> if you prefer.
+                          You can apply right now without uploading IDs, portrait photo, or signature. All uploaded documents are strictly private and visible only to company management.
                         </p>
                       </div>
                       <span
                         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 self-start sm:self-center ${
                           completedIdTypes.length > 0
                             ? 'bg-emerald-600 text-white'
-                            : 'bg-amber-100 text-amber-900 border border-amber-200'
+                            : 'bg-[#E0F2FE] text-[#075985] border border-sky-200'
                         }`}
                       >
                         {completedIdTypes.length > 0 ? (
                           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                         ) : (
-                          <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                          <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                         )}
                         <span>
-                          {completedIdTypes.length} of 3 ready
-                          {completedIdTypes.length === 0 ? ' (min 1 needed)' : ''}
+                          {completedIdTypes.length > 0
+                            ? `${completedIdTypes.length} of 3 ready`
+                            : 'Optional · Recommended'}
                         </span>
                       </span>
                     </div>
@@ -2597,12 +2603,13 @@ export default function ApplyEmployee() {
                       </div>
                     </div>
 
-                    {/* Required Portrait / Headshot Photo */}
+                    {/* Optional Portrait / Headshot Photo */}
                     <div className="max-w-md">
                       <PhotoUploadTile
                         docKey="portrait_photo"
                         title="Recent Portrait / Headshot"
-                        hint="A clear, well-lit photo of your face (required for your profile)."
+                        hint="Optional — recommended for a faster response from management."
+                        required={false}
                         doc={docs.portrait_photo}
                         processing={processingDocs.portrait_photo}
                         error={docErrors.portrait_photo}
@@ -2614,7 +2621,10 @@ export default function ApplyEmployee() {
                     {/* Digital Declaration & Signature Pad */}
                     <div className="rounded-2xl border border-slate-200 bg-[#F4F9FD] p-4 sm:p-5 space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-sm font-extrabold text-heading">Digital Declaration & Signature</h3>
+                        <h3 className="text-sm font-extrabold text-heading">
+                          Digital Declaration &amp; Signature{' '}
+                          <span className="text-xs font-semibold text-slate-500">(Optional)</span>
+                        </h3>
                         <div className="inline-flex rounded-xl bg-white border border-slate-200 p-1">
                           <button
                             type="button"
@@ -2647,22 +2657,21 @@ export default function ApplyEmployee() {
                           className="w-4 h-4 mt-0.5 accent-[#0284C7] shrink-0"
                         />
                         <span>
-                          I hereby declare that all information and identity documents submitted in this application are true, complete, and genuinely mine. I authorize Floraxen Labs management to verify these details strictly for hiring and onboarding purposes.
+                          I hereby declare that all information and identity documents submitted in this application are true, complete, and genuinely mine. I authorize Floraxen Labs management to verify these details strictly for hiring and onboarding purposes. <span className="text-slate-500 font-medium">(Optional — recommended)</span>
                         </span>
                       </label>
 
                       <div>
                         <label htmlFor="signedName" className={LABEL_CLASS}>
-                          Full Legal Name (Signature Confirmation) <span className="text-red-600">*</span>
+                          Full Legal Name (Signature Confirmation) <span className="text-slate-400 font-normal">(Optional)</span>
                         </label>
                         <input
                           id="signedName"
                           type="text"
-                          required
                           maxLength={140}
                           value={form.signedName}
                           onChange={(e) => updateField('signedName', e.target.value)}
-                          placeholder="Type your full legal name"
+                          placeholder="Type your full legal name (optional)"
                           className={INPUT_CLASS}
                         />
                       </div>
@@ -2671,7 +2680,7 @@ export default function ApplyEmployee() {
                         <div className="space-y-2">
                           <div className="flex items-center justify-between text-xs">
                             <span className="font-bold text-slate-700">
-                              Draw your signature below <span className="text-red-600">*</span>
+                              Draw your signature below <span className="text-slate-400 font-normal">(Optional)</span>
                             </span>
                             <button
                               type="button"
@@ -2745,7 +2754,7 @@ export default function ApplyEmployee() {
                         <div className="rounded-xl bg-[#F4F9FD] p-2.5">
                           <p className="text-slate-500">ID Verification</p>
                           <p className="font-bold text-heading truncate">
-                            {completedIdTypes.length > 0 ? completedIdTypes.join(', ') : 'None yet (min 1)'}
+                            {completedIdTypes.length > 0 ? completedIdTypes.join(', ') : 'Optional (can skip)'}
                           </p>
                         </div>
                         <div className="rounded-xl bg-[#F4F9FD] p-2.5">
@@ -2762,7 +2771,7 @@ export default function ApplyEmployee() {
                             ]
                               .filter(Boolean)
                               .length}{' '}
-                            uploaded + Signature
+                            uploaded{(sigMode === 'draw' && hasDrawnSig) || (sigMode === 'type' && form.signedName.trim().length >= 2) ? ' + Signature' : ''}
                           </p>
                         </div>
                       </div>
@@ -2819,11 +2828,23 @@ export default function ApplyEmployee() {
             </form>
           </div>
         )}
-      </main>
 
-      <footer className="border-t border-slate-200 bg-white py-4 px-4 text-center text-[11px] text-slate-500">
-        Floraxen Labs · Confidential Application Portal · All uploaded verification documents are restricted strictly to company management.
-      </footer>
-    </div>
+          {/* Subtle contextual links for applicants & existing team members */}
+          <div className="mt-8 rounded-2xl border border-slate-200/90 bg-white px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+            <p className="text-body text-center sm:text-left">
+              <strong className="text-heading">Confidential handling:</strong> All uploaded verification documents are encrypted and restricted strictly to Floraxen Labs management.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-4 shrink-0 font-bold">
+              <Link to="/careers" className="text-[#0284C7] hover:underline whitespace-nowrap">
+                Explore Careers
+              </Link>
+              <Link to="/employee/login" className="text-heading hover:text-[#0284C7] whitespace-nowrap">
+                Employee Login
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

@@ -101,13 +101,14 @@ export interface SubmitApplicationInput {
   accountHolderName?: string;
   accountNumber?: string;
   bankBranchRouting?: string;
-  idType: JobApplicationRecord['idType'];
-  idNumber: string;
+  idType?: JobApplicationRecord['idType'];
+  idNumber?: string;
   idTypes?: JobApplicationRecord['idTypes'];
   nidNumber?: string;
   passportNumber?: string;
   licenseNumber?: string;
-  signedName: string;
+  declarationAccepted?: boolean;
+  signedName?: string;
   docs: UploadedDraftDoc[];
 }
 
@@ -196,14 +197,14 @@ export async function submitJobApplication(input: SubmitApplicationInput): Promi
     accountNumber: input.accountNumber?.trim().slice(0, 120),
     bankBranchRouting: input.bankBranchRouting?.trim().slice(0, 240),
     idType: input.idType,
-    idNumber: input.idNumber.trim().slice(0, 80),
+    idNumber: input.idNumber?.trim().slice(0, 80),
     idTypes: input.idTypes && input.idTypes.length > 0 ? input.idTypes.slice(0, 3) : undefined,
     nidNumber: input.nidNumber?.trim().slice(0, 80),
     passportNumber: input.passportNumber?.trim().slice(0, 80),
     licenseNumber: input.licenseNumber?.trim().slice(0, 80),
     docKeys,
-    declarationAccepted: true,
-    signedName: input.signedName.trim().slice(0, 140),
+    declarationAccepted: Boolean(input.declarationAccepted),
+    signedName: input.signedName?.trim().slice(0, 140),
     signedDate,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),

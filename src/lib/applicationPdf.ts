@@ -76,7 +76,7 @@ export function generateApplicationReceiptPdf(
 ): void {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const baseUrl = (siteOrigin || CONTACT_INFO.websiteUrl).replace(/\/+$/, '');
-  const trackUrl = `${baseUrl}/apply?track=${encodeURIComponent(application.trackingCode)}`;
+  const trackUrl = `${baseUrl}/apply/form?track=${encodeURIComponent(application.trackingCode)}`;
 
   drawBrandHeader(doc, 'APPLICATION SUBMISSION RECEIPT', 'Talent & Hiring Operations');
 
@@ -128,9 +128,9 @@ export function generateApplicationReceiptPdf(
       ['Expected Salary', formatMoney(application.expectedSalary, application.salaryCurrency)],
       ['Contact Email', application.personalEmail],
       ['Phone', application.phone],
-      ['ID Verification Type(s)', (application.idTypes && application.idTypes.length > 0 ? application.idTypes.join(', ') : application.idType)],
-      ['Uploaded Documents', application.docKeys.map((k) => DOC_LABELS[k] || k).join(', ')],
-      ['Signed By', `${application.signedName} (${application.signedDate})`],
+      ['ID Verification Type(s)', (application.idTypes && application.idTypes.length > 0 ? application.idTypes.join(', ') : application.idType || 'Not provided (Optional)')],
+      ['Uploaded Documents', application.docKeys.length > 0 ? application.docKeys.map((k) => DOC_LABELS[k] || k).join(', ') : 'None attached (Optional)'],
+      ['Signed By', application.signedName ? `${application.signedName} (${application.signedDate})` : `Not signed (${application.signedDate})`],
     ],
   });
 

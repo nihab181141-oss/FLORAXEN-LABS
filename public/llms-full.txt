@@ -33,7 +33,8 @@
 - [Contact](https://floraxen-labs.vercel.app/contact): Contact Floraxen Labs via email or WhatsApp to discuss AI automation, voice agents, custom website development, branding, or partnership inquiries.
 - [Blog & Insights](https://floraxen-labs.vercel.app/blog): Read practical guides from Floraxen Labs on autonomous AI agents, customer support automation, ROI calculations, and Make vs Zapier workflows.
 - [Careers](https://floraxen-labs.vercel.app/careers): Explore remote-first career opportunities at Floraxen Labs in AI automation, voice systems, full-stack web engineering, design, and client growth.
-- [Apply as Employee](https://floraxen-labs.vercel.app/apply): Submit your official employee application to Floraxen Labs with portfolio, CV, verification ID, and availability details. Track your review status online.
+- [Apply as Employee](https://floraxen-labs.vercel.app/apply): Learn how hiring works at Floraxen Labs, explore open departments, review requirements, and apply online to join our remote-first AI automation and digital engineering team.
+- [Employee Application Form](https://floraxen-labs.vercel.app/apply/form): Complete the 5-step Floraxen Labs employee application form, upload any one verification ID, receive your PDF receipt, and track review status live.
 - [HTML Sitemap](https://floraxen-labs.vercel.app/sitemap): Browse the complete directory of Floraxen Labs services, AI automation guides, pricing, live projects, case studies, and partner programs.
 
 ## Blog Guides

@@ -231,11 +231,11 @@ export default function ProjectsManager() {
             </span>
           </h1>
           <p className="text-sm text-body mt-2 max-w-2xl">
-            Add unlimited client builds, verify automatic live previews across desktop and mobile, upload fallback thumbnails, and reorder your public{' '}
+            Add unlimited client builds, verify automatic live previews across desktop and mobile, and reorder your public{' '}
             <Link to="/projects" target="_blank" rel="noopener noreferrer" className="font-bold text-[#0284C7] hover:underline">
               /projects
             </Link>{' '}
-            showcase in real time.
+            showcase anytime — new projects always appear at the top by default.
           </p>
         </div>
 
@@ -794,7 +794,7 @@ export default function ProjectsManager() {
       <ProjectFormModal
         isOpen={formOpen}
         project={editingProject}
-        nextDisplayOrder={projects.length}
+        nextDisplayOrder={0}
         onClose={() => {
           setFormOpen(false);
           setEditingProject(null);

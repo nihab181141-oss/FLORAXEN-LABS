@@ -414,7 +414,7 @@ export default function ApplicationsManager() {
 
       const notesParts = [
         `Hired from Application ${selectedApp.trackingCode}`,
-        `ID Verified: ${verifiedIdsSummary.length > 0 ? verifiedIdsSummary.join(' | ') : `${selectedApp.idType} (${selectedApp.idNumber})`}`,
+        `ID Verified: ${verifiedIdsSummary.length > 0 ? verifiedIdsSummary.join(' | ') : selectedApp.idType && selectedApp.idNumber ? `${selectedApp.idType} (${selectedApp.idNumber})` : 'Not provided (Optional)'}`,
         selectedApp.educationDegree
           ? `Education: ${selectedApp.educationDegree}${selectedApp.educationInstitution ? ` — ${selectedApp.educationInstitution}` : ''}${selectedApp.passingYear ? ` (${selectedApp.passingYear})` : ''}`
           : '',
@@ -602,7 +602,7 @@ export default function ApplicationsManager() {
   };
 
   const buildRejectionShareMessage = (r: RejectionSummary) => {
-    const statusUrl = `${CONTACT_INFO.websiteUrl}/apply?track=${encodeURIComponent(r.app.trackingCode)}`;
+    const statusUrl = `${CONTACT_INFO.websiteUrl}/apply/form?track=${encodeURIComponent(r.app.trackingCode)}`;
     return [
       `Hello ${r.app.fullName},`,
       ``,
@@ -650,7 +650,7 @@ export default function ApplicationsManager() {
         eyebrow="Talent & Onboarding"
         title="Job"
         accent="applications"
-        subtitle="Review candidates submitted via the unlisted /apply form, inspect verification documents, auto-create employee accounts on Accept, or generate rejection letters on Reject."
+        subtitle="Review candidates submitted via the dedicated /apply page, inspect verification documents, auto-create employee accounts on Accept, or generate rejection letters on Reject."
         actions={
           <button type="button" onClick={() => void copyApplyLink()} className={BTN_ACCENT}>
             {copiedApplyLink ? (
@@ -711,7 +711,7 @@ export default function ApplicationsManager() {
       <div className="rounded-2xl border border-sky-200/80 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0284C7]">
-            Unlisted Shareable Application Link
+            Dedicated Shareable Application Link
           </p>
           <p className="font-mono text-xs sm:text-sm font-bold text-heading truncate mt-0.5 select-all">
             {applyUrl}
@@ -780,7 +780,7 @@ export default function ApplicationsManager() {
             title="No applications match"
             description={
               applications.length === 0
-                ? 'Share the unlisted /apply link with candidates. Every submission and ID document will appear here immediately.'
+                ? 'Share the /apply link with candidates. Every submission and ID document will appear here immediately.'
                 : 'Try adjusting your status filter or search query.'
             }
             action={
@@ -832,7 +832,7 @@ export default function ApplicationsManager() {
                         <span>
                           {app.idTypes && app.idTypes.length > 0
                             ? app.idTypes.join(', ')
-                            : app.idType}
+                            : app.idType || 'Optional (Skipped)'}
                         </span>
                       </span>
                     </td>
@@ -988,7 +988,9 @@ export default function ApplicationsManager() {
                       ]
                         .filter(Boolean)
                         .join(' · ')
-                    : `${selectedApp.idType} · #${selectedApp.idNumber}`}
+                    : selectedApp.idType && selectedApp.idNumber
+                      ? `${selectedApp.idType} · #${selectedApp.idNumber}`
+                      : 'Not provided (Optional)'}
                 </span>
               </div>
 
@@ -1175,7 +1177,13 @@ export default function ApplicationsManager() {
             {/* Delete Safeguard */}
             <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <p className="text-[11px] text-slate-500">
-                Signed by <strong>{selectedApp.signedName}</strong> on {selectedApp.signedDate}
+                {selectedApp.signedName ? (
+                  <>
+                    Signed by <strong>{selectedApp.signedName}</strong> on {selectedApp.signedDate}
+                  </>
+                ) : (
+                  <>Submitted on {selectedApp.signedDate} (signature optional)</>
+                )}
               </p>
 
               {confirmDeleteId === selectedApp.id ? (

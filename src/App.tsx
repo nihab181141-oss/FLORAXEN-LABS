@@ -70,6 +70,7 @@ const NotificationsCenter = lazy(() => import('./pages/admin/NotificationsCenter
 const AuditLogsView = lazy(() => import('./pages/admin/AuditLogsView'));
 const PortalSettings = lazy(() => import('./pages/admin/PortalSettings'));
 const ApplicationsManager = lazy(() => import('./pages/admin/ApplicationsManager'));
+const ApplyInfo = lazy(() => import('./pages/ApplyInfo'));
 const ApplyEmployee = lazy(() => import('./pages/ApplyEmployee'));
 
 // Isolated Employee Workspace
@@ -208,6 +209,8 @@ export default function App() {
                       <Route path="/blog" element={<Blog />} />
                       <Route path="/blog/:slug" element={<BlogPost />} />
                       <Route path="/careers" element={<Careers />} />
+                      <Route path="/apply" element={<ApplyInfo />} />
+                      <Route path="/apply/form" element={<ApplyEmployee />} />
                       <Route path="/affiliate" element={<AffiliateProgram />} />
                       <Route path="/sitemap" element={<Sitemap />} />
                       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
@@ -216,9 +219,6 @@ export default function App() {
                       {/* Custom CMS pages resolve before 404 */}
                       <Route path="*" element={<CmsRouteWrapper fallback={<NotFound />} />} />
                     </Route>
-
-                    {/* Unlisted Standalone Employee Application Route (No Public Navbar/Footer) */}
-                    <Route path="/apply" element={<ApplyEmployee />} />
 
                     {/* Standalone Instant Affiliate Registration Route */}
                     <Route path="/affiliate/register" element={<AffiliateRegister />} />

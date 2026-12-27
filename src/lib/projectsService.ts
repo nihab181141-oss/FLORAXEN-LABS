@@ -2,12 +2,12 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocs,
   limit,
   onSnapshot,
   orderBy,
   query,
   serverTimestamp,
-  setDoc,
   updateDoc,
   where,
   writeBatch,
@@ -204,17 +204,44 @@ export function subscribeAdminProjects(
 export async function createProject(input: ProjectInput): Promise<string> {
   if (!db) throw new Error('Firestore is not initialized.');
   const adminEmail = getCurrentAdminEmail();
-  const validated = buildValidatedPayload(input, 0);
+  const validated = buildValidatedPayload({ ...input, displayOrder: 0 }, 0);
   const projectId = createProjectId(validated.title);
 
   try {
-    await setDoc(doc(db, 'projects', projectId), {
+    // Load existing projects so the new entry is always placed at position #1 (displayOrder: 0)
+    // while preserving the exact relative manual order of all existing projects below it.
+    const existingSnap = await getDocs(
+      query(collection(db, 'projects'), orderBy('displayOrder', 'asc'), limit(300))
+    );
+    const existingSorted = sortProjects(
+      existingSnap.docs.map((d) => ({
+        ...(d.data() as Omit<ShowcaseProject, 'id'>),
+        id: d.id,
+      }))
+    );
+
+    const batch = writeBatch(db);
+    existingSorted.forEach((existingProject, idx) => {
+      const nextOrder = idx + 1;
+      if (existingProject.displayOrder !== nextOrder) {
+        batch.update(doc(db, 'projects', existingProject.id), {
+          displayOrder: nextOrder,
+          updatedBy: adminEmail,
+          updatedAt: serverTimestamp(),
+        });
+      }
+    });
+
+    batch.set(doc(db, 'projects', projectId), {
       id: projectId,
       ...validated,
+      displayOrder: 0,
       updatedBy: adminEmail,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
+
+    await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, `projects/${projectId}`);
   }
@@ -222,7 +249,7 @@ export async function createProject(input: ProjectInput): Promise<string> {
   await logAdminAction(
     'create_project',
     projectId,
-    `Created project "${validated.title}" (${validated.published ? 'published' : 'draft'})`
+    `Created project "${validated.title}" at top (${validated.published ? 'published' : 'draft'})`
   ).catch(() => undefined);
 
   return projectId;
