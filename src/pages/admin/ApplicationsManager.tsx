@@ -323,6 +323,71 @@ export default function ApplicationsManager() {
     }
   };
 
+  const handleEnableGoogleLogin = async (app: JobApplicationRecord) => {
+    setActionBusy(true);
+    try {
+      const existingEmp = employees.find(
+        (e) =>
+          (app.createdEmployeeId && e.id === app.createdEmployeeId) ||
+          (app.createdEmployeeCode && e.employeeCode === app.createdEmployeeCode) ||
+          e.personalEmail?.toLowerCase() === app.personalEmail.toLowerCase() ||
+          e.officialEmail?.toLowerCase() === app.personalEmail.toLowerCase()
+      );
+      const targetEmail = (existingEmp?.officialEmail || app.personalEmail).trim().toLowerCase();
+      const payload: Omit<EmployeeRecord, 'createdAt' | 'updatedAt' | 'lastLoginAt'> = {
+        id: existingEmp?.id || app.createdEmployeeId || makeSafeId('emp'),
+        authUid: existingEmp?.authUid || app.createdEmployeeId || makeSafeId('emp'),
+        employeeCode: existingEmp?.employeeCode || app.createdEmployeeCode || generateEmployeeCode(employees.map((e) => e.employeeCode)),
+        fullName: (existingEmp?.fullName || app.fullName).slice(0, 140),
+        role: 'employee',
+        status: 'pending_auth',
+        designation: (existingEmp?.designation || app.positionApplied || DEFAULT_DESIGNATIONS[0]).slice(0, 100),
+        department: (existingEmp?.department || app.department || DEFAULT_DEPARTMENTS[0]).slice(0, 100),
+        employmentType: existingEmp?.employmentType || app.employmentType || 'Full-time',
+        joiningDate: existingEmp?.joiningDate || app.earliestStartDate || getTodayDateKey(),
+        officialEmail: targetEmail,
+        personalEmail: app.personalEmail,
+        phone: existingEmp?.phone || app.phone,
+        whatsapp: existingEmp?.whatsapp || app.whatsapp,
+        telegram: existingEmp?.telegram || app.telegram,
+        facebook: existingEmp?.facebook || app.facebookUrl,
+        linkedin: existingEmp?.linkedin || app.linkedinUrl,
+        address: existingEmp?.address || app.currentAddress || app.cityCountry,
+        dob: existingEmp?.dob || app.dob,
+        monthlySalary: existingEmp?.monthlySalary ?? (Number(app.expectedSalary) || 0),
+        salaryCurrency: existingEmp?.salaryCurrency || app.salaryCurrency || 'BDT',
+        defaultCommissionRate: existingEmp?.defaultCommissionRate ?? 10,
+        paymentMethod: existingEmp?.paymentMethod || app.paymentMethod,
+        paymentDetails: existingEmp?.paymentDetails,
+        skills: existingEmp?.skills || app.skills,
+        notes: existingEmp?.notes || app.adminNotes,
+        mustChangePassword: false,
+        createdBy: user.uid,
+      };
+      await createEmployeeInvite(payload);
+      await writePortalAuditLog({
+        actorId: user.uid,
+        actorEmail: user.email || 'owner',
+        actorRole: 'admin',
+        action: 'employee_google_invite_reset',
+        entityType: 'job_application',
+        entityId: app.id,
+        summary: `Enabled/reset Google Sign-In invite for ${app.fullName} (${targetEmail}).`,
+      });
+      setNotice({
+        type: 'success',
+        message: `Google Sign-In is now enabled for ${targetEmail}. They can sign in immediately with Continue with Google.`,
+      });
+    } catch (err) {
+      setNotice({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Could not enable Google Sign-In invite.',
+      });
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
   const handleDeleteApplication = async (app: JobApplicationRecord) => {
     setActionBusy(true);
     try {
@@ -445,8 +510,8 @@ export default function ApplicationsManager() {
         fullName: selectedApp.fullName,
         role: 'employee',
         status: provision.ok ? 'active' : 'pending_auth',
-        designation: acceptForm.designation.trim() || selectedApp.positionApplied,
-        department: acceptForm.department.trim() || DEFAULT_DEPARTMENTS[0],
+        designation: (acceptForm.designation.trim() || selectedApp.positionApplied).slice(0, 100),
+        department: (acceptForm.department.trim() || DEFAULT_DEPARTMENTS[0]).slice(0, 100),
         employmentType: acceptForm.employmentType,
         joiningDate: acceptForm.joiningDate || getTodayDateKey(),
         officialEmail: cleanEmail,
@@ -462,9 +527,9 @@ export default function ApplicationsManager() {
         salaryCurrency: acceptForm.salaryCurrency,
         defaultCommissionRate: commissionNum,
         paymentMethod: selectedApp.paymentMethod,
-        paymentDetails: paymentDetails || undefined,
+        paymentDetails: paymentDetails ? paymentDetails.slice(0, 300) : undefined,
         skills: selectedApp.skills,
-        notes: notesParts.join('\n'),
+        notes: notesParts.join('\n').slice(0, 2000),
         mustChangePassword: Boolean(provision.ok && rawPassword),
         createdBy: user.uid,
       };
@@ -932,19 +997,30 @@ export default function ApplicationsManager() {
                 )}
 
                 {selectedApp.status === 'Accepted' && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      generateEmployeeWelcomePdf(
-                        buildSnapshotForWelcomePdf(selectedApp),
-                        CONTACT_INFO.websiteUrl
-                      )
-                    }
-                    className={BTN_PRIMARY}
-                  >
-                    <Download className="w-4 h-4" aria-hidden="true" />
-                    <span>Welcome PDF</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      disabled={actionBusy}
+                      onClick={() => void handleEnableGoogleLogin(selectedApp)}
+                      className={BTN_ACCENT}
+                    >
+                      <RefreshCw className={`w-4 h-4 ${actionBusy ? 'animate-spin' : ''}`} aria-hidden="true" />
+                      <span>Enable / Reset Google Login</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        generateEmployeeWelcomePdf(
+                          buildSnapshotForWelcomePdf(selectedApp),
+                          CONTACT_INFO.websiteUrl
+                        )
+                      }
+                      className={BTN_PRIMARY}
+                    >
+                      <Download className="w-4 h-4" aria-hidden="true" />
+                      <span>Welcome PDF</span>
+                    </button>
+                  </>
                 )}
 
                 {selectedApp.status === 'Rejected' && (

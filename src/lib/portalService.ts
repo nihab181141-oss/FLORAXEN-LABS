@@ -1,6 +1,7 @@
 import {
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -173,12 +174,17 @@ export function subscribeEmployees(cb: (items: EmployeeRecord[]) => void): Unsub
   );
 }
 
-export function subscribeEmployeeSelf(uid: string, cb: (item: EmployeeRecord | null) => void): Unsubscribe {
+export function subscribeEmployeeSelf(
+  uid: string,
+  cb: (item: EmployeeRecord | null, meta?: { fromCache: boolean }) => void
+): Unsubscribe {
   if (!db || !uid) return () => {};
   return onSnapshot(
     doc(db, 'employees', uid),
     (snap) => {
-      cb(snap.exists() ? (snap.data() as EmployeeRecord) : null);
+      cb(snap.exists() ? (snap.data() as EmployeeRecord) : null, {
+        fromCache: snap.metadata.fromCache,
+      });
     },
     (error) => handleFirestoreError(error, OperationType.GET, `employees/${uid}`)
   );
@@ -194,16 +200,59 @@ export async function getEmployeeByUid(uid: string): Promise<EmployeeRecord | nu
   }
 }
 
+function clampEmployeeFields(
+  data: Omit<EmployeeRecord, 'createdAt' | 'updatedAt' | 'lastLoginAt'>
+) {
+  const safeSkills = Array.isArray(data.skills)
+    ? data.skills.map((s) => String(s).trim().slice(0, 60)).filter(Boolean).slice(0, 25)
+    : undefined;
+  return {
+    employeeCode: (data.employeeCode || 'FLX-EMP').trim().slice(0, 32),
+    fullName: (data.fullName || 'Employee').trim().slice(0, 140),
+    designation: (data.designation || 'Team Member').trim().slice(0, 100),
+    department: (data.department || 'Operations').trim().slice(0, 100),
+    employmentType: data.employmentType || 'Full-time',
+    joiningDate: (data.joiningDate || getTodayDateKey()).trim().slice(0, 20),
+    officialEmail: data.officialEmail.trim().toLowerCase().slice(0, 200),
+    personalEmail: data.personalEmail?.trim().slice(0, 200) || undefined,
+    phone: data.phone?.trim().slice(0, 40) || undefined,
+    whatsapp: data.whatsapp?.trim().slice(0, 40) || undefined,
+    telegram: data.telegram?.trim().slice(0, 80) || undefined,
+    facebook: data.facebook?.trim().slice(0, 240) || undefined,
+    linkedin: data.linkedin?.trim().slice(0, 240) || undefined,
+    address: data.address?.trim().slice(0, 400) || undefined,
+    dob: data.dob?.trim().slice(0, 20) || undefined,
+    avatarUrl: data.avatarUrl?.trim().slice(0, 1000) || undefined,
+    monthlySalary: Number.isFinite(Number(data.monthlySalary))
+      ? Math.min(100000000, Math.max(0, Number(data.monthlySalary)))
+      : 0,
+    salaryCurrency: data.salaryCurrency || 'BDT',
+    defaultCommissionRate: Number.isFinite(Number(data.defaultCommissionRate))
+      ? Math.min(100, Math.max(0, Number(data.defaultCommissionRate)))
+      : 0,
+    paymentMethod: data.paymentMethod?.trim().slice(0, 80) || undefined,
+    paymentDetails: data.paymentDetails?.trim().slice(0, 300) || undefined,
+    skills: safeSkills && safeSkills.length > 0 ? safeSkills : undefined,
+    notes: data.notes?.trim().slice(0, 2000) || undefined,
+    createdBy: (data.createdBy || 'admin').trim().slice(0, 200),
+  };
+}
+
 export async function createEmployeeDoc(
   data: Omit<EmployeeRecord, 'createdAt' | 'updatedAt' | 'lastLoginAt'>
 ): Promise<void> {
   if (!db) throw new Error('Firestore is not configured.');
+  const clamped = clampEmployeeFields(data);
   try {
     await setDoc(
       doc(db, 'employees', data.id),
       removeUndefined({
-        ...data,
+        ...clamped,
+        id: data.id,
+        authUid: data.authUid || data.id,
         role: 'employee',
+        status: data.status || 'pending_auth',
+        mustChangePassword: Boolean(data.mustChangePassword),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       })
@@ -253,7 +302,7 @@ export async function deleteEmployeeDoc(employeeId: string): Promise<void> {
 }
 
 /**
- * Stores a pre-approved Google Sign-In invite keyed by lowercase employee email.
+ * Stores (or safely resets) a pre-approved Google Sign-In invite keyed by lowercase employee email.
  * Any employee with a matching verified Google account can claim this invite once
  * to activate /employees/{uid} without needing a password.
  */
@@ -261,42 +310,62 @@ export async function createEmployeeInvite(
   data: Omit<EmployeeRecord, 'createdAt' | 'updatedAt' | 'lastLoginAt'>
 ): Promise<void> {
   if (!db) throw new Error('Firestore is not configured.');
-  const emailLower = data.officialEmail.trim().toLowerCase();
-  const payload = removeUndefined({
+  const clamped = clampEmployeeFields(data);
+  const emailLower = clamped.officialEmail;
+  const inviteRef = doc(db, 'employee_invites', emailLower);
+
+  const commonFields = removeUndefined({
     email: emailLower,
     employeeId: data.id,
-    employeeCode: data.employeeCode,
-    fullName: data.fullName,
-    designation: data.designation,
-    department: data.department,
-    employmentType: data.employmentType,
-    joiningDate: data.joiningDate,
-    personalEmail: data.personalEmail || undefined,
-    phone: data.phone || undefined,
-    whatsapp: data.whatsapp || undefined,
-    telegram: data.telegram || undefined,
-    facebook: data.facebook || undefined,
-    linkedin: data.linkedin || undefined,
-    address: data.address || undefined,
-    dob: data.dob || undefined,
-    monthlySalary: data.monthlySalary,
-    salaryCurrency: data.salaryCurrency,
-    defaultCommissionRate: data.defaultCommissionRate,
-    paymentMethod: data.paymentMethod || undefined,
-    paymentDetails: data.paymentDetails || undefined,
-    skills: Array.isArray(data.skills) ? data.skills.slice(0, 25) : undefined,
-    notes: data.notes || undefined,
+    employeeCode: clamped.employeeCode,
+    fullName: clamped.fullName,
+    designation: clamped.designation,
+    department: clamped.department,
+    employmentType: clamped.employmentType,
+    joiningDate: clamped.joiningDate,
+    personalEmail: clamped.personalEmail,
+    phone: clamped.phone,
+    whatsapp: clamped.whatsapp,
+    telegram: clamped.telegram,
+    facebook: clamped.facebook,
+    linkedin: clamped.linkedin,
+    address: clamped.address,
+    dob: clamped.dob,
+    monthlySalary: clamped.monthlySalary,
+    salaryCurrency: clamped.salaryCurrency,
+    defaultCommissionRate: clamped.defaultCommissionRate,
+    paymentMethod: clamped.paymentMethod,
+    paymentDetails: clamped.paymentDetails,
+    skills: clamped.skills,
+    notes: clamped.notes,
     status: 'pending',
-    createdBy: data.createdBy,
-    createdAt: serverTimestamp(),
+    createdBy: clamped.createdBy,
     updatedAt: serverTimestamp(),
   });
+
   try {
-    await setDoc(doc(db, 'employee_invites', emailLower), payload);
+    const existingSnap = await getDoc(inviteRef);
+    if (existingSnap.exists()) {
+      // Preserve createdAt on update so Firestore rules allow resetting/re-sending an invite.
+      await updateDoc(inviteRef, {
+        ...commonFields,
+        claimedByUid: deleteField(),
+        claimedAt: deleteField(),
+      });
+    } else {
+      await setDoc(inviteRef, {
+        ...commonFields,
+        createdAt: serverTimestamp(),
+      });
+    }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `employee_invites/${emailLower}`);
   }
 }
+
+// Module-level deduplication map prevents concurrent onAuthStateChanged + handleGoogleSignIn
+// calls from racing on the same one-time employee invite claim.
+const inFlightInviteClaims = new Map<string, Promise<EmployeeRecord | null>>();
 
 /**
  * Checks whether the signed-in Google user has a pending admin-issued invite
@@ -305,74 +374,115 @@ export async function createEmployeeInvite(
  */
 export async function claimEmployeeInviteIfExists(user: User): Promise<EmployeeRecord | null> {
   if (!db || !user.email || !user.emailVerified) return null;
-  const emailLower = user.email.trim().toLowerCase();
-  const inviteRef = doc(db, 'employee_invites', emailLower);
 
-  let inviteSnap;
+  const existingPromise = inFlightInviteClaims.get(user.uid);
+  if (existingPromise) return existingPromise;
+
+  const task = (async (): Promise<EmployeeRecord | null> => {
+    if (!db || !user.email) return null;
+    const emailLower = user.email.trim().toLowerCase();
+    const inviteRef = doc(db, 'employee_invites', emailLower);
+
+    let inviteSnap;
+    try {
+      inviteSnap = await getDoc(inviteRef);
+    } catch {
+      return null;
+    }
+
+    if (!inviteSnap.exists()) return null;
+    const invite = inviteSnap.data() as Record<string, unknown>;
+    if (invite.status !== 'pending') return null;
+
+    const safeSkills = Array.isArray(invite.skills)
+      ? invite.skills.map((s) => String(s).trim().slice(0, 60)).filter(Boolean).slice(0, 25)
+      : undefined;
+
+    // Keep employeeCode, designation, department, monthlySalary, salaryCurrency, and
+    // defaultCommissionRate identical to the invite doc so strict Firestore equality rules match.
+    const employeePayload = removeUndefined({
+      id: user.uid,
+      authUid: user.uid,
+      employeeCode: invite.employeeCode,
+      fullName: String(invite.fullName || user.displayName || emailLower.split('@')[0]).slice(0, 140),
+      role: 'employee',
+      status: 'active',
+      designation: invite.designation,
+      department: invite.department,
+      employmentType: invite.employmentType || 'Full-time',
+      joiningDate: String(invite.joiningDate || getTodayDateKey()).slice(0, 20),
+      officialEmail: emailLower,
+      personalEmail:
+        typeof invite.personalEmail === 'string' && invite.personalEmail
+          ? invite.personalEmail.slice(0, 200)
+          : undefined,
+      phone: typeof invite.phone === 'string' && invite.phone ? invite.phone.slice(0, 40) : undefined,
+      whatsapp:
+        typeof invite.whatsapp === 'string' && invite.whatsapp ? invite.whatsapp.slice(0, 40) : undefined,
+      telegram:
+        typeof invite.telegram === 'string' && invite.telegram ? invite.telegram.slice(0, 80) : undefined,
+      facebook:
+        typeof invite.facebook === 'string' && invite.facebook ? invite.facebook.slice(0, 240) : undefined,
+      linkedin:
+        typeof invite.linkedin === 'string' && invite.linkedin ? invite.linkedin.slice(0, 240) : undefined,
+      address:
+        typeof invite.address === 'string' && invite.address ? invite.address.slice(0, 400) : undefined,
+      dob: typeof invite.dob === 'string' && invite.dob ? invite.dob.slice(0, 20) : undefined,
+      avatarUrl: user.photoURL ? user.photoURL.slice(0, 1000) : undefined,
+      monthlySalary: invite.monthlySalary ?? 0,
+      salaryCurrency: invite.salaryCurrency || 'BDT',
+      defaultCommissionRate: invite.defaultCommissionRate ?? 0,
+      paymentMethod:
+        typeof invite.paymentMethod === 'string' && invite.paymentMethod
+          ? invite.paymentMethod.slice(0, 80)
+          : undefined,
+      paymentDetails:
+        typeof invite.paymentDetails === 'string' && invite.paymentDetails
+          ? invite.paymentDetails.slice(0, 300)
+          : undefined,
+      skills: safeSkills && safeSkills.length > 0 ? safeSkills : undefined,
+      notes: typeof invite.notes === 'string' && invite.notes ? invite.notes.slice(0, 2000) : undefined,
+      mustChangePassword: false,
+      createdBy: String(invite.createdBy || 'admin').slice(0, 200),
+      lastLoginAt: serverTimestamp(),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'employees', user.uid), employeePayload);
+    batch.update(inviteRef, {
+      status: 'claimed',
+      claimedByUid: user.uid,
+      claimedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    try {
+      await batch.commit();
+      return {
+        ...(employeePayload as unknown as EmployeeRecord),
+        createdAt: null,
+        updatedAt: null,
+        lastLoginAt: null,
+      };
+    } catch (error) {
+      // Recovery: another tab/call may have completed the invite claim right before us.
+      try {
+        const existing = await getEmployeeByUid(user.uid);
+        if (existing) return existing;
+      } catch {
+        // Fall through to throw original error
+      }
+      handleFirestoreError(error, OperationType.WRITE, `employees/${user.uid}`);
+    }
+  })();
+
+  inFlightInviteClaims.set(user.uid, task);
   try {
-    inviteSnap = await getDoc(inviteRef);
-  } catch {
-    return null;
-  }
-
-  if (!inviteSnap.exists()) return null;
-  const invite = inviteSnap.data() as Record<string, unknown>;
-  if (invite.status !== 'pending') return null;
-
-  const employeePayload = removeUndefined({
-    id: user.uid,
-    authUid: user.uid,
-    employeeCode: String(invite.employeeCode || ''),
-    fullName: String(invite.fullName || user.displayName || emailLower.split('@')[0]),
-    role: 'employee',
-    status: 'active',
-    designation: String(invite.designation || ''),
-    department: String(invite.department || ''),
-    employmentType: String(invite.employmentType || 'Full-time'),
-    joiningDate: String(invite.joiningDate || getTodayDateKey()),
-    officialEmail: emailLower,
-    personalEmail: typeof invite.personalEmail === 'string' && invite.personalEmail ? invite.personalEmail : undefined,
-    phone: typeof invite.phone === 'string' && invite.phone ? invite.phone : undefined,
-    whatsapp: typeof invite.whatsapp === 'string' && invite.whatsapp ? invite.whatsapp : undefined,
-    telegram: typeof invite.telegram === 'string' && invite.telegram ? invite.telegram : undefined,
-    facebook: typeof invite.facebook === 'string' && invite.facebook ? invite.facebook : undefined,
-    linkedin: typeof invite.linkedin === 'string' && invite.linkedin ? invite.linkedin : undefined,
-    address: typeof invite.address === 'string' && invite.address ? invite.address : undefined,
-    dob: typeof invite.dob === 'string' && invite.dob ? invite.dob : undefined,
-    avatarUrl: user.photoURL ? user.photoURL.slice(0, 1000) : undefined,
-    monthlySalary: Number(invite.monthlySalary || 0),
-    salaryCurrency: String(invite.salaryCurrency || 'USD'),
-    defaultCommissionRate: Number(invite.defaultCommissionRate || 0),
-    paymentMethod: typeof invite.paymentMethod === 'string' && invite.paymentMethod ? invite.paymentMethod : undefined,
-    paymentDetails: typeof invite.paymentDetails === 'string' && invite.paymentDetails ? invite.paymentDetails : undefined,
-    skills: Array.isArray(invite.skills) ? invite.skills.slice(0, 25) : undefined,
-    notes: typeof invite.notes === 'string' && invite.notes ? invite.notes : undefined,
-    mustChangePassword: false,
-    createdBy: String(invite.createdBy || 'admin'),
-    lastLoginAt: serverTimestamp(),
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-
-  const batch = writeBatch(db);
-  batch.set(doc(db, 'employees', user.uid), employeePayload);
-  batch.update(inviteRef, {
-    status: 'claimed',
-    claimedByUid: user.uid,
-    claimedAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-
-  try {
-    await batch.commit();
-    return {
-      ...(employeePayload as unknown as EmployeeRecord),
-      createdAt: null,
-      updatedAt: null,
-      lastLoginAt: null,
-    };
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, `employees/${user.uid}`);
+    return await task;
+  } finally {
+    inFlightInviteClaims.delete(user.uid);
   }
 }
 

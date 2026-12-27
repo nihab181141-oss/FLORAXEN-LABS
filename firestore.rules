@@ -367,23 +367,10 @@ service cloud.firestore {
         && data.employmentType in ['Full-time', 'Part-time', 'Contract', 'Commission-based', 'Freelance', 'Intern']
         && data.joiningDate is string && data.joiningDate.size() <= 20
         && data.officialEmail is string && data.officialEmail.size() >= 3 && data.officialEmail.size() <= 200
-        && data.officialEmail.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
-        && isValidOptionalString(data, 'personalEmail', 200)
-        && isValidOptionalString(data, 'phone', 40)
-        && isValidOptionalString(data, 'whatsapp', 40)
-        && isValidOptionalString(data, 'telegram', 80)
-        && isValidOptionalString(data, 'facebook', 240)
-        && isValidOptionalString(data, 'linkedin', 240)
-        && isValidOptionalString(data, 'address', 400)
-        && isValidOptionalString(data, 'dob', 20)
-        && isValidOptionalString(data, 'avatarUrl', 1000)
         && isValidNumber(data.monthlySalary, 0, 100000000)
         && isValidCurrency(data.salaryCurrency)
         && isValidNumber(data.defaultCommissionRate, 0, 100)
-        && isValidOptionalString(data, 'paymentMethod', 80)
-        && isValidOptionalString(data, 'paymentDetails', 300)
         && (!('skills' in data) || isBoundedStringList(data.skills, 25))
-        && isValidOptionalString(data, 'notes', 2000)
         && data.mustChangePassword is bool
         && data.createdBy is string && data.createdBy.size() <= 200
         && isValidOptionalTimestamp(data, 'lastLoginAt')
@@ -987,23 +974,11 @@ service cloud.firestore {
         && data.department is string && data.department.size() >= 1 && data.department.size() <= 100
         && data.employmentType in ['Full-time', 'Part-time', 'Contract', 'Commission-based', 'Freelance', 'Intern']
         && data.joiningDate is string && data.joiningDate.size() <= 20
-        && isValidOptionalString(data, 'personalEmail', 200)
-        && isValidOptionalString(data, 'phone', 40)
-        && isValidOptionalString(data, 'whatsapp', 40)
-        && isValidOptionalString(data, 'telegram', 80)
-        && isValidOptionalString(data, 'facebook', 240)
-        && isValidOptionalString(data, 'linkedin', 240)
-        && isValidOptionalString(data, 'address', 400)
-        && isValidOptionalString(data, 'dob', 20)
         && isValidNumber(data.monthlySalary, 0, 100000000)
         && isValidCurrency(data.salaryCurrency)
         && isValidNumber(data.defaultCommissionRate, 0, 100)
-        && isValidOptionalString(data, 'paymentMethod', 80)
-        && isValidOptionalString(data, 'paymentDetails', 300)
         && (!('skills' in data) || isBoundedStringList(data.skills, 25))
-        && isValidOptionalString(data, 'notes', 2000)
         && data.status in ['pending', 'claimed', 'revoked']
-        && isValidOptionalString(data, 'claimedByUid', 128)
         && isValidOptionalTimestamp(data, 'claimedAt')
         && data.createdBy is string && data.createdBy.size() <= 200
         && data.createdAt is timestamp
@@ -1068,13 +1043,10 @@ service cloud.firestore {
             && incoming().status == 'active'
             && incoming().mustChangePassword == false
             && incoming().officialEmail.lower() == userEmailLower()
-            && exists(/databases/$(database)/documents/employee_invites/$(userEmailLower()))
             && get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.status == 'pending'
             && incoming().employeeCode == get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.employeeCode
-            && incoming().fullName == get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.fullName
             && incoming().designation == get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.designation
             && incoming().department == get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.department
-            && incoming().employmentType == get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.employmentType
             && incoming().monthlySalary == get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.monthlySalary
             && incoming().salaryCurrency == get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.salaryCurrency
             && incoming().defaultCommissionRate == get(/databases/$(database)/documents/employee_invites/$(userEmailLower())).data.defaultCommissionRate

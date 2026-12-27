@@ -124,8 +124,16 @@ export default function EmployeeLayout() {
       }
 
       setUser(currentUser);
-      empUnsub = subscribeEmployeeSelf(currentUser.uid, async (emp) => {
-        if (!emp || emp.status !== 'active') {
+      empUnsub = subscribeEmployeeSelf(currentUser.uid, async (emp, meta) => {
+        if (!emp) {
+          if (meta?.fromCache) {
+            return;
+          }
+          setEmployee(null);
+          setLoading(false);
+          return;
+        }
+        if (emp.status !== 'active') {
           await signOut(authInstance);
           setEmployee(null);
           setLoading(false);

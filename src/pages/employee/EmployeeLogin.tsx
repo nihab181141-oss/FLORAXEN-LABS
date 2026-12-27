@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   getRedirectResult,
@@ -61,10 +61,13 @@ export default function EmployeeLogin() {
   const navigate = useNavigate();
   const location = useLocation();
   const requestedPath = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
+  const routingRef = useRef<string | null>(null);
 
   const routeAuthenticatedUser = useCallback(
     async (user: User, isInteractive: boolean) => {
       if (!auth) return;
+      if (routingRef.current === user.uid && !isInteractive) return;
+      routingRef.current = user.uid;
 
       if (user.emailVerified && isAuthorizedAdminUser(user)) {
         setOwnerUser(user);
@@ -141,10 +144,17 @@ export default function EmployeeLogin() {
         setPendingApp(null);
         setUnlinkedUser(user);
         setOwnerUser(null);
-      } catch {
+      } catch (err: unknown) {
+        console.error('Portal login routing error:', err);
         setPendingApp(null);
         setUnlinkedUser(user);
+        setError(
+          err instanceof Error && err.message.toLowerCase().includes('permission')
+            ? 'Could not activate your employee workspace yet. Please ask management to re-enable Google login for your email.'
+            : 'Unable to verify your workspace access right now. Please try again.'
+        );
       } finally {
+        routingRef.current = null;
         setChecking(false);
       }
     },
@@ -459,6 +469,21 @@ export default function EmployeeLogin() {
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </span>
               </Link>
+
+              {pendingApp.status === 'Accepted' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError('');
+                    setChecking(true);
+                    void routeAuthenticatedUser(unlinkedUser, true);
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-800 cursor-pointer"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Try Entering Portal Again</span>
+                </button>
+              )}
 
               {pendingApp.status === 'Rejected' && (
                 <Link
