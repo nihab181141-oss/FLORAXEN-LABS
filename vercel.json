@@ -109,5 +109,11 @@
   ],
   "rewrites": [
     { "source": "/((?!api/|og/|assets/|brand/|images/|sitemap\\.xml|robots\\.txt|llms\\.txt|llms-full\\.txt).*)", "destination": "/index.html" }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/executive-summary",
+      "schedule": "0 3 * * *"
+    }
   ]
 }

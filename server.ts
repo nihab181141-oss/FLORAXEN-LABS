@@ -7,6 +7,10 @@ import { handleContactSubmission } from './server/contactService.js';
 import { checkMeetingAvailability } from './server/availabilityService.js';
 import { handleNotifyEmail } from './server/notifyEmailService.js';
 import {
+  handleAdminExecutiveSummary,
+  handleScheduledExecutiveSummary,
+} from './server/executiveSummaryService.js';
+import {
   checkWebsitePreviewability,
   proxySafeImage,
   resolveThumbnailFromUrl,
@@ -115,6 +119,43 @@ async function startServer() {
         sent: false,
         reason: 'provider_error',
         error: 'Internal server error while sending notification email.',
+      });
+    }
+  });
+
+  app.get('/api/cron/executive-summary', async (req, res) => {
+    try {
+      const authHeader =
+        typeof req.headers.authorization === 'string'
+          ? req.headers.authorization
+          : undefined;
+      const force = req.query.force === '1' || req.query.force === 'true';
+      const result = await handleScheduledExecutiveSummary(authHeader, force);
+      res.status(result.statusCode).json(result.body);
+    } catch (error) {
+      console.error('Unhandled /api/cron/executive-summary error:', error);
+      res.status(500).json({
+        ok: false,
+        sent: false,
+        error: 'Internal server error while running scheduled executive summary.',
+      });
+    }
+  });
+
+  app.post('/api/executive-summary', async (req, res) => {
+    try {
+      const authHeader =
+        typeof req.headers.authorization === 'string'
+          ? req.headers.authorization
+          : undefined;
+      const result = await handleAdminExecutiveSummary(req.body, authHeader);
+      res.status(result.statusCode).json(result.body);
+    } catch (error) {
+      console.error('Unhandled /api/executive-summary error:', error);
+      res.status(500).json({
+        ok: false,
+        sent: false,
+        error: 'Internal server error while sending executive summary.',
       });
     }
   });

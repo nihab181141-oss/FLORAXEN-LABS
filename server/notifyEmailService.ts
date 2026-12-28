@@ -3,11 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const OFFICIAL_EMAIL = 'floraxenlabs@gmail.com';
+export const EXECUTIVE_RECIPIENT_EMAIL = 'nihabalmahjabin@gmail.com';
 export const WEBSITE_URL = 'https://floraxen-labs.vercel.app';
+export const FLORAXEN_LOGO_URL = `${WEBSITE_URL}/brand/floraxen-mark.png`;
 export const PORTAL_LOGIN_URL = `${WEBSITE_URL}/employee/login`;
 export const APPLY_STATUS_BASE_URL = `${WEBSITE_URL}/apply/form?track=`;
 
-const ALLOWED_ADMIN_EMAILS: ReadonlySet<string> = new Set([
+export const ALLOWED_ADMIN_EMAILS: ReadonlySet<string> = new Set([
   'floraxenlabs@gmail.com',
   'nihabalmahjabin@gmail.com',
 ]);
@@ -114,7 +116,7 @@ function cleanEmail(value: unknown): string {
   return EMAIL_REGEX.test(cleaned) ? cleaned : '';
 }
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
@@ -133,7 +135,7 @@ function formatReadableDate(raw?: string): string {
   });
 }
 
-async function verifyFirebaseIdToken(
+export async function verifyFirebaseIdToken(
   authHeader: string | undefined,
   firebaseApiKey?: string
 ): Promise<VerifiedFirebaseUser | null> {
@@ -199,7 +201,7 @@ function isGmailConfigured(): { user: string; pass: string } | null {
   return { user, pass };
 }
 
-async function deliverEmail(params: {
+export async function deliverEmail(params: {
   to: string | string[];
   replyTo?: string;
   subject: string;
@@ -369,7 +371,20 @@ function buildBrandedEmailHtml(params: {
       <td align="center">
         <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;background-color:#FFFFFF;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;box-shadow:0 6px 24px rgba(15,23,42,0.06);">
           <tr>
-            <td style="background:${headerGradient};padding:28px 28px 26px;color:#FFFFFF;">
+            <td style="background:${headerGradient};padding:26px 28px 26px;color:#FFFFFF;">
+              <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:18px;">
+                <tr>
+                  <td width="44" valign="middle" style="padding-right:12px;">
+                    <div style="width:42px;height:42px;background:#FFFFFF;border-radius:11px;padding:5px;box-sizing:border-box;text-align:center;">
+                      <img src="${FLORAXEN_LOGO_URL}" alt="Floraxen Labs" width="32" height="32" style="display:block;width:32px;height:32px;border:0;outline:none;text-decoration:none;" />
+                    </div>
+                  </td>
+                  <td valign="middle">
+                    <span style="display:block;font-size:15px;font-weight:900;letter-spacing:0.12em;color:#FFFFFF;line-height:1.1;">FLORAXEN</span>
+                    <span style="display:block;font-size:9px;font-weight:700;letter-spacing:0.32em;color:#CEFB3D;line-height:1.3;">LABS</span>
+                  </td>
+                </tr>
+              </table>
               <p style="margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#CEFB3D;">
                 ${escapeHtml(params.eyebrow)}
               </p>

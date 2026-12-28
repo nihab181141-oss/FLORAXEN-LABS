@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
+import type { User } from 'firebase/auth';
 import {
   Users,
   UserCheck,
@@ -13,6 +14,8 @@ import {
   Banknote,
   ArrowRight,
   CalendarClock,
+  Loader2,
+  Mail,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -58,11 +61,13 @@ import {
   type SalaryRecord,
   type SystemSettingsRecord,
 } from '@/types/portal';
-import { KpiMetricTile, PortalPageHeader, StatusTag } from '@/components/portal/PortalUi';
+import { dispatchExecutiveSummaryNow } from '@/lib/executiveSummaryClient';
+import { KpiMetricTile, PortalNotice, PortalPageHeader, StatusTag } from '@/components/portal/PortalUi';
 
 const CHART_COLORS = ['#0284C7', '#075985', '#0EA5E9', '#16A34A', '#D97706', '#6366F1', '#0891B2', '#475569'];
 
 export default function PortalOverview() {
+  const { user } = useOutletContext<{ user: User }>();
   const [employees, setEmployees] = useState<EmployeeRecord[]>([]);
   const [projects, setProjects] = useState<PortalProjectRecord[]>([]);
   const [tasks, setTasks] = useState<PortalTaskRecord[]>([]);
@@ -74,6 +79,8 @@ export default function PortalOverview() {
     updatedBy: 'default',
   });
   const [displayCurrency, setDisplayCurrency] = useState<PortalCurrency>('USD');
+  const [sendingReport, setSendingReport] = useState(false);
+  const [reportNotice, setReportNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   useEffect(() => {
     const unsubs = [
@@ -253,6 +260,37 @@ export default function PortalOverview() {
               <option value="BDT">Display: BDT (৳)</option>
               <option value="EUR">Display: EUR (€)</option>
             </select>
+            <button
+              type="button"
+              disabled={sendingReport}
+              onClick={async () => {
+                setSendingReport(true);
+                setReportNotice(null);
+                try {
+                  const res = await dispatchExecutiveSummaryNow(user);
+                  setReportNotice({
+                    type: res.sent ? 'success' : 'error',
+                    message: res.sent
+                      ? `${res.message || 'Executive summary sent to nihabalmahjabin@gmail.com.'}${
+                          res.automatedCronReady
+                            ? ' Auto-delivery every 15 days is active.'
+                            : ' Add CRON_SECRET and FIREBASE_SERVICE_ACCOUNT_JSON in Vercel to automate future 15-day runs.'
+                        }`
+                      : res.error || 'Could not send executive summary right now.',
+                  });
+                } finally {
+                  setSendingReport(false);
+                }
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#0284C7] text-heading text-xs font-bold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
+            >
+              {sendingReport ? (
+                <Loader2 className="w-4 h-4 animate-spin text-[#0284C7]" aria-hidden="true" />
+              ) : (
+                <Mail className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
+              )}
+              <span>{sendingReport ? 'Sending Report...' : 'Send 15-Day Summary'}</span>
+            </button>
             <Link
               to="/admin/employees"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold transition-colors whitespace-nowrap"
@@ -270,6 +308,14 @@ export default function PortalOverview() {
           </>
         }
       />
+
+      {reportNotice && (
+        <PortalNotice
+          type={reportNotice.type}
+          message={reportNotice.message}
+          onClose={() => setReportNotice(null)}
+        />
+      )}
 
       {/* Row 1: Financial KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
