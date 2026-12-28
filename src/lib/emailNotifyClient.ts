@@ -4,7 +4,8 @@ export type LifecycleEmailEvent =
   | 'affiliate_welcome'
   | 'application_received'
   | 'employee_accepted'
-  | 'employee_rejected';
+  | 'employee_rejected'
+  | 'founder_test_welcome';
 
 export interface NotifyEmailResult {
   ok: boolean;
@@ -142,4 +143,8 @@ export function sendEmployeeRejectedEmail(
   }
 ): Promise<NotifyEmailResult> {
   return postNotifyEmail({ event: 'employee_rejected', ...details }, adminUser);
+}
+
+export function sendFounderTestWelcomeEmail(adminUser: User): Promise<NotifyEmailResult> {
+  return postNotifyEmail({ event: 'founder_test_welcome' }, adminUser);
 }

@@ -64,6 +64,7 @@ import {
 import {
   sendEmployeeAcceptedEmail,
   sendEmployeeRejectedEmail,
+  sendFounderTestWelcomeEmail,
   type NotifyEmailResult,
 } from '@/lib/emailNotifyClient';
 import { formatBytesCompact } from '@/lib/applicationMedia';
@@ -177,6 +178,7 @@ export default function ApplicationsManager() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [copiedApplyLink, setCopiedApplyLink] = useState(false);
+  const [sendingTestEmail, setSendingTestEmail] = useState(false);
 
   // Selected application review modal
   const [selectedApp, setSelectedApp] = useState<JobApplicationRecord | null>(null);
@@ -811,14 +813,44 @@ export default function ApplicationsManager() {
         accent="applications"
         subtitle="Review candidates submitted via the dedicated /apply page, inspect verification documents, auto-create employee accounts on Accept, or generate rejection letters on Reject."
         actions={
-          <button type="button" onClick={() => void copyApplyLink()} className={BTN_ACCENT}>
-            {copiedApplyLink ? (
-              <Check className="w-4 h-4" aria-hidden="true" />
-            ) : (
-              <Copy className="w-4 h-4" aria-hidden="true" />
-            )}
-            <span>{copiedApplyLink ? 'Apply Link Copied' : 'Copy Apply Link'}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={sendingTestEmail}
+              onClick={async () => {
+                setSendingTestEmail(true);
+                try {
+                  const res = await sendFounderTestWelcomeEmail(user);
+                  setNotice({
+                    type: res.sent ? 'success' : 'error',
+                    message: res.sent
+                      ? res.message || 'Founder welcome test email sent from floraxenlabs@gmail.com to nihabalmahjabin@gmail.com!'
+                      : res.reason === 'not_configured'
+                        ? 'GMAIL_APP_PASSWORD is not set yet. Add it in AI Studio Secrets or Vercel Environment Variables, then click Send Test Email again.'
+                        : res.error || 'Could not send test email right now.',
+                  });
+                } finally {
+                  setSendingTestEmail(false);
+                }
+              }}
+              className={BTN_OUTLINE}
+            >
+              {sendingTestEmail ? (
+                <Loader2 className="w-4 h-4 animate-spin text-[#0284C7]" aria-hidden="true" />
+              ) : (
+                <Mail className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
+              )}
+              <span>{sendingTestEmail ? 'Sending...' : 'Send Test Email'}</span>
+            </button>
+            <button type="button" onClick={() => void copyApplyLink()} className={BTN_ACCENT}>
+              {copiedApplyLink ? (
+                <Check className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <Copy className="w-4 h-4" aria-hidden="true" />
+              )}
+              <span>{copiedApplyLink ? 'Apply Link Copied' : 'Copy Apply Link'}</span>
+            </button>
+          </div>
         }
       />
 

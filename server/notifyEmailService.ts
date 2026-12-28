@@ -41,7 +41,8 @@ export type LifecycleEmailEvent =
   | 'affiliate_welcome'
   | 'application_received'
   | 'employee_accepted'
-  | 'employee_rejected';
+  | 'employee_rejected'
+  | 'founder_test_welcome';
 
 export interface NotifyEmailResponseBody {
   ok: boolean;
@@ -481,6 +482,7 @@ export async function handleNotifyEmail(
     'application_received',
     'employee_accepted',
     'employee_rejected',
+    'founder_test_welcome',
   ]);
   if (!allowedEvents.has(event)) {
     return {
@@ -895,6 +897,84 @@ export async function handleNotifyEmail(
         error: result.error,
         message: result.sent
           ? `Welcome email sent to ${recipients.join(', ')}.`
+          : result.error,
+      },
+    };
+  }
+
+  if (event === 'founder_test_welcome') {
+    const targetEmail = 'nihabalmahjabin@gmail.com';
+    const sentAt = new Date().toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Asia/Dhaka',
+    });
+
+    const rows: Array<[string, string]> = [
+      ['Name', 'Nihab Al Mahjabin'],
+      ['Title', 'Founder & Chief Executive Officer (CEO)'],
+      ['Organization', 'Floraxen Labs'],
+      ['Recipient Gmail', targetEmail],
+      ['Official Sender Gmail', OFFICIAL_EMAIL],
+      ['Email System Status', 'Live & Connected via Gmail SMTP'],
+      ['Sent Timestamp', `${sentAt} (BST)`],
+    ];
+
+    const noteParagraphs = [
+      'Welcome, Sir! Assalamu Alaikum & warmest greetings to Mr. Nihab Al Mahjabin, the visionary Founder & CEO of Floraxen Labs.',
+      'This official test email confirms that your automated email delivery system from floraxenlabs@gmail.com is working smoothly and securely. From this moment onward, every new Affiliate who joins, every candidate who submits an Employee Application, and every applicant you Accept or Reject in the Admin Portal will automatically receive a crisp, branded email from Floraxen Labs — with all their account information displayed first, followed by a warm welcoming or decision note, and a direct clickable button back to the main Login Portal.',
+      'Thank you for building Floraxen Labs with vision, excellence, and innovation. We are honored to power every milestone ahead — here is to scaling new heights, empowering talented people, and delivering world-class digital solutions globally.',
+      'With highest respect and warm regards,\nFloraxen Labs Automated Onboarding System',
+    ];
+
+    const html = buildBrandedEmailHtml({
+      eyebrow: 'Floraxen Labs · Official Founder Welcome Test',
+      headline: 'Welcome, Sir — Nihab Al Mahjabin',
+      subline: 'Founder & CEO of Floraxen Labs · Automated Email System Test',
+      accentTone: 'emerald',
+      detailsTitle: '1. Founder & System Details',
+      rows,
+      noteTitle: '2. Official Welcome Message',
+      noteParagraphs,
+      ctaLabel: 'Open Login Portal',
+      ctaUrl: PORTAL_LOGIN_URL,
+      ctaHelperText: 'Tap below to access the Floraxen Labs Portal directly:',
+      footerNote: `Official automated test email sent from ${OFFICIAL_EMAIL} to Founder & CEO`,
+    });
+
+    const text = buildPlainTextEmail({
+      headline: 'Welcome, Sir — Nihab Al Mahjabin (Founder & CEO, Floraxen Labs)',
+      detailsTitle: '1. Founder & System Details',
+      rows,
+      noteTitle: '2. Official Welcome Message',
+      noteParagraphs,
+      ctaLabel: 'Open Login Portal',
+      ctaUrl: PORTAL_LOGIN_URL,
+    });
+
+    const result = await deliverEmail({
+      to: targetEmail,
+      replyTo: OFFICIAL_EMAIL,
+      subject: 'Welcome, Sir! — Nihab Al Mahjabin | Founder & CEO, Floraxen Labs',
+      html,
+      text,
+    });
+
+    return {
+      statusCode: 200,
+      body: {
+        ok: true,
+        sent: result.sent,
+        event,
+        provider: result.provider,
+        reason: result.reason,
+        recipient: targetEmail,
+        error: result.error,
+        message: result.sent
+          ? `Founder welcome test email sent from ${OFFICIAL_EMAIL} to ${targetEmail}!`
           : result.error,
       },
     };
