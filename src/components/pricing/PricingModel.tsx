@@ -286,7 +286,7 @@ export default function PricingModel() {
                     {tier.channelExamples}
                   </p>
                   <Link
-                    to="/ai-automation#inquiry-form"
+                    to="/ai-automation/inquire"
                     className={cn(
                       'mt-auto flex items-center justify-center w-full py-3 px-5 rounded-full text-center text-xs sm:text-sm font-extrabold transition-all leading-snug min-h-[44px]',
                       popular
@@ -326,7 +326,7 @@ export default function PricingModel() {
                 <AnimatedPrice currencyKey={`fba-${currency}`} value={fullBusinessAutomation.price[currency]} />
               </div>
               <Link
-                to="/ai-automation#inquiry-form"
+                to="/ai-automation/inquire"
                 className="inline-flex items-center justify-center gap-2 bg-[#CEFB3D] text-[#000000] px-6 py-3 rounded-full text-xs sm:text-sm font-extrabold hover:bg-[#BEF264] transition-all text-center leading-snug min-h-[44px]"
               >
                 <span>Request a Custom Quote</span>
@@ -433,7 +433,7 @@ export default function PricingModel() {
                       </div>
                     </div>
                     <Link
-                      to="/web-development#inquiry-form"
+                      to="/web-development/inquire"
                       className={cn(
                         'mt-auto flex items-center justify-center w-full py-3 px-5 rounded-full text-center text-xs sm:text-sm font-extrabold transition-all leading-snug min-h-[44px]',
                         popular
@@ -557,7 +557,7 @@ export default function PricingModel() {
                   </ul>
 
                   <Link
-                    to="/social-media#inquiry-form"
+                    to="/social-media/inquire"
                     className={cn(
                       'mt-auto flex items-center justify-center w-full py-3 px-5 rounded-full text-center text-xs sm:text-sm font-extrabold transition-all leading-snug min-h-[44px]',
                       popular
@@ -683,7 +683,7 @@ export default function PricingModel() {
                   )}
 
                   <Link
-                    to="/logo-branding#inquiry-form"
+                    to="/logo-branding/inquire"
                     className={cn(
                       'mt-auto flex items-center justify-center w-full py-3 px-5 rounded-full text-center text-xs sm:text-sm font-extrabold transition-all leading-snug min-h-[44px]',
                       popular

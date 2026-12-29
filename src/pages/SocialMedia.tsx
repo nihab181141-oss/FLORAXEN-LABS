@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { motion } from 'motion/react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
@@ -17,7 +16,7 @@ import Seo, { SITE_URL } from '@/components/Seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import CurrencySwitcher, { AnimatedPrice } from '@/components/pricing/CurrencySwitcher';
 import ServiceSectionFaq from '@/components/service-pages/ServiceSectionFaq';
-import SocialMediaInquiryForm from '@/components/forms/SocialMediaInquiryForm';
+import ServiceInquiryRedirectCard from '@/components/service-pages/ServiceInquiryRedirectCard';
 import { useCurrency, type Currency } from '@/context/CurrencyContext';
 import { usePricing } from '@/context/PricingContext';
 import { SOCIAL_MEDIA_CAPABILITIES } from '@/data/pricingData';
@@ -116,14 +115,12 @@ function splitPricePeriod(rawPrice: string) {
 export default function SocialMedia() {
   const { currency, setCurrency } = useCurrency();
   const { socialMediaTiers } = usePricing();
-  const [selectedPackage, setSelectedPackage] = useState<string>('Social Growth');
+  const navigate = useNavigate();
 
   const handleSelectPackage = (pkgName: string) => {
-    setSelectedPackage(pkgName);
-    const el = document.getElementById('inquiry-form');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    const params = new URLSearchParams();
+    if (pkgName) params.set('package', pkgName);
+    navigate(`/social-media/inquire?${params.toString()}`);
   };
 
   return (
@@ -157,15 +154,15 @@ export default function SocialMedia() {
             </p>
 
             <div className="flex flex-wrap justify-center items-center gap-3.5 mb-9">
-              <a
-                href="#inquiry-form"
+              <Link
+                to="/social-media/inquire"
                 className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all min-h-[44px]"
               >
                 <span>Request Social Plan</span>
                 <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </span>
-              </a>
+              </Link>
               <a
                 href={buildWhatsAppUrl('Hello Floraxen Labs, I would like to discuss a monthly Social Media Management & Marketing plan.')}
                 target="_blank"
@@ -426,25 +423,18 @@ export default function SocialMedia() {
         </div>
       </section>
 
-      {/* 4. DEDICATED SOCIAL MEDIA INQUIRY FORM */}
-      <section id="inquiry-form" className="py-14 sm:py-20 bg-[#FFFFFF] scroll-mt-24 border-b border-slate-200/80">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-2.5">
-              Campaign Onboarding Brief
-            </p>
-            <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.98] sm:leading-[0.95] mb-3.5">
-              Tell Us About Your{' '}
-              <span className="font-kage lowercase italic text-[#0284C7]">channels</span>
-            </h2>
-            <p className="text-sm sm:text-base text-body leading-relaxed">
-              Select your target platforms, content &amp; ads needs, and preferred monthly tier. We will respond directly via email and WhatsApp.
-            </p>
-          </div>
-
-          <SocialMediaInquiryForm selectedPackageProp={selectedPackage} />
-        </div>
-      </section>
+      {/* 4. DEDICATED SOCIAL MEDIA BRIEF PAGE LINK */}
+      <ServiceInquiryRedirectCard
+        id="inquiry-form"
+        eyebrow="Campaign Onboarding Brief"
+        titlePrefix="Tell Us About Your"
+        titleHighlight="channels"
+        description="Select your target platforms, content & ads needs, and preferred monthly tier. We will respond directly via email and WhatsApp."
+        buttonLabel="Start Your Social Media Brief"
+        to="/social-media/inquire"
+        whatsappText="Hello Floraxen Labs, I would like to discuss a monthly Social Media Management & Marketing plan."
+        surface="bg-[#FFFFFF]"
+      />
 
       {/* 5. FAQ */}
       <ServiceSectionFaq

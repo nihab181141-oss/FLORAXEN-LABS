@@ -3,7 +3,6 @@ import IndustriesHero from '@/components/industries/IndustriesHero';
 import IndustryCards from '@/components/industries/IndustryCards';
 import SmallBusinessFocus from '@/components/industries/SmallBusinessFocus';
 import CaseExamples from '@/components/industries/CaseExamples';
-import IndustryFAQ from '@/components/industries/IndustryFAQ';
 import FinalCTA from '@/components/home/FinalCTA';
 
 export default function IndustriesPage() {
@@ -19,7 +18,6 @@ export default function IndustriesPage() {
       <IndustryCards />
       <SmallBusinessFocus />
       <CaseExamples />
-      <IndustryFAQ />
       <FinalCTA />
     </>
   );

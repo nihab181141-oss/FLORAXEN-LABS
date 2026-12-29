@@ -1,13 +1,14 @@
 import { motion } from 'motion/react';
+import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Mail, MessageCircle, ShieldCheck } from 'lucide-react';
 import Seo, { SITE_URL } from '@/components/Seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import ServiceSectionFaq from '@/components/service-pages/ServiceSectionFaq';
+import ServiceInquiryRedirectCard from '@/components/service-pages/ServiceInquiryRedirectCard';
 import VoiceWaveformVisualizer from '@/components/voice-agents/VoiceWaveformVisualizer';
 import VoiceGreetingAssistant from '@/components/voice-agents/VoiceGreetingAssistant';
 import VoiceCapabilitiesAndIndustries from '@/components/voice-agents/VoiceCapabilitiesAndIndustries';
 import VoiceProcessAndArchitecture from '@/components/voice-agents/VoiceProcessAndArchitecture';
-import VoiceConsultationForm from '@/components/voice-agents/VoiceConsultationForm';
 import { buildMailtoUrl, buildWhatsAppUrl, CONTACT_INFO } from '@/config/contact';
 
 const VOICE_FAQS = [
@@ -95,7 +96,13 @@ const voiceFaqSchema = {
 };
 
 export default function VoiceAgents() {
+  const navigate = useNavigate();
+
   const scrollToSection = (id: string) => {
+    if (id === 'voice-consultation') {
+      navigate('/voice-agents/inquire');
+      return;
+    }
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -202,28 +209,18 @@ export default function VoiceAgents() {
         surface="bg-[#F4F9FD]"
       />
 
-      {/* CUSTOM CONSULTATION & QUOTATION REQUEST FORM */}
-      <section
+      {/* CUSTOM CONSULTATION & QUOTATION BRIEF PAGE LINK */}
+      <ServiceInquiryRedirectCard
         id="voice-consultation"
-        className="py-14 sm:py-20 bg-[#FFFFFF] border-t border-slate-200/80 scroll-mt-24"
-      >
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-2.5">
-              Strategy Meeting &amp; Custom Quotation
-            </p>
-            <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.98] sm:leading-[0.94] mb-3.5 [text-wrap:balance]">
-              Design Your Custom{' '}
-              <span className="font-kage lowercase italic text-[#0284C7]">voice agent</span>
-            </h2>
-            <p className="text-sm sm:text-base text-body leading-relaxed">
-              Share your industry, call volume, languages, and desired integrations. Our team will evaluate your requirements and schedule a strategy conversation.
-            </p>
-          </div>
-
-          <VoiceConsultationForm />
-        </div>
-      </section>
+        eyebrow="Strategy Meeting & Custom Quotation"
+        titlePrefix="Design Your Custom"
+        titleHighlight="voice agent"
+        description="Share your industry, call volume, languages, and desired integrations. Our team will evaluate your requirements and schedule a strategy conversation."
+        buttonLabel="Book a Strategy Meeting"
+        to="/voice-agents/inquire"
+        whatsappText="Hi Floraxen Labs, I would like to discuss a custom Voice Agents solution for my business."
+        surface="bg-[#FFFFFF]"
+      />
 
       {/* FINAL CTA */}
       <section className="py-14 sm:py-20 bg-[#F4F9FD] border-t border-slate-200/80">

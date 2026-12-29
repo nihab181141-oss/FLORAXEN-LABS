@@ -1,7 +1,6 @@
 import Seo from '@/components/Seo';
 import PricingHero from '@/components/pricing/PricingHero';
 import PricingModel from '@/components/pricing/PricingModel';
-import WhySubscribe from '@/components/pricing/WhySubscribe';
 import ROICalculator from '@/components/pricing/ROICalculator';
 import FinalCTA from '@/components/home/FinalCTA';
 
@@ -16,7 +15,6 @@ export default function PricingPage() {
 
       <PricingHero />
       <PricingModel />
-      <WhySubscribe />
       <ROICalculator />
       <FinalCTA />
     </>

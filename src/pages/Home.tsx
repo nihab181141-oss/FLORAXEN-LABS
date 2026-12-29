@@ -1,16 +1,15 @@
 import { lazy, Suspense } from 'react';
 import Seo from '@/components/Seo';
 import Hero from '@/components/home/Hero';
-import TrustSection from '@/components/home/TrustSection';
+import TechMarquee from '@/components/home/TechMarquee';
+import LiveProjectsMarquee from '@/components/home/LiveProjectsMarquee';
 import WhyAutomation from '@/components/home/WhyAutomation';
 import ServicesPreview from '@/components/home/ServicesPreview';
 import VoiceAgentsShowcase from '@/components/home/VoiceAgentsShowcase';
-import Industries from '@/components/home/Industries';
 import HowItWorks from '@/components/home/HowItWorks';
 import Pricing from '@/components/home/Pricing';
 
 const WorkflowDemo = lazy(() => import('@/components/home/WorkflowDemo'));
-const Testimonials = lazy(() => import('@/components/home/Testimonials'));
 const FAQ = lazy(() => import('@/components/home/FAQ'));
 const AffiliatePromoSection = lazy(() => import('@/components/home/AffiliatePromoSection'));
 const FinalCTA = lazy(() => import('@/components/home/FinalCTA'));
@@ -30,7 +29,10 @@ export default function Home() {
       />
 
       <Hero />
-      <TrustSection />
+      <section className="bg-white border-y border-slate-200/80 overflow-hidden">
+        <TechMarquee showExtendedRows />
+      </section>
+      <LiveProjectsMarquee />
       <ServicesPreview />
       <VoiceAgentsShowcase />
       <div className="cv-auto">
@@ -42,18 +44,10 @@ export default function Home() {
         <WhyAutomation />
       </div>
       <div className="cv-auto">
-        <Industries />
-      </div>
-      <div className="cv-auto">
         <HowItWorks />
       </div>
       <div className="cv-auto">
         <Pricing />
-      </div>
-      <div className="cv-auto">
-        <Suspense fallback={<SectionFallback />}>
-          <Testimonials />
-        </Suspense>
       </div>
       <div className="cv-auto">
         <Suspense fallback={<SectionFallback />}>

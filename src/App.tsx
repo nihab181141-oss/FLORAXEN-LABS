@@ -20,6 +20,7 @@ const SocialMedia = lazy(() => import('./pages/SocialMedia'));
 const AiAutomation = lazy(() => import('./pages/AiAutomation'));
 const VoiceAgents = lazy(() => import('./pages/VoiceAgents'));
 const WebDevelopment = lazy(() => import('./pages/WebDevelopment'));
+const ServiceInquiryPage = lazy(() => import('./pages/ServiceInquiryPage'));
 const Solutions = lazy(() => import('./pages/Solutions'));
 const Industries = lazy(() => import('./pages/Industries'));
 const Pricing = lazy(() => import('./pages/Pricing'));
@@ -190,10 +191,15 @@ export default function App() {
                     <Route element={<Layout />}>
                       <Route path="/" element={<CmsRouteWrapper slug="/" fallback={<Home />} />} />
                       <Route path="/logo-branding" element={<CmsRouteWrapper slug="/logo-branding" fallback={<LogoBranding />} />} />
+                      <Route path="/logo-branding/inquire" element={<ServiceInquiryPage service="logo-branding" />} />
                       <Route path="/social-media" element={<CmsRouteWrapper slug="/social-media" fallback={<SocialMedia />} />} />
+                      <Route path="/social-media/inquire" element={<ServiceInquiryPage service="social-media" />} />
                       <Route path="/ai-automation" element={<CmsRouteWrapper slug="/ai-automation" fallback={<AiAutomation />} />} />
+                      <Route path="/ai-automation/inquire" element={<ServiceInquiryPage service="ai-automation" />} />
                       <Route path="/voice-agents" element={<CmsRouteWrapper slug="/voice-agents" fallback={<VoiceAgents />} />} />
+                      <Route path="/voice-agents/inquire" element={<ServiceInquiryPage service="voice-agents" />} />
                       <Route path="/web-development" element={<CmsRouteWrapper slug="/web-development" fallback={<WebDevelopment />} />} />
+                      <Route path="/web-development/inquire" element={<ServiceInquiryPage service="web-development" />} />
                       <Route path="/services" element={<CmsRouteWrapper slug="/services" fallback={<Services />} />} />
                       <Route path="/solutions" element={<CmsRouteWrapper slug="/solutions" fallback={<Solutions />} />} />
                       <Route path="/industries" element={<CmsRouteWrapper slug="/industries" fallback={<Industries />} />} />

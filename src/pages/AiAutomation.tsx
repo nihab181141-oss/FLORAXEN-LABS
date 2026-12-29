@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { motion } from 'motion/react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Bot,
@@ -17,9 +16,8 @@ import Seo, { SITE_URL } from '@/components/Seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import CurrencySwitcher, { AnimatedPrice } from '@/components/pricing/CurrencySwitcher';
 import FeatureComparison from '@/components/pricing/FeatureComparison';
-import WorkflowDemo from '@/components/home/WorkflowDemo';
 import ServiceSectionFaq from '@/components/service-pages/ServiceSectionFaq';
-import AiAutomationInquiryForm from '@/components/forms/AiAutomationInquiryForm';
+import ServiceInquiryRedirectCard from '@/components/service-pages/ServiceInquiryRedirectCard';
 import { useCurrency, type Currency } from '@/context/CurrencyContext';
 import { usePricing } from '@/context/PricingContext';
 import { SUPPORTED_CHANNELS, type SimpleService } from '@/data/pricingData';
@@ -138,14 +136,12 @@ export default function AiAutomation() {
     aiSoftwareServices,
     websiteServices,
   } = usePricing();
-  const [selectedPackage, setSelectedPackage] = useState<string>('Omnichannel Growth — Pro');
+  const navigate = useNavigate();
 
   const handleSelectPackage = (pkgName: string) => {
-    setSelectedPackage(pkgName);
-    const el = document.getElementById('inquiry-form');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    const params = new URLSearchParams();
+    if (pkgName) params.set('package', pkgName);
+    navigate(`/ai-automation/inquire?${params.toString()}`);
   };
 
   const aiPlacedWebsiteServices = websiteServices.filter(
@@ -205,15 +201,15 @@ export default function AiAutomation() {
             </p>
 
             <div className="flex flex-wrap justify-center items-center gap-3.5 mb-9">
-              <a
-                href="#inquiry-form"
+              <Link
+                to="/ai-automation/inquire"
                 className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all min-h-[44px]"
               >
                 <span>Scope Your Automation</span>
                 <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </span>
-              </a>
+              </Link>
               <a
                 href={buildWhatsAppUrl('Hello Floraxen Labs, I want to automate workflows for my business.')}
                 target="_blank"
@@ -504,35 +500,25 @@ export default function AiAutomation() {
         </div>
       </section>
 
-      {/* 4. INTERACTIVE WORKFLOW DEMO */}
-      <WorkflowDemo />
+      {/* 4. DEDICATED AI AUTOMATION BRIEF PAGE LINK */}
+      <ServiceInquiryRedirectCard
+        id="inquiry-form"
+        eyebrow="Technical Scope Request"
+        titlePrefix="Design Your"
+        titleHighlight="automation stack"
+        description="Tell us which channels and repetitive workflows you want automated. Our engineering team will map out your integrations cleanly."
+        buttonLabel="Start Your AI Automation Brief"
+        to="/ai-automation/inquire"
+        whatsappText="Hello Floraxen Labs, I want to automate workflows for my business."
+        surface="bg-white"
+      />
 
-      {/* 5. DEDICATED AI AUTOMATION INQUIRY FORM */}
-      <section id="inquiry-form" className="py-14 sm:py-20 bg-[#F4F9FD] scroll-mt-24 border-y border-slate-200/80">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-2.5">
-              Technical Scope Request
-            </p>
-            <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.98] sm:leading-[0.95] mb-3.5">
-              Design Your{' '}
-              <span className="font-kage lowercase italic text-[#0284C7]">automation stack</span>
-            </h2>
-            <p className="text-sm sm:text-base text-body leading-relaxed">
-              Tell us which channels and repetitive workflows you want automated. Our engineering team will map out your integrations cleanly.
-            </p>
-          </div>
-
-          <AiAutomationInquiryForm selectedPackageProp={selectedPackage} />
-        </div>
-      </section>
-
-      {/* 6. FAQ */}
+      {/* 5. FAQ */}
       <ServiceSectionFaq
         titlePrefix="AI Automation"
         titleHighlight="questions"
         items={AI_FAQS}
-        surface="bg-[#FFFFFF]"
+        surface="bg-[#F4F9FD]"
       />
 
       {/* 7. SIGNATURE CONVERSION CTA */}

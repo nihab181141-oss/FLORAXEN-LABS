@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { motion } from 'motion/react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
@@ -17,7 +16,7 @@ import Seo, { SITE_URL } from '@/components/Seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import CurrencySwitcher, { AnimatedPrice } from '@/components/pricing/CurrencySwitcher';
 import ServiceSectionFaq from '@/components/service-pages/ServiceSectionFaq';
-import LogoInquiryForm from '@/components/forms/LogoInquiryForm';
+import ServiceInquiryRedirectCard from '@/components/service-pages/ServiceInquiryRedirectCard';
 import { useCurrency, type Currency } from '@/context/CurrencyContext';
 import { usePricing } from '@/context/PricingContext';
 import { buildMailtoUrl, buildWhatsAppUrl, CONTACT_INFO } from '@/config/contact';
@@ -152,14 +151,12 @@ const serviceSchema = {
 export default function LogoBranding() {
   const { currency, setCurrency } = useCurrency();
   const { logoDesignTiers } = usePricing();
-  const [selectedPackage, setSelectedPackage] = useState<string>('Professional Brand');
+  const navigate = useNavigate();
 
   const handleSelectPackage = (pkgName: string) => {
-    setSelectedPackage(pkgName);
-    const el = document.getElementById('inquiry-form');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    const params = new URLSearchParams();
+    if (pkgName) params.set('package', pkgName);
+    navigate(`/logo-branding/inquire?${params.toString()}`);
   };
 
   return (
@@ -193,15 +190,15 @@ export default function LogoBranding() {
             </p>
 
             <div className="flex flex-wrap justify-center items-center gap-3.5 mb-9">
-              <a
-                href="#inquiry-form"
+              <Link
+                to="/logo-branding/inquire"
                 className="inline-flex items-center justify-center gap-2.5 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-md hover:-translate-y-0.5 transition-all min-h-[44px]"
               >
                 <span>Start Brand Brief</span>
                 <span className="w-8 h-8 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </span>
-              </a>
+              </Link>
               <a
                 href={buildWhatsAppUrl('Hello Floraxen Labs, I want to discuss a Logo Design & Brand Identity project.')}
                 target="_blank"
@@ -473,25 +470,18 @@ export default function LogoBranding() {
         </div>
       </section>
 
-      {/* 5. DEDICATED BRAND BRIEF INQUIRY FORM */}
-      <section id="inquiry-form" className="py-14 sm:py-20 bg-[#F4F9FD] scroll-mt-24 border-b border-slate-200/80">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-2.5">
-              Project Discovery Brief
-            </p>
-            <h2 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.98] sm:leading-[0.95] mb-3.5">
-              Submit Your{' '}
-              <span className="font-kage lowercase italic text-[#0284C7]">brand brief</span>
-            </h2>
-            <p className="text-sm sm:text-base text-body leading-relaxed">
-              Share your brand direction, preferred deliverables, and timeline. Submissions route directly to our studio via email and WhatsApp.
-            </p>
-          </div>
-
-          <LogoInquiryForm selectedPackageProp={selectedPackage} />
-        </div>
-      </section>
+      {/* 5. DEDICATED BRAND BRIEF PAGE LINK */}
+      <ServiceInquiryRedirectCard
+        id="inquiry-form"
+        eyebrow="Project Discovery Brief"
+        titlePrefix="Submit Your"
+        titleHighlight="brand brief"
+        description="Share your brand direction, preferred deliverables, and timeline. Submissions route directly to our studio via email and WhatsApp."
+        buttonLabel="Start Your Brand Identity Brief"
+        to="/logo-branding/inquire"
+        whatsappText="Hello Floraxen Labs, I want to discuss a Logo Design & Brand Identity project."
+        surface="bg-[#F4F9FD]"
+      />
 
       {/* 6. FAQ */}
       <ServiceSectionFaq

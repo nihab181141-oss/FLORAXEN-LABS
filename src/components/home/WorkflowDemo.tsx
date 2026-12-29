@@ -1,279 +1,246 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Database, Calendar, CheckCircle2, UserCircle, BrainCircuit, Mail, ArrowRight, RotateCcw } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  ArrowRight,
+  Bell,
+  BrainCircuit,
+  CalendarCheck,
+  Database,
+  MessageSquareText,
+} from 'lucide-react';
 
-interface Scenario {
+interface FlowNode {
   id: string;
-  tabLabel: string;
-  userMessage: string;
-  aiReply: string;
-  outcomeTitle: string;
-  intentTags: string[];
-  metrics: {
-    leads: string;
-    leadsDelta: string;
-    secondaryLabel: string;
-    secondaryVal: string;
-    secondaryDelta: string;
-  };
+  step: string;
+  title: string;
+  tag: string;
+  detail: string;
+  icon: typeof MessageSquareText;
 }
 
-const scenarios: Scenario[] = [
+const FLOW_NODES: FlowNode[] = [
   {
-    id: 'booking',
-    tabLabel: 'Appointment Booking',
-    userMessage: "Hi, I'd like to book an AI strategy consultation for Thursday.",
-    aiReply: 'Happy to schedule that. I have 10:30 AM or 2:00 PM open this Thursday — which works best?',
-    outcomeTitle: 'Consultation Booked',
-    intentTags: ['Scheduling', 'High Intent', 'Calendar Sync'],
-    metrics: { leads: '143', leadsDelta: '+1 saved', secondaryLabel: 'Booked Today', secondaryVal: '29', secondaryDelta: '+1 slot' },
+    id: 'message',
+    step: '01',
+    title: 'Message Arrives',
+    tag: 'WhatsApp · IG · Web',
+    detail: 'A customer sends a DM or inquiry at any hour — even at 2 AM.',
+    icon: MessageSquareText,
   },
   {
-    id: 'lead',
-    tabLabel: 'Lead Qualification',
-    userMessage: 'We get 40+ WhatsApp inquiries daily and miss half after hours.',
-    aiReply: 'Got it — an omnichannel WhatsApp + CRM workflow fits well. What is your monthly inquiry volume?',
-    outcomeTitle: 'Lead Qualified & Routed',
-    intentTags: ['Omnichannel', 'Qualified B2B', 'CRM Alert'],
-    metrics: { leads: '144', leadsDelta: '+1 scored', secondaryLabel: 'Avg Reply Speed', secondaryVal: '1.2s', secondaryDelta: 'Verified' },
+    id: 'ai',
+    step: '02',
+    title: 'AI Responds',
+    tag: '1.2s Reply',
+    detail: 'Your custom AI agent answers instantly, qualifies intent, and captures details.',
+    icon: BrainCircuit,
   },
   {
-    id: 'support',
-    tabLabel: 'Support Resolution',
-    userMessage: 'Can I update my delivery address for order #FX-4092?',
-    aiReply: 'Updated order #FX-4092 in your portal and sent a confirmation receipt to your email.',
-    outcomeTitle: 'Ticket Resolved Automatically',
-    intentTags: ['Order Update', 'Zero Escalation', 'Portal Sync'],
-    metrics: { leads: '89%', leadsDelta: 'Auto-resolved', secondaryLabel: 'Human Escalations', secondaryVal: '11%', secondaryDelta: '-72% load' },
+    id: 'crm',
+    step: '03',
+    title: 'CRM Synced',
+    tag: 'Auto Logged',
+    detail: 'Contact record, tags, and lead score update automatically with zero manual entry.',
+    icon: Database,
+  },
+  {
+    id: 'calendar',
+    step: '04',
+    title: 'Call Booked',
+    tag: 'Calendar Live',
+    detail: 'Qualified buyers pick a slot and receive an instant calendar confirmation.',
+    icon: CalendarCheck,
+  },
+  {
+    id: 'alert',
+    step: '05',
+    title: 'Team Alerted',
+    tag: 'Pipeline Ready',
+    detail: 'Your team receives a clean summary notification right before the call.',
+    icon: Bell,
   },
 ];
 
-const pipelineSteps = [
-  { id: 'customer', label: '01. Message Captured', icon: UserCircle, activeStep: 2 },
-  { id: 'ai', label: '02. AI Intent & Extraction', icon: BrainCircuit, activeStep: 3 },
-  { id: 'crm', label: '03. CRM Record Updated', icon: Database, activeStep: 5 },
-  { id: 'calendar', label: '04. Action Executed', icon: Calendar, activeStep: 6 },
-  { id: 'notify', label: '05. Team & Client Notified', icon: Mail, activeStep: 7 },
-];
+const STEP_DWELL_MS = 1650;
 
 export default function WorkflowDemo() {
-  const [scenarioIdx, setScenarioIdx] = useState(0);
-  const [step, setStep] = useState(2);
-
-  const activeScenario = scenarios[scenarioIdx];
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    let timeout: ReturnType<typeof setTimeout>;
-    if (step === 0) timeout = setTimeout(() => setStep(1), 350);
-    else if (step === 1) timeout = setTimeout(() => setStep(2), 600);
-    else if (step === 2) timeout = setTimeout(() => setStep(3), 550);
-    else if (step === 3) timeout = setTimeout(() => setStep(4), 950);
-    else if (step === 4) timeout = setTimeout(() => setStep(5), 750);
-    else if (step === 5) timeout = setTimeout(() => setStep(6), 650);
-    else if (step === 6) timeout = setTimeout(() => setStep(7), 650);
-    else if (step === 7) timeout = setTimeout(() => setStep(8), 750);
-    else if (step === 8) timeout = setTimeout(() => setStep(2), 5500);
+    if (paused) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
 
-    return () => clearTimeout(timeout);
-  }, [step]);
+    const timer = window.setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % FLOW_NODES.length);
+    }, STEP_DWELL_MS);
 
-  const handleSelectScenario = (idx: number) => {
-    setScenarioIdx(idx);
-    setStep(2);
-  };
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  const activeNode = FLOW_NODES[activeIdx];
+  const progressPct = (activeIdx / (FLOW_NODES.length - 1)) * 100;
 
   return (
-    <section id="demo" className="py-14 sm:py-20 bg-[#FFFFFF] text-heading overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-9 sm:mb-11">
-          <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-3 leading-[0.98] sm:leading-[0.95] [text-wrap:balance]">
-            See How One Message{' '}
-            <span className="font-kage lowercase italic text-[#0284C7]">triggers everything</span>
-          </h2>
-          <p className="text-sm sm:text-base text-body font-medium leading-relaxed mb-6">
-            Switch scenarios or tap any workflow step to see how inquiries flow straight into your CRM and calendar.
-          </p>
+    <section
+      id="demo"
+      className="py-10 sm:py-14 bg-[#F4F9FD] border-y border-slate-200/80 scroll-mt-20"
+    >
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          className="relative overflow-hidden rounded-[28px] bg-white px-5 py-7 sm:px-9 sm:py-9 text-heading shadow-[0_12px_36px_rgba(2,132,199,0.06)] border border-slate-200/90"
+        >
+          {/* Compact Header */}
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
+            <div className="max-w-xl">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#0284C7] mb-1.5">
+                Live Automation Flow
+              </p>
+              <h2 className="font-sugo text-3xl sm:text-4xl lg:text-[2.6rem] font-black uppercase leading-[0.95] tracking-tight text-heading [text-wrap:balance]">
+                See how one message triggers{' '}
+                <span className="font-kage lowercase italic font-extrabold text-[#0284C7] tracking-normal">
+                  everything
+                </span>
+              </h2>
+            </div>
 
-          {/* Interactive Scenario Segmented Control */}
-          <div className="inline-flex max-w-full flex-wrap justify-center gap-1.5 p-1.5 bg-slate-100 rounded-3xl sm:rounded-full border border-slate-200/90">
-            {scenarios.map((s, idx) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => handleSelectScenario(idx)}
-                className={`px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap min-h-[38px] ${
-                  scenarioIdx === idx
-                    ? 'bg-[#0284C7] text-white shadow-sm'
-                    : 'text-heading/75 hover:text-heading'
-                }`}
-              >
-                {s.tabLabel}
-              </button>
-            ))}
+            <Link
+              to="/ai-automation/inquire"
+              className="inline-flex items-center gap-2 self-start sm:self-auto bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-4 pr-1.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition-all hover:-translate-y-0.5 whitespace-nowrap min-h-[40px] shadow-xs"
+            >
+              <span>Automate Yours</span>
+              <span className="w-6 h-6 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center shrink-0">
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </span>
+            </Link>
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
-          {/* Left: Interactive Chat Window */}
-          <div className="lg:col-span-5 min-w-0 flex flex-col">
-            <div className="bento-tile bg-[#F4F9FD] overflow-hidden flex flex-col flex-1 min-h-[300px] sm:min-h-[390px]">
-              <div className="bg-white border-b border-slate-200/80 p-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div>
-                    <h3 className="font-krisha text-xl text-heading leading-none tracking-wide">Floraxen Assistant</h3>
-                    <p className="text-xs font-medium text-slate-500 mt-0.5">Instant response demo</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className="text-heading/70 hover:text-[#0284C7] transition-colors rounded-full p-2.5 hover:bg-[#E0F2FE] cursor-pointer"
-                  aria-label="Replay conversation simulation"
-                >
-                  <RotateCcw size={16} aria-hidden="true" />
-                </button>
-              </div>
+          {/* Animated Horizontal Pipeline (Desktop) / Compact Grid (Mobile) */}
+          <div className="relative z-10">
+            {/* Desktop Glowing Beam Rail */}
+            <div
+              aria-hidden="true"
+              className="hidden md:block absolute top-[26px] left-[10%] right-[10%] h-[3px] rounded-full bg-slate-200 overflow-hidden"
+            >
+              <motion.div
+                className="h-full rounded-full bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#CEFB3D] shadow-[0_0_12px_rgba(206,251,61,0.9)]"
+                animate={{ width: `${progressPct}%` }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </div>
 
-              <div className="flex-1 p-4 sm:p-5 flex flex-col gap-3.5 overflow-y-auto">
-                <AnimatePresence mode="wait">
-                  {step >= 2 && (
-                    <motion.div
-                      key={`${activeScenario.id}-u`}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="self-end max-w-[88%]"
-                    >
-                      <div className="bg-[#0284C7] text-white px-4 py-3 rounded-2xl rounded-tr-sm text-sm font-medium leading-relaxed">
-                        {activeScenario.userMessage}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5 sm:gap-3">
+              {FLOW_NODES.map((node, idx) => {
+                const Icon = node.icon;
+                const isActive = idx === activeIdx;
+                const isPassed = idx < activeIdx;
 
-                {step === 4 && (
-                  <div className="self-start bg-white border border-slate-200 px-4 py-3 rounded-2xl rounded-tl-sm flex items-center gap-1.5" aria-label="AI is replying">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7] animate-bounce" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7] animate-bounce" style={{ animationDelay: '0.14s' }} />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7] animate-bounce" style={{ animationDelay: '0.28s' }} />
-                  </div>
-                )}
-
-                {step >= 5 && (
-                  <motion.div
-                    key={`${activeScenario.id}-a`}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="self-start max-w-[88%]"
+                return (
+                  <button
+                    key={node.id}
+                    type="button"
+                    onClick={() => setActiveIdx(idx)}
+                    aria-pressed={isActive}
+                    className={`group relative flex md:flex-col items-center md:text-center gap-3 md:gap-2.5 rounded-2xl p-3 md:p-2 transition-all duration-300 cursor-pointer border ${
+                      isActive
+                        ? 'bg-[#F0F9FF] border-[#0284C7] shadow-[0_8px_24px_rgba(2,132,199,0.14)]'
+                        : isPassed
+                          ? 'bg-[#F4F9FD] border-[#38BDF8]/55'
+                          : 'bg-white border-slate-200/80 hover:border-sky-300'
+                    }`}
                   >
-                    <div className="bg-white border border-slate-200/90 px-4 py-3 rounded-2xl rounded-tl-sm text-heading font-medium text-sm leading-relaxed">
-                      {activeScenario.aiReply}
-                    </div>
-                  </motion.div>
-                )}
-              </div>
+                    <motion.div
+                      animate={{
+                        scale: isActive ? 1.1 : 1,
+                      }}
+                      transition={{ duration: 0.3 }}
+                      className={`relative w-11 h-11 md:w-[46px] md:h-[46px] rounded-2xl flex items-center justify-center shrink-0 transition-colors duration-300 ${
+                        isActive
+                          ? 'bg-[#CEFB3D] text-[#075985] shadow-[0_0_20px_rgba(206,251,61,0.75)] ring-2 ring-[#0284C7]/25'
+                          : isPassed
+                            ? 'bg-[#0284C7] text-white shadow-[0_4px_12px_rgba(2,132,199,0.3)]'
+                            : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-0 rounded-2xl border-2 border-[#CEFB3D] animate-ping opacity-60"
+                        />
+                      )}
+                      <Icon className="w-5 h-5 relative z-10" aria-hidden="true" />
+                    </motion.div>
 
-              <div className="p-3.5 bg-white border-t border-slate-200/80">
-                <div className="bg-[#FFFFFF] rounded-full px-4 py-2 flex items-center justify-between gap-2 border border-slate-200/90 text-xs sm:text-sm font-medium text-slate-600">
-                  <span>Tap a scenario above to preview</span>
-                  <span className="w-7 h-7 rounded-full bg-[#CEFB3D] text-heading flex items-center justify-center shrink-0">
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </span>
-                </div>
-              </div>
+                    <div className="min-w-0 text-left md:text-center">
+                      <p
+                        className={`font-krisha text-[1.02rem] sm:text-lg tracking-wide leading-tight ${
+                          isActive ? 'text-[#0284C7]' : 'text-heading'
+                        }`}
+                      >
+                        {node.title}
+                      </p>
+                      <p
+                        className={`text-[11px] font-bold mt-0.5 leading-tight ${
+                          isActive
+                            ? 'text-[#075985]'
+                            : isPassed
+                              ? 'text-[#0284C7]'
+                              : 'text-slate-500'
+                        }`}
+                      >
+                        {node.tag}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Center: Clickable Workflow Pipeline */}
-          <div className="lg:col-span-4 min-w-0 flex flex-col justify-between gap-2.5">
-            {pipelineSteps.map((item) => {
-              const Icon = item.icon;
-              const isActive = step >= item.activeStep;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setStep(item.activeStep)}
-                  className={`w-full min-w-0 text-left flex items-center gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer min-h-[54px] ${
-                    isActive
-                      ? 'bg-[#E0F2FE] border-sky-400 text-heading'
-                      : 'bg-white border-slate-200/90 text-slate-600 hover:border-sky-400'
-                  }`}
-                >
-                  <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                      isActive ? 'bg-[#0284C7] text-white' : 'bg-slate-100 text-slate-600'
-                    }`}
+          {/* Single Compact Live Action Bar */}
+          <div className="relative z-10 mt-5 rounded-2xl bg-[#F4F9FD] border border-sky-200/80 px-4 py-3 flex items-center justify-between gap-3">
+            <div className="min-w-0 flex items-center gap-3">
+              <span className="font-sugo tabular-nums text-lg font-black text-[#0284C7] leading-none shrink-0">
+                {activeNode.step}
+              </span>
+              <span aria-hidden="true" className="h-5 w-px bg-sky-200 shrink-0" />
+              <div className="min-w-0 overflow-hidden">
+                <AnimatePresence mode="wait">
+                  <motion.p
+                    key={activeNode.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.24 }}
+                    className="text-xs sm:text-sm font-medium text-heading leading-snug"
                   >
-                    <Icon size={18} aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm sm:text-base font-extrabold text-heading leading-snug break-words">{item.label}</div>
-                    {item.id === 'ai' && step >= 3 && (
-                      <div className="text-[11px] font-bold text-[#0284C7] leading-snug mt-0.5 break-words">
-                        {activeScenario.intentTags.join(' · ')}
-                      </div>
-                    )}
-                  </div>
-                  {isActive && <CheckCircle2 className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Right: Live Sync Summary Card (Calm Coastal Slate) */}
-          <div className="lg:col-span-3 min-w-0 flex flex-col">
-            <div className="rounded-3xl bg-[#075985] text-white p-5 sm:p-6 flex-1 flex flex-col justify-between border border-[#075985] shadow-[0_12px_30px_rgba(30,73,99,0.16)]">
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-krisha text-xl text-white tracking-wide">Live Output</span>
-                  <span className="text-xs font-bold text-[#CEFB3D]">
-                    {step >= 8 ? 'Completed' : 'Running'}
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="bg-white/10 rounded-2xl p-4">
-                    <div className="text-xs text-sky-100/80 mb-1">Records Processed</div>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-sugo tabular-nums text-4xl font-black text-white leading-none">
-                        {activeScenario.metrics.leads}
-                      </span>
-                      <span className="text-xs font-bold text-[#CEFB3D]">
-                        {activeScenario.metrics.leadsDelta}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="bg-white/10 rounded-2xl p-4">
-                    <div className="text-xs text-sky-100/80 mb-1">{activeScenario.metrics.secondaryLabel}</div>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-sugo tabular-nums text-4xl font-black text-[#CEFB3D] leading-none">
-                        {activeScenario.metrics.secondaryVal}
-                      </span>
-                      <span className="text-xs font-medium text-sky-100/90">
-                        {activeScenario.metrics.secondaryDelta}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                    {activeNode.detail}
+                  </motion.p>
+                </AnimatePresence>
               </div>
+            </div>
 
-              <div className="mt-5 pt-4 border-t border-white/15">
-                <div className="text-xs text-sky-100/80 mb-1">Current Status</div>
-                <div className="font-krisha text-lg tracking-wide text-white mb-4">
-                  {step >= 8 ? activeScenario.outcomeTitle : 'Syncing CRM & Alerts...'}
-                </div>
-                <Link
-                  to="/audit"
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold text-center leading-snug transition-colors min-h-[44px]"
-                >
-                  <span>Request Free Audit</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                </Link>
-              </div>
+            <div className="hidden sm:flex items-center gap-1.5 shrink-0" aria-hidden="true">
+              {FLOW_NODES.map((node, idx) => (
+                <span
+                  key={node.id}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    idx === activeIdx
+                      ? 'w-5 bg-[#0284C7]'
+                      : idx < activeIdx
+                        ? 'w-2 bg-[#CEFB3D]'
+                        : 'w-2 bg-slate-300'
+                  }`}
+                />
+              ))}
             </div>
           </div>
         </div>

@@ -1,7 +1,6 @@
 import Seo, { SITE_URL } from '@/components/Seo';
 import ServicesHero from '@/components/services/ServicesHero';
 import ServiceGrid from '@/components/services/ServiceGrid';
-import WhyOurServices from '@/components/services/WhyOurServices';
 import TechnologyStack from '@/components/services/TechnologyStack';
 import FinalCTA from '@/components/home/FinalCTA';
 
@@ -31,7 +30,6 @@ export default function Services() {
 
       <ServicesHero />
       <ServiceGrid />
-      <WhyOurServices />
       <TechnologyStack />
       <FinalCTA />
     </>

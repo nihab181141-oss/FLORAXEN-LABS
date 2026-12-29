@@ -98,10 +98,10 @@ export default function ServicesPreview() {
             </p>
           </div>
           <Link
-            to="/ai-automation"
+            to="/services"
             className="mx-auto md:mx-0 inline-flex items-center gap-2 bg-[#CEFB3D] hover:bg-[#BEF264] text-heading pl-5 pr-2 py-1.5 rounded-full text-sm font-extrabold shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap shrink-0 min-h-[44px]"
           >
-            <span>Explore AI Automation</span>
+            <span>See All Services</span>
             <span className="w-7 h-7 rounded-full bg-[#075985] text-[#CEFB3D] flex items-center justify-center">
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </span>
