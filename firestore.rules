@@ -2203,5 +2203,398 @@ service cloud.firestore {
 
       allow delete: if false;
     }
+
+    // =========================================================================
+    // BUSINESS & CRM MODULE — OWNER-ONLY (STRICTLY ISOLATED FROM STAFF/AFFIL.)
+    // =========================================================================
+
+    function isValidCrmLead(data) {
+      return data.keys().hasAll([
+          'id', 'fullName', 'email', 'serviceCategory', 'sourceType',
+          'stage', 'estimatedValue', 'currency', 'priority',
+          'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'fullName', 'email', 'phone', 'company', 'website', 'country',
+          'serviceCategory', 'sourceType', 'legacyCollection', 'legacyDocId',
+          'stage', 'estimatedValue', 'currency', 'priority', 'budgetText',
+          'summary', 'notes', 'ownerUid', 'convertedClientId',
+          'convertedProjectId', 'lastContactedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 160
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && isValidOptionalString(data, 'phone', 40)
+        && isValidOptionalString(data, 'company', 160)
+        && isValidOptionalString(data, 'website', 300)
+        && isValidOptionalString(data, 'country', 80)
+        && data.serviceCategory is string && data.serviceCategory.size() >= 1 && data.serviceCategory.size() <= 100
+        && data.sourceType in ['consultation', 'contact', 'free_audit', 'newsletter', 'manual', 'referral']
+        && (!('legacyCollection' in data) || data.legacyCollection in ['consultations', 'contact_messages', 'free_audits', 'newsletter_subscribers'])
+        && isValidOptionalString(data, 'legacyDocId', 128)
+        && data.stage in ['new', 'contacted', 'qualified', 'proposal_sent', 'negotiation', 'confirmed', 'in_progress', 'completed', 'lost', 'archived']
+        && isValidNumber(data.estimatedValue, 0, 100000000)
+        && isValidCurrency(data.currency)
+        && data.priority in ['low', 'medium', 'high', 'urgent']
+        && isValidOptionalString(data, 'budgetText', 120)
+        && isValidOptionalString(data, 'summary', 2000)
+        && isValidOptionalString(data, 'notes', 3000)
+        && isValidId(data.ownerUid)
+        && isValidOptionalString(data, 'convertedClientId', 128)
+        && isValidOptionalString(data, 'convertedProjectId', 128)
+        && isValidOptionalTimestamp(data, 'lastContactedAt')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCrmMessage(data) {
+      return data.keys().hasAll([
+          'id', 'recipientEmail', 'recipientName', 'direction', 'channel',
+          'subject', 'body', 'deliveryStatus', 'authorUid', 'authorEmail', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'leadId', 'clientId', 'recipientEmail', 'recipientName',
+          'direction', 'channel', 'subject', 'body', 'deliveryStatus',
+          'smtpMessageId', 'provider', 'errorText', 'authorUid', 'authorEmail', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidOptionalString(data, 'leadId', 128)
+        && isValidOptionalString(data, 'clientId', 128)
+        && data.recipientEmail is string && data.recipientEmail.size() >= 3 && data.recipientEmail.size() <= 200
+        && data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 160
+        && data.direction in ['inbound', 'outbound']
+        && data.channel in ['email', 'note', 'whatsapp_log']
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 200
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 6000
+        && data.deliveryStatus in ['sent', 'failed', 'logged']
+        && isValidOptionalString(data, 'smtpMessageId', 200)
+        && isValidOptionalString(data, 'provider', 40)
+        && isValidOptionalString(data, 'errorText', 400)
+        && isValidId(data.authorUid)
+        && data.authorEmail is string && data.authorEmail.size() >= 3 && data.authorEmail.size() <= 200
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCrmQuotation(data) {
+      return data.keys().hasAll([
+          'id', 'quoteNumber', 'clientName', 'clientEmail', 'title',
+          'currency', 'items', 'subtotal', 'discount', 'tax', 'total',
+          'validUntil', 'status', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'quoteNumber', 'leadId', 'clientId', 'clientName', 'clientEmail',
+          'company', 'title', 'currency', 'items', 'subtotal', 'discount', 'tax',
+          'total', 'validUntil', 'notes', 'status', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.quoteNumber is string && data.quoteNumber.size() >= 1 && data.quoteNumber.size() <= 48
+        && isValidOptionalString(data, 'leadId', 128)
+        && isValidOptionalString(data, 'clientId', 128)
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 160
+        && data.clientEmail is string && data.clientEmail.size() >= 3 && data.clientEmail.size() <= 200
+        && isValidOptionalString(data, 'company', 160)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && isValidCurrency(data.currency)
+        && isBoundedMapList(data.items, 40)
+        && isValidNumber(data.subtotal, 0, 100000000)
+        && isValidNumber(data.discount, 0, 100000000)
+        && isValidNumber(data.tax, 0, 100000000)
+        && isValidNumber(data.total, 0, 200000000)
+        && data.validUntil is string && data.validUntil.size() >= 4 && data.validUntil.size() <= 20
+        && isValidOptionalString(data, 'notes', 2500)
+        && data.status in ['draft', 'sent', 'viewed', 'accepted', 'declined', 'expired']
+        && isValidId(data.ownerUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCrmClient(data) {
+      return data.keys().hasAll([
+          'id', 'fullName', 'email', 'primaryService', 'status',
+          'ownershipMode', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'leadId', 'fullName', 'email', 'phone', 'company',
+          'website', 'country', 'primaryService', 'status',
+          'ownershipMode', 'ownerUid', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidOptionalString(data, 'leadId', 128)
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 160
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && isValidOptionalString(data, 'phone', 40)
+        && isValidOptionalString(data, 'company', 160)
+        && isValidOptionalString(data, 'website', 300)
+        && isValidOptionalString(data, 'country', 80)
+        && data.primaryService is string && data.primaryService.size() >= 1 && data.primaryService.size() <= 100
+        && data.status in ['active', 'paused', 'completed', 'archived']
+        && data.ownershipMode in ['owner_managed', 'delegated']
+        && isValidId(data.ownerUid)
+        && isValidOptionalString(data, 'notes', 3000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCrmProject(data) {
+      return data.keys().hasAll([
+          'id', 'clientId', 'clientName', 'title', 'serviceCategory',
+          'contractValue', 'currency', 'status', 'ownershipMode',
+          'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'clientId', 'clientName', 'leadId', 'title', 'serviceCategory',
+          'description', 'contractValue', 'currency', 'status', 'ownershipMode',
+          'ownerUid', 'delegatedEmployeeId', 'delegatedEmployeeName',
+          'delegatedTaskId', 'startDate', 'dueDate', 'milestoneSummary',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.clientId)
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 160
+        && isValidOptionalString(data, 'leadId', 128)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.serviceCategory is string && data.serviceCategory.size() >= 1 && data.serviceCategory.size() <= 100
+        && isValidOptionalString(data, 'description', 3000)
+        && isValidNumber(data.contractValue, 0, 100000000)
+        && isValidCurrency(data.currency)
+        && data.status in ['planning', 'in_progress', 'review', 'completed', 'on_hold', 'cancelled']
+        && data.ownershipMode in ['owner_managed', 'delegated']
+        && isValidId(data.ownerUid)
+        && isValidOptionalString(data, 'delegatedEmployeeId', 128)
+        && isValidOptionalString(data, 'delegatedEmployeeName', 160)
+        && isValidOptionalString(data, 'delegatedTaskId', 128)
+        && isValidOptionalString(data, 'startDate', 20)
+        && isValidOptionalString(data, 'dueDate', 20)
+        && isValidOptionalString(data, 'milestoneSummary', 1000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCrmTransaction(data) {
+      return data.keys().hasAll([
+          'id', 'type', 'status', 'amount', 'currency', 'category',
+          'description', 'transactionDate', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'type', 'status', 'amount', 'currency', 'category',
+          'description', 'transactionDate', 'clientId', 'clientName',
+          'projectId', 'projectTitle', 'paymentMethod', 'reference',
+          'sourceRefId', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.type in ['client_payment', 'operating_expense', 'payroll_expense', 'affiliate_payout']
+        && data.status in ['pending', 'cleared', 'voided']
+        && isValidNumber(data.amount, 0.01, 100000000)
+        && isValidCurrency(data.currency)
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 100
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 400
+        && data.transactionDate is string && data.transactionDate.size() >= 4 && data.transactionDate.size() <= 20
+        && isValidOptionalString(data, 'clientId', 128)
+        && isValidOptionalString(data, 'clientName', 160)
+        && isValidOptionalString(data, 'projectId', 128)
+        && isValidOptionalString(data, 'projectTitle', 200)
+        && isValidOptionalString(data, 'paymentMethod', 80)
+        && isValidOptionalString(data, 'reference', 120)
+        && isValidOptionalString(data, 'sourceRefId', 128)
+        && isValidId(data.ownerUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCrmFollowUp(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'linkedType', 'dueDate', 'priority',
+          'status', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'description', 'linkedType', 'linkedId',
+          'linkedName', 'dueDate', 'priority', 'status',
+          'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && isValidOptionalString(data, 'description', 1500)
+        && data.linkedType in ['lead', 'client', 'project', 'general']
+        && isValidOptionalString(data, 'linkedId', 128)
+        && isValidOptionalString(data, 'linkedName', 160)
+        && data.dueDate is string && data.dueDate.size() >= 4 && data.dueDate.size() <= 20
+        && data.priority in ['low', 'medium', 'high', 'urgent']
+        && data.status in ['open', 'done', 'snoozed']
+        && isValidId(data.ownerUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCrmNote(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'body', 'category', 'pinned',
+          'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'body', 'category', 'pinned',
+          'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+        && data.body is string && data.body.size() <= 8000
+        && data.category in ['strategy', 'sop', 'client', 'personal']
+        && data.pinned is bool
+        && isValidId(data.ownerUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /crm_leads/{leadId} {
+      allow get: if isAllowlistedAdmin() && isValidId(leadId);
+      allow list: if isAllowlistedAdmin();
+      allow create: if isAllowlistedAdmin()
+        && isValidId(leadId)
+        && isValidCrmLead(incoming())
+        && incoming().id == leadId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAllowlistedAdmin()
+        && isValidId(leadId)
+        && isValidCrmLead(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAllowlistedAdmin() && isValidId(leadId);
+    }
+
+    match /crm_messages/{messageId} {
+      allow get: if isAllowlistedAdmin() && isValidId(messageId);
+      allow list: if isAllowlistedAdmin();
+      allow create: if isAllowlistedAdmin()
+        && isValidId(messageId)
+        && isValidCrmMessage(incoming())
+        && incoming().id == messageId
+        && incoming().authorUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAllowlistedAdmin() && isValidId(messageId);
+    }
+
+    match /crm_quotations/{quoteId} {
+      allow get: if isAllowlistedAdmin() && isValidId(quoteId);
+      allow list: if isAllowlistedAdmin();
+      allow create: if isAllowlistedAdmin()
+        && isValidId(quoteId)
+        && isValidCrmQuotation(incoming())
+        && incoming().id == quoteId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAllowlistedAdmin()
+        && isValidId(quoteId)
+        && isValidCrmQuotation(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAllowlistedAdmin() && isValidId(quoteId);
+    }
+
+    match /crm_clients/{clientId} {
+      allow get: if isAllowlistedAdmin() && isValidId(clientId);
+      allow list: if isAllowlistedAdmin();
+      allow create: if isAllowlistedAdmin()
+        && isValidId(clientId)
+        && isValidCrmClient(incoming())
+        && incoming().id == clientId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAllowlistedAdmin()
+        && isValidId(clientId)
+        && isValidCrmClient(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAllowlistedAdmin() && isValidId(clientId);
+    }
+
+    match /crm_projects/{projectId} {
+      allow get: if isAllowlistedAdmin() && isValidId(projectId);
+      allow list: if isAllowlistedAdmin();
+      allow create: if isAllowlistedAdmin()
+        && isValidId(projectId)
+        && isValidCrmProject(incoming())
+        && incoming().id == projectId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAllowlistedAdmin()
+        && isValidId(projectId)
+        && isValidCrmProject(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAllowlistedAdmin() && isValidId(projectId);
+    }
+
+    match /crm_transactions/{txId} {
+      allow get: if isAllowlistedAdmin() && isValidId(txId);
+      allow list: if isAllowlistedAdmin();
+      allow create: if isAllowlistedAdmin()
+        && isValidId(txId)
+        && isValidCrmTransaction(incoming())
+        && incoming().id == txId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAllowlistedAdmin()
+        && isValidId(txId)
+        && isValidCrmTransaction(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAllowlistedAdmin() && isValidId(txId);
+    }
+
+    match /crm_followups/{followUpId} {
+      allow get: if isAllowlistedAdmin() && isValidId(followUpId);
+      allow list: if isAllowlistedAdmin();
+      allow create: if isAllowlistedAdmin()
+        && isValidId(followUpId)
+        && isValidCrmFollowUp(incoming())
+        && incoming().id == followUpId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAllowlistedAdmin()
+        && isValidId(followUpId)
+        && isValidCrmFollowUp(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAllowlistedAdmin() && isValidId(followUpId);
+    }
+
+    match /crm_notes/{noteId} {
+      allow get: if isAllowlistedAdmin() && isValidId(noteId);
+      allow list: if isAllowlistedAdmin();
+      allow create: if isAllowlistedAdmin()
+        && isValidId(noteId)
+        && isValidCrmNote(incoming())
+        && incoming().id == noteId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAllowlistedAdmin()
+        && isValidId(noteId)
+        && isValidCrmNote(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAllowlistedAdmin() && isValidId(noteId);
+    }
   }
 }

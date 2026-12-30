@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { collection, deleteDoc, doc, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { buildWhatsAppUrl } from '@/config/contact';
@@ -120,15 +121,20 @@ export default function Messages() {
 
   return (
     <div className="space-y-6">
+      <div className="bg-[#F4F9FD] border border-sky-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs font-medium text-slate-700">
+          <strong className="text-[#075985]">Legacy CMS Bridge:</strong> Manage direct Gmail SMTP replies and persistent thread history inside Business &amp; CRM.
+        </p>
+        <Link to="/admin/crm/conversations" className="text-xs font-bold text-[#0284C7] hover:underline whitespace-nowrap">
+          Open Client Conversations →
+        </Link>
+      </div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-sugo text-4xl sm:text-5xl font-black uppercase text-heading leading-[0.9] tracking-tight">
-            Contact{' '}
-            <span className="font-kage lowercase italic font-extrabold text-[#0284C7] tracking-normal">
-              messages
-            </span>
+          <h1 className="font-sans text-2xl sm:text-[28px] font-extrabold text-slate-900 leading-tight tracking-[-0.025em]">
+            Site <span className="text-[#0284C7]">Messages</span>
           </h1>
-          <p className="text-sm text-body mt-2">
+          <p className="text-sm text-slate-600 mt-1.5">
             Inbound inquiries, service briefs, and custom project quote requests submitted on the website.
           </p>
         </div>

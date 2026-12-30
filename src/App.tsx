@@ -103,9 +103,25 @@ const AffiliateAccount = lazy(() => import('./pages/affiliate/AffiliateAccount')
 const AffiliateOverviewAdmin = lazy(() => import('./pages/admin/affiliates/AffiliateOverviewAdmin'));
 const AffiliateAccountsAdmin = lazy(() => import('./pages/admin/affiliates/AffiliateAccountsAdmin'));
 const AffiliateReferralsAdmin = lazy(() => import('./pages/admin/affiliates/AffiliateReferralsAdmin'));
+const AffiliateTrackingAdmin = lazy(() => import('./pages/admin/affiliates/AffiliateTrackingAdmin'));
 const AffiliateCommissionsAdmin = lazy(() => import('./pages/admin/affiliates/AffiliateCommissionsAdmin'));
 const AffiliatePayoutsAdmin = lazy(() => import('./pages/admin/affiliates/AffiliatePayoutsAdmin'));
 const AffiliateSettingsAdmin = lazy(() => import('./pages/admin/affiliates/AffiliateSettingsAdmin'));
+
+// Module 01 — Business & CRM Suite (Owner-Only)
+const CrmOverview = lazy(() => import('./pages/admin/crm/CrmOverview'));
+const CrmLeadInbox = lazy(() => import('./pages/admin/crm/CrmLeadInbox'));
+const CrmConversations = lazy(() => import('./pages/admin/crm/CrmConversations'));
+const CrmPipeline = lazy(() => import('./pages/admin/crm/CrmPipeline'));
+const CrmQuotations = lazy(() => import('./pages/admin/crm/CrmQuotations'));
+const CrmClients = lazy(() => import('./pages/admin/crm/CrmClients'));
+const CrmProjects = lazy(() => import('./pages/admin/crm/CrmProjects'));
+const CrmFinance = lazy(() => import('./pages/admin/crm/CrmFinance'));
+const CrmFollowUps = lazy(() => import('./pages/admin/crm/CrmFollowUps'));
+const CrmWorkspace = lazy(() => import('./pages/admin/crm/CrmWorkspace'));
+const CrmAnalytics = lazy(() => import('./pages/admin/crm/CrmAnalytics'));
+const EmployeeSettings = lazy(() => import('./pages/admin/EmployeeSettings'));
+const TeamAccessControl = lazy(() => import('./pages/admin/TeamAccessControl'));
 
 class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
@@ -233,6 +249,17 @@ export default function App() {
                     <Route path="/admin/login" element={<Login />} />
                     <Route path="/admin" element={<AdminLayout />}>
                       <Route index element={<Dashboard />} />
+                      <Route path="crm" element={<CrmOverview />} />
+                      <Route path="crm/leads" element={<CrmLeadInbox />} />
+                      <Route path="crm/conversations" element={<CrmConversations />} />
+                      <Route path="crm/pipeline" element={<CrmPipeline />} />
+                      <Route path="crm/quotations" element={<CrmQuotations />} />
+                      <Route path="crm/clients" element={<CrmClients />} />
+                      <Route path="crm/projects" element={<CrmProjects />} />
+                      <Route path="crm/finance" element={<CrmFinance />} />
+                      <Route path="crm/followups" element={<CrmFollowUps />} />
+                      <Route path="crm/workspace" element={<CrmWorkspace />} />
+                      <Route path="crm/analytics" element={<CrmAnalytics />} />
                       <Route path="projects" element={<ProjectsManager />} />
                       <Route path="pages" element={<PagesManager />} />
                       <Route path="editor" element={<VisualEditor />} />
@@ -255,16 +282,19 @@ export default function App() {
                       <Route path="performance" element={<PerformanceAnalytics />} />
                       <Route path="announcements" element={<AnnouncementsManager />} />
                       <Route path="team-messages" element={<TeamMessagesManager />} />
+                      <Route path="employee-settings" element={<EmployeeSettings />} />
                       <Route path="notifications" element={<NotificationsCenter />} />
                       <Route path="audit-logs" element={<AuditLogsView />} />
+                      <Route path="access-control" element={<TeamAccessControl />} />
                       <Route path="portal-settings" element={<PortalSettings />} />
                       <Route path="affiliates" element={<AffiliateOverviewAdmin />} />
                       <Route path="affiliates/accounts" element={<AffiliateAccountsAdmin />} />
                       <Route path="affiliates/referrals" element={<AffiliateReferralsAdmin />} />
+                      <Route path="affiliates/tracking" element={<AffiliateTrackingAdmin />} />
                       <Route path="affiliates/commissions" element={<AffiliateCommissionsAdmin />} />
                       <Route path="affiliates/payouts" element={<AffiliatePayoutsAdmin />} />
                       <Route path="affiliates/settings" element={<AffiliateSettingsAdmin />} />
-                      <Route path="*" element={<Dashboard />} />
+                      <Route path="*" element={<CrmOverview />} />
                     </Route>
 
                     {/* Protected Isolated Employee Workspace Routes */}

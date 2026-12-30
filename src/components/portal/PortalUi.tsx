@@ -104,15 +104,13 @@ export function PortalPageHeader({
             {eyebrow}
           </p>
         )}
-        <h1 className="font-sugo text-2xl min-[380px]:text-3xl sm:text-5xl font-black uppercase text-heading leading-[0.94] tracking-tight break-words">
-          {title}{' '}
-          {accent && (
-            <span className="font-kage lowercase italic font-extrabold text-[#0284C7] tracking-normal">
-              {accent}
-            </span>
-          )}
+        <h1 className="font-sans text-2xl sm:text-[28px] font-extrabold text-slate-900 leading-tight tracking-[-0.025em] break-words">
+          {title}
+          {accent ? (
+            <span className="font-extrabold text-[#0284C7]"> {accent}</span>
+          ) : null}
         </h1>
-        {subtitle && <p className="text-xs sm:text-sm text-body mt-2 max-w-2xl break-words">{subtitle}</p>}
+        {subtitle && <p className="text-xs sm:text-sm text-slate-600 mt-1.5 max-w-2xl leading-relaxed break-words">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0 max-w-full">{actions}</div>}
     </div>
@@ -161,10 +159,10 @@ export function KpiMetricTile({
         <span className="shrink-0">{icon}</span>
       </div>
       <div className="mt-2.5 sm:mt-3 min-w-0">
-        <div className={`font-sugo tabular-nums text-2xl min-[380px]:text-3xl sm:text-4xl font-black leading-[0.95] truncate ${valueClass}`}>
+        <div className={`admin-kpi-value tabular-nums text-2xl sm:text-[26px] font-extrabold leading-tight truncate ${valueClass}`}>
           {value}
         </div>
-        {sublabel && <p className={`text-[11px] font-medium mt-1.5 truncate ${subClass}`}>{sublabel}</p>}
+        {sublabel && <p className={`text-[11px] font-medium mt-1 truncate ${subClass}`}>{sublabel}</p>}
       </div>
     </div>
   );
@@ -230,8 +228,8 @@ export function EmptyState({
           {icon}
         </div>
       )}
-      <h3 className="font-krisha text-xl text-heading tracking-wide">{title}</h3>
-      <p className="text-sm text-body max-w-md mt-1">{description}</p>
+      <h3 className="font-sans text-base font-bold text-slate-900 tracking-[-0.01em]">{title}</h3>
+      <p className="text-sm text-slate-600 max-w-md mt-1 leading-relaxed">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -265,8 +263,8 @@ export function PortalModal({
       <div className={`w-full ${maxW} bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl overflow-hidden my-auto max-h-[92dvh] flex flex-col`}>
         <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/90 flex items-start justify-between gap-3 sm:gap-4 shrink-0 bg-[#F4F9FD]">
           <div className="min-w-0">
-            <h2 className="font-krisha text-xl sm:text-2xl text-heading tracking-wide leading-tight break-words">{title}</h2>
-            {subtitle && <p className="text-xs text-body mt-0.5 break-words">{subtitle}</p>}
+            <h2 className="font-sans text-lg sm:text-xl font-bold text-slate-900 tracking-[-0.02em] leading-snug break-words">{title}</h2>
+            {subtitle && <p className="text-xs text-slate-600 mt-0.5 break-words">{subtitle}</p>}
           </div>
           <button
             type="button"

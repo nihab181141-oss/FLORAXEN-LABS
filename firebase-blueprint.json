@@ -768,6 +768,30 @@
     },
     "/affiliateNotifications/{ntfId}": {
       "description": "Scoped real-time notifications for admins and affiliates."
+    },
+    "/crm_leads/{leadId}": {
+      "description": "Unified Owner-only Business CRM lead records synced idempotently with legacy consultations, contact_messages, free_audits, and newsletter_subscribers."
+    },
+    "/crm_messages/{messageId}": {
+      "description": "Tamper-evident client communication thread logs (outbound Gmail SMTP replies and internal notes); strictly Owner-only."
+    },
+    "/crm_quotations/{quoteId}": {
+      "description": "Client proposals and itemized quotations linked to CRM leads/clients; strictly Owner-only."
+    },
+    "/crm_clients/{clientId}": {
+      "description": "Confirmed Business CRM clients defaulting to owner_managed ownership; strictly Owner-only."
+    },
+    "/crm_projects/{projectId}": {
+      "description": "Owner-managed client projects with optional explicit task-level employee delegation; Owner always retains primary ownership."
+    },
+    "/crm_transactions/{txId}": {
+      "description": "Single non-double-counted financial ledger for cleared client payments, operating expenses, payroll expenses, and affiliate payouts; strictly Owner-only."
+    },
+    "/crm_followups/{followUpId}": {
+      "description": "Owner follow-ups and reminders linked to leads, clients, or projects; strictly Owner-only."
+    },
+    "/crm_notes/{noteId}": {
+      "description": "Private Owner workspace strategy notes, SOP checklists, and pinned reminders; strictly Owner-only."
     }
   }
 }

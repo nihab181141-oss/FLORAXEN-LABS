@@ -302,3 +302,52 @@ html[data-cms-font] .max-w-7xl {
   max-width: var(--container-max-width);
 }
 
+/* ==========================================================================
+   Scoped Admin Control Center Typography (.admin-portal-theme)
+   Restores Plus Jakarta Sans strictly inside the Owner Control Center while
+   leaving every public website display font (Antonio, Sugo, Kage, Krisha)
+   completely untouched.
+   ========================================================================== */
+.admin-portal-theme {
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  letter-spacing: 0;
+  color: #0F172A;
+}
+
+.admin-portal-theme h1,
+.admin-portal-theme h2,
+.admin-portal-theme h3,
+.admin-portal-theme h4,
+.admin-portal-theme h5,
+.admin-portal-theme h6,
+.admin-portal-theme .font-heading,
+.admin-portal-theme .font-sugo,
+.admin-portal-theme .font-kage,
+.admin-portal-theme .font-krisha,
+.admin-portal-theme .font-motor,
+.admin-portal-theme .font-ethno,
+.admin-portal-theme .font-atomic,
+.admin-portal-theme .font-bauhaus {
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif !important;
+  letter-spacing: -0.02em;
+}
+
+.admin-portal-theme h1 {
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.admin-portal-theme h2 {
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+}
+
+.admin-portal-theme .tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.admin-portal-theme .admin-kpi-value {
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.03em;
+}

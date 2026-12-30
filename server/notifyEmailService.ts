@@ -44,7 +44,8 @@ export type LifecycleEmailEvent =
   | 'application_received'
   | 'employee_accepted'
   | 'employee_rejected'
-  | 'founder_test_welcome';
+  | 'founder_test_welcome'
+  | 'crm_client_reply';
 
 export interface NotifyEmailResponseBody {
   ok: boolean;
@@ -53,6 +54,7 @@ export interface NotifyEmailResponseBody {
   provider?: 'gmail_smtp' | 'resend';
   reason?: 'delivered' | 'not_configured' | 'provider_error' | 'unauthorized' | 'invalid_request' | 'rate_limited';
   recipient?: string;
+  messageId?: string;
   adminCopySent?: boolean;
   message?: string;
   error?: string;
@@ -189,6 +191,7 @@ interface SmtpSendResult {
   sent: boolean;
   provider?: 'gmail_smtp' | 'resend';
   reason: 'delivered' | 'not_configured' | 'provider_error';
+  messageId?: string;
   error?: string;
 }
 
@@ -226,7 +229,7 @@ export async function deliverEmail(params: {
         greetingTimeout: 9000,
         socketTimeout: 12000,
       });
-      await transporter.sendMail({
+      const info = await transporter.sendMail({
         from: `Floraxen Labs <${gmail.user}>`,
         to: recipients.join(', '),
         ...(safeReplyTo ? { replyTo: safeReplyTo } : {}),
@@ -238,6 +241,7 @@ export async function deliverEmail(params: {
         sent: true,
         provider: 'gmail_smtp',
         reason: 'delivered',
+        messageId: typeof info.messageId === 'string' ? info.messageId.slice(0, 200) : undefined,
       };
     } catch (err) {
       console.error('Gmail SMTP delivery error:', err);
@@ -498,6 +502,7 @@ export async function handleNotifyEmail(
     'employee_accepted',
     'employee_rejected',
     'founder_test_welcome',
+    'crm_client_reply',
   ]);
   if (!allowedEvents.has(event)) {
     return {
@@ -990,6 +995,91 @@ export async function handleNotifyEmail(
         error: result.error,
         message: result.sent
           ? `Founder welcome test email sent from ${OFFICIAL_EMAIL} to ${targetEmail}!`
+          : result.error,
+      },
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5. ADMIN-ONLY: CRM CLIENT REPLY VIA GMAIL SMTP
+  // ---------------------------------------------------------------------------
+  if (event === 'crm_client_reply') {
+    const recipientEmail = cleanEmail(body.to || body.email);
+    const clientName = cleanLine(body.clientName, 140) || 'there';
+    const subject = cleanLine(body.subject, 200);
+    const messageBody = cleanMultiline(body.body || body.message, 6000);
+    const referenceCode = cleanLine(body.referenceCode, 64);
+
+    if (!recipientEmail || subject.length < 2 || messageBody.length < 2) {
+      return {
+        statusCode: 400,
+        body: {
+          ok: false,
+          sent: false,
+          reason: 'invalid_request',
+          error: 'Recipient email, subject, and message body are required.',
+        },
+      };
+    }
+
+    const replyRows: Array<[string, string]> = [
+      ['From', `Floraxen Labs (${OFFICIAL_EMAIL})`],
+      ['To', `${clientName} <${recipientEmail}>`],
+      ['Subject', subject],
+      ...(referenceCode ? [['Reference', referenceCode] as [string, string]] : []),
+    ];
+
+    const paragraphs = messageBody
+      .split(/\n{2,}/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+
+    const html = buildBrandedEmailHtml({
+      eyebrow: 'Floraxen Labs · Client Communication',
+      headline: subject,
+      subline: `Direct response regarding your inquiry with Floraxen Labs`,
+      accentTone: 'sky',
+      detailsTitle: 'Message Details',
+      rows: replyRows,
+      noteTitle: 'Response',
+      noteParagraphs: paragraphs.length > 0 ? paragraphs : [messageBody],
+      ctaLabel: 'Visit Floraxen Labs',
+      ctaUrl: WEBSITE_URL,
+      ctaHelperText: 'Simply reply directly to this email to continue our conversation:',
+      footerNote: `Sent directly from ${OFFICIAL_EMAIL} via Floraxen Labs CRM`,
+    });
+
+    const text = buildPlainTextEmail({
+      headline: subject,
+      detailsTitle: 'Message Details',
+      rows: replyRows,
+      noteTitle: 'Response',
+      noteParagraphs: paragraphs.length > 0 ? paragraphs : [messageBody],
+      ctaLabel: 'Visit Floraxen Labs',
+      ctaUrl: WEBSITE_URL,
+    });
+
+    const result = await deliverEmail({
+      to: recipientEmail,
+      replyTo: OFFICIAL_EMAIL,
+      subject,
+      html,
+      text,
+    });
+
+    return {
+      statusCode: 200,
+      body: {
+        ok: true,
+        sent: result.sent,
+        event,
+        provider: result.provider,
+        reason: result.reason,
+        recipient: recipientEmail,
+        messageId: result.messageId,
+        error: result.error,
+        message: result.sent
+          ? `Reply sent from ${OFFICIAL_EMAIL} to ${recipientEmail}.`
           : result.error,
       },
     };

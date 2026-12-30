@@ -244,10 +244,10 @@ export default function PortalOverview() {
   return (
     <div className="space-y-6">
       <PortalPageHeader
-        eyebrow="Owner Control Center"
-        title="Business"
-        accent="operations"
-        subtitle="Live KPIs, revenue, payroll commitments, and team execution computed directly from your Firestore database."
+        eyebrow="Module 02 · Employee Management"
+        title="Employee"
+        accent="Overview"
+        subtitle="Staff roster, submitted employee projects, payroll commitments, and team execution — isolated from Business CRM revenue."
         actions={
           <>
             <select
