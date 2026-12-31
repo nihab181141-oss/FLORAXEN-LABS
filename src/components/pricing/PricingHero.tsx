@@ -21,13 +21,13 @@ export default function PricingHero() {
           transition={{ duration: 0.45 }}
         >
           <h1 className="font-sugo text-[clamp(2.35rem,5.8vw,4.5rem)] font-black uppercase leading-[0.96] sm:leading-[0.93] tracking-tight mb-4 [text-wrap:balance] text-white max-w-4xl mx-auto">
-            Best Value Web, App &amp; AI{' '}
+            Clear Rates, Zero{' '}
             <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
-              pricing
+              hidden fees
             </span>
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-7">
-            Transparent Early Client rates for Bangladesh&apos;s best websites, web &amp; mobile apps, e-commerce stores, 24/7 AI automation, social growth, and brand identity.
+            Straightforward Early Client packages across websites, apps, AI workflows, social media, and branding — updated live in BDT, USD, and EUR.
           </p>
 
           <div className="flex flex-wrap justify-center items-center gap-3.5 mb-9">

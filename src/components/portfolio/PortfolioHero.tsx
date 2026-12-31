@@ -19,13 +19,13 @@ export default function PortfolioHero() {
           transition={{ duration: 0.45 }}
         >
           <h1 className="font-sugo text-[clamp(2.35rem,5.8vw,4.5rem)] font-black uppercase leading-[0.93] tracking-tight mb-3.5 [text-wrap:balance] text-white max-w-4xl mx-auto">
-            Flagship Websites, Apps &amp;{' '}
+            Real Work. Measurable{' '}
             <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
-              ai systems
+              business impact
             </span>
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-8">
-            Proof of why ambitious brands choose Floraxen Labs — custom web platforms, mobile apps, and AI workflows built for speed, trust, and measurable growth.
+            Inside the launches, revenue lifts, and hours reclaimed across our shipped websites, apps, and automation systems.
           </p>
         </motion.div>
 

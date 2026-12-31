@@ -19,13 +19,13 @@ export default function IndustriesHero() {
           transition={{ duration: 0.45 }}
         >
           <h1 className="font-sugo text-[clamp(2.35rem,5.8vw,4.5rem)] font-black uppercase leading-[0.93] tracking-tight mb-3.5 [text-wrap:balance] text-white max-w-4xl mx-auto">
-            Top Websites, Apps &amp; AI For{' '}
+            Built For Your Market,{' '}
             <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
-              every industry
+              not a template
             </span>
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-8">
-            From healthcare clinics and hotels to real estate and e-commerce, Floraxen Labs builds Bangladesh&apos;s best web platforms, apps, and AI systems for every sector.
+            Dedicated web, app, and automation playbooks crafted for clinics, hotels, real estate, e-commerce, law firms, and growing service brands.
           </p>
         </motion.div>
 

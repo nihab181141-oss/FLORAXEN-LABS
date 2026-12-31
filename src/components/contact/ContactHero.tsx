@@ -13,11 +13,11 @@ export default function ContactHero() {
           transition={{ duration: 0.45 }}
         >
           <h1 className="font-sugo text-[clamp(2.25rem,5.5vw,3.85rem)] font-black uppercase leading-[0.92] tracking-tight mb-4 [text-wrap:balance] text-white">
-            Work With Bangladesh&apos;s Best{' '}
-            <span className="font-kage lowercase italic text-[#CEFB3D]">digital agency</span>
+            Tell Us What You Want To{' '}
+            <span className="font-kage lowercase italic text-[#CEFB3D]">build next</span>
           </h1>
           <p className="text-sm sm:text-base md:text-lg text-sky-50/95 leading-relaxed max-w-2xl mx-auto">
-            Need a custom website, web or mobile app, e-commerce store, AI automation, or brand identity? Message us directly for honest guidance and clear next steps.
+            Share your idea, bottleneck, or timeline — our team replies directly with honest scope, clear pricing, and practical next steps.
           </p>
         </motion.div>
       </div>

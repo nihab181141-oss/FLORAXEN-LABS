@@ -3,7 +3,6 @@ import Seo from '@/components/Seo';
 import Hero from '@/components/home/Hero';
 import TechMarquee from '@/components/home/TechMarquee';
 import LiveProjectsMarquee from '@/components/home/LiveProjectsMarquee';
-import WebAndAppShowcase from '@/components/home/WebAndAppShowcase';
 import WhyAutomation from '@/components/home/WhyAutomation';
 import ServicesPreview from '@/components/home/ServicesPreview';
 import VoiceAgentsShowcase from '@/components/home/VoiceAgentsShowcase';
@@ -34,7 +33,6 @@ export default function Home() {
         <TechMarquee showExtendedRows />
       </section>
       <LiveProjectsMarquee />
-      <WebAndAppShowcase />
       <ServicesPreview />
       <VoiceAgentsShowcase />
       <div className="cv-auto">

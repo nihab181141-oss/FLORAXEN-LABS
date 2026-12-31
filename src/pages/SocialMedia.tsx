@@ -144,13 +144,13 @@ export default function SocialMedia() {
             transition={{ duration: 0.4 }}
           >
             <h1 className="font-sugo text-[clamp(2.35rem,5.8vw,4.5rem)] font-black uppercase leading-[0.96] sm:leading-[0.93] tracking-tight mb-4 [text-wrap:balance] text-white max-w-4xl mx-auto">
-              Top Social Media &amp; Growth{' '}
+              Turn Scrolls Into{' '}
               <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
-                agency
+                paying customers
               </span>
             </h1>
             <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-7">
-              High-impact creative production, Reels editing, community care, and Meta &amp; Google Ads built to drive qualified traffic straight into your website and sales inbox.
+              Thumb-stopping Reels, sharp content calendars, active community replies, and performance-driven Meta &amp; Google Ads built to bring real buyers into your inbox.
             </p>
 
             <div className="flex flex-wrap justify-center items-center gap-3.5 mb-9">

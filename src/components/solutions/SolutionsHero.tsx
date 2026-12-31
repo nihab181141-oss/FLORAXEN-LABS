@@ -20,13 +20,13 @@ export default function SolutionsHero() {
           transition={{ duration: 0.45 }}
         >
           <h1 className="font-sugo text-[clamp(2.35rem,5.8vw,4.5rem)] font-black uppercase leading-[0.93] tracking-tight mb-3.5 [text-wrap:balance] text-white max-w-4xl mx-auto">
-            World-Class Web, App &amp; AI{' '}
+            Systems Engineered Around{' '}
             <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
-              solutions
+              how you sell
             </span>
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-8">
-            Generic templates hold your business back. We engineer bespoke websites, web &amp; mobile apps, and 24/7 AI workflows tailored around how you grow.
+            No cookie-cutter software. Custom web platforms, mobile-ready apps, and AI workflows tailored to solve your exact operational bottlenecks.
           </p>
         </motion.div>
 
