@@ -15,14 +15,14 @@ export default function AboutHero() {
           transition={{ duration: 0.45 }}
           className="max-w-4xl mx-auto"
         >
-          <h1 className="font-sugo text-[2.75rem] sm:text-6xl lg:text-[4.5rem] font-black uppercase leading-[0.9] tracking-tight mb-3.5 [text-wrap:balance] text-white">
-            An AI Automation Agency Built To{' '}
+          <h1 className="font-sugo text-[clamp(2.35rem,5.8vw,4.5rem)] font-black uppercase leading-[0.93] tracking-tight mb-3.5 [text-wrap:balance] text-white">
+            Bangladesh&apos;s Top Web, App &amp;{' '}
             <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
-              automate anything
+              ai agency
             </span>
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium mb-6 leading-relaxed max-w-2xl mx-auto">
-            Floraxen Labs turns manual operations into reliable 24/7 AI workflows — custom agents, omnichannel bots, and CRM integrations, backed by websites, social media, and branding.
+            Floraxen Labs combines world-class website and app engineering with 24/7 AI automation, social media, and branding — built to make your business look sharper and operate faster than anyone else.
           </p>
 
           <div className="flex flex-wrap justify-center items-center gap-3">

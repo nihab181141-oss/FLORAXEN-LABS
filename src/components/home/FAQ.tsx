@@ -5,12 +5,12 @@ import { cn } from '@/lib/utils';
 
 const faqs = [
   {
-    q: 'What processes can your AI automation agency automate for my business?',
-    a: 'Almost anything repeatable across sales, WhatsApp & social DMs, customer support, CRM updates, calendar booking, invoicing, reporting, or custom internal APIs — if your team handles it manually, we can build an AI workflow around it.',
+    q: 'What types of websites and apps does Floraxen Labs build?',
+    a: 'We build every kind of digital platform — business & corporate websites, high-converting landing pages, e-commerce stores, hotel and clinic booking systems, custom CRMs, SaaS web applications, and mobile apps (iOS & Android) engineered for speed, SEO, and conversion.',
   },
   {
-    q: 'Do you still build websites, handle social media, and design logos?',
-    a: 'Yes. AI automation is our core business, and our studio also builds high-converting websites, custom CRMs, social media marketing systems, and brand identities so your digital foundation works seamlessly with your automations.',
+    q: 'What processes can your AI automation team automate for my business?',
+    a: 'Almost anything repeatable across sales, WhatsApp & social DMs, customer support, CRM updates, calendar booking, invoicing, reporting, or custom APIs — we connect your website or app directly to 24/7 AI workflows.',
   },
   {
     q: 'How long does setup take?',

@@ -1,15 +1,15 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowRight, Bot, Cpu, Layers, MessageCircle, ShieldCheck, Users, Workflow, Zap } from 'lucide-react';
+import { ArrowRight, Bot, Cpu, Globe, Layers, MessageCircle, ShieldCheck, Smartphone, Workflow, Zap } from 'lucide-react';
 
 const services = [
   {
     num: '01',
-    icon: Bot,
-    title: 'Custom AI Agents & Chatbots',
-    desc: '24/7 AI assistants trained on your exact offers, pricing, and policies — answering questions, qualifying leads, and booking calls automatically.',
-    href: '/ai-automation',
-    ctaLabel: 'Explore AI Automation',
+    icon: Globe,
+    title: 'Custom Websites & Web Apps',
+    desc: 'Bangladesh’s finest business websites, SaaS platforms, booking portals, and e-commerce stores — hand-crafted for speed, SEO dominance, and higher sales.',
+    href: '/web-development',
+    ctaLabel: 'Explore Web Development',
     span: 'lg:col-span-6',
     tileCls: 'bg-gradient-to-br from-[#0284C7] to-[#0EA5E9] border-[#0284C7]/30 text-white',
     iconCls: 'bg-[#CEFB3D] text-heading',
@@ -17,11 +17,11 @@ const services = [
   },
   {
     num: '02',
-    icon: MessageCircle,
-    title: 'WhatsApp & Social DM Bots',
-    desc: 'Instant, human-like replies inside WhatsApp, Instagram DMs, and Messenger that capture buyer intent and book appointments around the clock.',
-    href: '/ai-automation',
-    ctaLabel: 'Explore AI Automation',
+    icon: Smartphone,
+    title: 'Mobile Apps & E-Commerce',
+    desc: 'Custom iOS, Android, and online store builds engineered around real checkout, booking, and customer retention.',
+    href: '/web-development/inquire',
+    ctaLabel: 'Start App Project',
     span: 'lg:col-span-3',
     tileCls: 'bg-[#CEFB3D] border-lime-400 text-heading',
     iconCls: 'bg-[#075985] text-[#CEFB3D]',
@@ -29,9 +29,9 @@ const services = [
   },
   {
     num: '03',
-    icon: Workflow,
-    title: 'Automate Anything Workflows',
-    desc: 'Connect forms, spreadsheets, invoices, APIs, and internal approvals — if your team repeats a task, we engineer an automation around it.',
+    icon: Bot,
+    title: 'Custom AI Agents & Chatbots',
+    desc: '24/7 AI assistants trained on your exact offers and policies — answering leads, qualifying buyers, and booking calls automatically.',
     href: '/ai-automation',
     ctaLabel: 'Explore AI Automation',
     span: 'lg:col-span-3',
@@ -41,11 +41,11 @@ const services = [
   },
   {
     num: '04',
-    icon: Users,
-    title: 'CRM & Sales Pipeline AI',
-    desc: 'Eliminate lost deals and manual data entry. Every inquiry, follow-up reminder, and pipeline stage stays synced in real time.',
+    icon: MessageCircle,
+    title: 'WhatsApp & Social DM Bots',
+    desc: 'Instant human-like replies across WhatsApp, Instagram DMs, and Messenger that capture buyer intent around the clock.',
     href: '/ai-automation',
-    ctaLabel: 'Explore AI Automation',
+    ctaLabel: 'Explore Automation',
     span: 'lg:col-span-4',
     tileCls: 'bg-white border-slate-200/90 text-heading',
     iconCls: 'bg-[#E0F2FE] text-[#0284C7]',
@@ -54,10 +54,10 @@ const services = [
   {
     num: '05',
     icon: Cpu,
-    title: 'Full Business AI Employees',
-    desc: 'Bespoke multi-step AI systems tailored to your exact operations — customer support, lead nurturing, reporting, and back-office automation.',
+    title: 'Custom CRMs & Workflow AI',
+    desc: 'Tailored internal dashboards, invoicing flows, API integrations, and multi-step AI employees built around your operations.',
     href: '/ai-automation',
-    ctaLabel: 'Explore AI Automation',
+    ctaLabel: 'Explore Systems',
     span: 'lg:col-span-4',
     tileCls: 'bg-[#E0F2FE] border-sky-200 text-heading',
     iconCls: 'bg-[#0284C7] text-white',
@@ -66,10 +66,10 @@ const services = [
   {
     num: '06',
     icon: Layers,
-    title: 'Web, Social & Brand Studio',
-    desc: 'High-converting websites, custom CRMs, social media growth, and logo branding built cleanly alongside your core AI automation stack.',
-    href: '/services',
-    ctaLabel: 'View all services',
+    title: 'Social Media & Brand Identity',
+    desc: 'Distinctive logos, brand systems, Reels editing, and paid Meta & Google Ads designed to turn attention into loyal buyers.',
+    href: '/logo-branding',
+    ctaLabel: 'Explore Studio',
     span: 'lg:col-span-4',
     tileCls: 'bg-[#075985] border-[#075985] text-white',
     iconCls: 'bg-[#CEFB3D] text-heading',
@@ -79,8 +79,8 @@ const services = [
 
 const foundationNotes = [
   { icon: Zap, label: '7–14 day live deployment' },
-  { icon: ShieldCheck, label: 'Enterprise-grade data security' },
-  { icon: Workflow, label: 'Automates cleanly with your current tools' },
+  { icon: ShieldCheck, label: 'Enterprise-grade code & security' },
+  { icon: Workflow, label: 'Websites, apps & AI under one roof' },
 ];
 
 export default function ServicesPreview() {
@@ -89,12 +89,12 @@ export default function ServicesPreview() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-12 gap-5">
           <div className="max-w-2xl text-center md:text-left mx-auto md:mx-0">
-            <h2 className="font-sugo text-4xl sm:text-6xl font-black uppercase text-heading mb-3 leading-[0.98] sm:leading-[0.95] [text-wrap:balance]">
-              We Automate Anything{' '}
-              <span className="font-kage lowercase italic text-[#0284C7]">in your business</span>
+            <h2 className="font-sugo text-[clamp(2.25rem,5vw,3.75rem)] font-black uppercase text-heading mb-3 leading-[0.96] [text-wrap:balance]">
+              We Build, Automate &amp; Scale{' '}
+              <span className="font-kage lowercase italic text-[#0284C7]">your business</span>
             </h2>
             <p className="text-sm sm:text-base text-body font-medium leading-relaxed">
-              AI automation is our core craft. Tell us any repetitive workflow — we build custom AI agents and systems around it, backed by web development, social media, and branding.
+              From Bangladesh’s sharpest websites, web apps, and mobile platforms to 24/7 AI agents, WhatsApp automation, and brand identity — every discipline works together seamlessly.
             </p>
           </div>
           <Link

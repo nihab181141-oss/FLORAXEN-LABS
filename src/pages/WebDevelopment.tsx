@@ -167,10 +167,10 @@ export default function WebDevelopment() {
   return (
     <>
       <Seo
-        title="Web Development & Digital Platforms | Floraxen Labs"
-        description="Custom websites, landing pages, e-commerce, hotel booking portals, custom CRMs, website fixes, and web applications in BDT, USD, and EUR."
+        title="Best Website Development Agency in Bangladesh | Floraxen Labs"
+        description="Bangladesh's best website development and app engineering agency — custom websites, landing pages, e-commerce, hotel booking portals, custom CRMs, mobile apps, and web applications in BDT, USD, and EUR."
         path="/web-development"
-        keywords="web development agency, business website Bangladesh, ecommerce development, hotel booking system, custom CRM, website redesign, Floraxen Labs"
+        keywords="best website development agency in Bangladesh, web development agency, business website Bangladesh, ecommerce development, mobile app development, hotel booking system, custom CRM, Floraxen Labs"
         jsonLd={serviceSchema}
       />
 
@@ -184,14 +184,14 @@ export default function WebDevelopment() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
           >
-            <h1 className="font-sugo text-[2.75rem] sm:text-6xl lg:text-[4.5rem] font-black uppercase leading-[0.98] sm:leading-[0.94] tracking-tight mb-4 [text-wrap:balance] text-white max-w-4xl mx-auto">
-              Web Development &amp;{' '}
+            <h1 className="font-sugo text-[clamp(2.35rem,5.8vw,4.5rem)] font-black uppercase leading-[0.96] sm:leading-[0.93] tracking-tight mb-4 [text-wrap:balance] text-white max-w-4xl mx-auto">
+              Best Website Development Agency{' '}
               <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
-                digital systems
+                in bangladesh
               </span>
             </h1>
             <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-7">
-              Fast, mobile-responsive websites, landing pages, e-commerce storefronts, booking portals, custom CRMs, and technical fixes engineered for real conversion.
+              We build any website, web app, mobile app, e-commerce store, booking portal, or custom CRM — engineered for #1 speed, SEO authority, and real business revenue.
             </p>
 
             <div className="flex flex-wrap justify-center items-center gap-3.5 mb-9">

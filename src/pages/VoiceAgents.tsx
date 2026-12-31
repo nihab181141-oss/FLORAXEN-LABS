@@ -135,7 +135,7 @@ export default function VoiceAgents() {
                 FLORAXEN LABS / VOICE AGENTS
               </p>
 
-              <h1 className="font-sugo text-[2.75rem] sm:text-6xl lg:text-[4.25rem] font-black uppercase leading-[0.98] sm:leading-[0.93] tracking-tight mb-4 [text-wrap:balance] text-white">
+              <h1 className="font-sugo text-[clamp(2.3rem,5.2vw,4.25rem)] font-black uppercase leading-[0.96] sm:leading-[0.93] tracking-tight mb-4 [text-wrap:balance] text-white">
                 Your Business Never Misses a{' '}
                 <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
                   conversation.

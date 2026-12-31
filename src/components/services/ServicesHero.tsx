@@ -21,14 +21,14 @@ export default function ServicesHero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
         >
-          <h1 className="font-sugo text-[2.75rem] sm:text-6xl lg:text-[4.5rem] font-black uppercase leading-[0.98] sm:leading-[0.94] tracking-tight mb-4 [text-wrap:balance] text-white max-w-4xl mx-auto">
-            AI Automation Services{' '}
+          <h1 className="font-sugo text-[clamp(2.35rem,5.8vw,4.5rem)] font-black uppercase leading-[0.96] sm:leading-[0.93] tracking-tight mb-4 [text-wrap:balance] text-white max-w-4xl mx-auto">
+            Best Web, App &amp; AI Services{' '}
             <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
-              automate anything
+              in bangladesh
             </span>
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium mb-7 leading-relaxed max-w-2xl mx-auto">
-            We automate anything repetitive in your business — AI agents, WhatsApp &amp; social DMs, CRM pipelines, and bespoke workflows — alongside conversion-ready websites, social growth, and brand identity.
+            From flagship websites, web apps, mobile apps, and e-commerce platforms to 24/7 AI agents, CRM pipelines, social growth, and brand identity — built to the highest standard.
           </p>
 
           <div className="flex flex-wrap justify-center items-center gap-3.5 mb-9">

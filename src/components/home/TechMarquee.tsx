@@ -94,12 +94,12 @@ interface EditorialStatement {
 }
 
 const editorialStatements: EditorialStatement[] = [
-  { primary: 'AI AUTOMATION AGENCY', accent: 'automate anything' },
-  { primary: 'CUSTOM AI AGENTS', accent: 'running 24/7' },
-  { primary: 'WHATSAPP & SOCIAL DMS', accent: 'instant replies' },
-  { primary: 'CRM & OPS WORKFLOWS', accent: 'zero manual entry' },
-  { primary: 'END-TO-END SYSTEMS', accent: 'n8n · make · apis' },
-  { primary: 'WEB · SOCIAL · BRANDING', accent: 'complete studio support' },
+  { primary: 'BEST WEB DEV AGENCY IN BANGLADESH', accent: 'we build the best' },
+  { primary: 'CUSTOM WEBSITES & E-COMMERCE', accent: 'any business, any scale' },
+  { primary: 'WEB & MOBILE APPS', accent: 'engineered to convert' },
+  { primary: 'AI AUTOMATION & AGENTS', accent: 'running 24/7' },
+  { primary: 'CUSTOM CRMS & PORTALS', accent: 'zero manual work' },
+  { primary: 'BRANDING & SOCIAL GROWTH', accent: 'complete digital authority' },
 ];
 
 interface BenchmarkItem {
@@ -109,12 +109,12 @@ interface BenchmarkItem {
 }
 
 const benchmarkItems: BenchmarkItem[] = [
-  { metric: '< 2s', label: 'Lead Response Speed', detail: 'Instant omnichannel AI triage' },
-  { metric: '8+', label: 'Connected Channels', detail: 'WhatsApp, IG, FB, Email & Web' },
-  { metric: '7–14 Days', label: 'Automation Launch', detail: 'Rapid milestone delivery' },
-  { metric: 'Anything', label: 'Custom Workflows', detail: 'Sales, Support, Ops & CRM' },
-  { metric: '3 Currencies', label: 'BDT · USD · EUR', detail: 'Transparent market rates' },
-  { metric: '99%', label: 'Client Satisfaction', detail: '50+ live AI systems shipped' },
+  { metric: '#1 Quality', label: 'Web & App Engineering', detail: 'Best-in-class Bangladesh studio' },
+  { metric: '99+ Score', label: 'Website Performance', detail: 'Fast, mobile-first & SEO ready' },
+  { metric: '< 2s', label: 'AI Response Speed', detail: 'Instant WhatsApp & DM replies' },
+  { metric: 'Any Build', label: 'Sites · Apps · CRMs', detail: 'Custom built for your business' },
+  { metric: '7–14 Days', label: 'Rapid Delivery', detail: 'From blueprint to live launch' },
+  { metric: '4.9/5', label: 'Client Satisfaction', detail: '50+ websites, apps & AI systems' },
 ];
 
 export default function TechMarquee({ showExtendedRows = false }: { showExtendedRows?: boolean }) {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CalendarCheck, Check, MessageSquare, Star, TrendingUp } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Check, Globe, MessageSquare, Smartphone, Star, TrendingUp } from 'lucide-react';
 
 const DWELL_MS = 2800;
 
@@ -12,97 +12,105 @@ interface HeroCardSpec {
 
 const heroCards: HeroCardSpec[] = [
   {
-    id: 'inbox',
-    label: 'Omnichannel Inbox',
+    id: 'websites',
+    label: 'Custom Websites',
     render: () => (
       <div className="h-full min-h-[246px] sm:min-h-[264px] w-full rounded-3xl bg-[#FFFFFF] border border-slate-200/90 text-heading p-5 sm:p-6 text-left shadow-[0_18px_42px_rgba(3,105,161,0.16)] flex flex-col justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center justify-between gap-2 text-xs text-slate-600 font-bold mb-3">
-            <span className="truncate">Omnichannel Inbox</span>
-            <MessageSquare className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
+            <span className="truncate">Custom Website Studio</span>
+            <Globe className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
           </div>
-          <div className="space-y-2.5">
-            <div className="bg-slate-100 rounded-2xl rounded-tl-sm px-3.5 py-2 text-xs sm:text-sm font-medium text-heading leading-snug">
-              Can we book Thursday at 2 PM?
+          <div className="rounded-2xl bg-[#F4F9FD] border border-sky-100 p-3 space-y-1.5">
+            <div className="flex items-center gap-1" aria-hidden="true">
+              <span className="w-1.5 h-1.5 rounded-full bg-slate-300" />
+              <span className="w-1.5 h-1.5 rounded-full bg-slate-300" />
+              <span className="w-1.5 h-1.5 rounded-full bg-slate-300" />
             </div>
-            <div className="bg-[#0284C7] text-white rounded-2xl rounded-tr-sm px-3.5 py-2 text-xs sm:text-sm font-medium leading-snug">
-              Slot confirmed. Calendar invite sent!
+            <div className="font-krisha text-xl text-heading leading-tight">
+              BUSINESS, E-COMMERCE &amp; SAAS
             </div>
+            <p className="text-xs text-slate-600 font-medium leading-snug">
+              Hand-crafted, SEO-first websites built to rank and convert.
+            </p>
           </div>
         </div>
         <div className="flex items-baseline justify-between gap-2 border-t border-slate-200/80 pt-3 shrink-0">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Speed</span>
           <span className="font-sugo tabular-nums text-3xl sm:text-4xl font-black text-heading leading-none whitespace-nowrap">
-            1.2s Reply
+            99+ Score
           </span>
         </div>
       </div>
     ),
   },
   {
-    id: 'qualification',
-    label: 'Lead Qualification',
+    id: 'apps',
+    label: 'Web & Mobile Apps',
     render: () => (
       <div className="h-full min-h-[246px] sm:min-h-[264px] w-full rounded-3xl bg-gradient-to-br from-[#0284C7] to-[#38BDF8] border border-white/30 text-white p-5 sm:p-6 text-left shadow-[0_18px_42px_rgba(3,105,161,0.22)] flex flex-col justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center justify-between gap-2 text-xs text-sky-100 font-bold mb-2">
-            <span className="truncate">Lead Qualification</span>
+            <span className="truncate">Web &amp; Mobile Apps</span>
+            <Smartphone className="w-4 h-4 text-[#CEFB3D] shrink-0" aria-hidden="true" />
+          </div>
+          <div className="font-sugo text-4xl sm:text-5xl font-black text-[#CEFB3D] leading-[0.95] mb-2 uppercase">
+            Any App. Any Scale.
+          </div>
+          <p className="text-xs sm:text-sm text-white/95 leading-snug font-medium">
+            Custom iOS, Android, booking portals, and full-stack business software.
+          </p>
+        </div>
+        <div className="bg-white/15 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 shrink-0">
+          <span className="text-xs font-semibold text-white">Platforms</span>
+          <span className="font-sugo text-xl sm:text-2xl font-black text-[#CEFB3D] leading-none whitespace-nowrap">
+            WEB · iOS · ANDROID
+          </span>
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: 'ecommerce',
+    label: 'High-Converting Stores',
+    render: () => (
+      <div className="h-full min-h-[246px] sm:min-h-[264px] w-full rounded-3xl bg-[#075985] border border-white/20 text-white p-5 sm:p-6 text-left shadow-[0_20px_46px_rgba(3,105,161,0.28)] flex flex-col justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center justify-between gap-2 text-xs text-sky-100/85 font-bold mb-2">
+            <span className="truncate">E-Commerce &amp; Growth</span>
             <TrendingUp className="w-4 h-4 text-[#CEFB3D] shrink-0" aria-hidden="true" />
           </div>
           <div className="font-sugo tabular-nums text-5xl sm:text-6xl font-black text-[#CEFB3D] leading-[0.94] mb-2">
             +140%
           </div>
-          <p className="text-xs sm:text-sm text-white/95 leading-snug font-medium">
-            Higher lead-to-call conversion via instant AI qualification.
-          </p>
-        </div>
-        <div className="grid grid-cols-4 gap-2.5 items-end h-8 sm:h-9 shrink-0" aria-hidden="true">
-          <span className="bg-white/25 rounded-full h-3.5 sm:h-4" />
-          <span className="bg-white/45 rounded-full h-5 sm:h-6" />
-          <span className="bg-white/70 rounded-full h-6.5 sm:h-7" />
-          <span className="bg-[#CEFB3D] rounded-full h-8 sm:h-9" />
-        </div>
-      </div>
-    ),
-  },
-  {
-    id: 'booking',
-    label: 'Automated Booking',
-    render: () => (
-      <div className="h-full min-h-[246px] sm:min-h-[264px] w-full rounded-3xl bg-[#075985] border border-white/20 text-white p-5 sm:p-6 text-left shadow-[0_20px_46px_rgba(3,105,161,0.28)] flex flex-col justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center justify-between gap-2 text-xs text-sky-100/85 font-bold mb-2">
-            <span className="truncate">Automated Booking</span>
-            <CalendarCheck className="w-4 h-4 text-[#CEFB3D] shrink-0" aria-hidden="true" />
-          </div>
-          <div className="font-krisha text-2xl sm:text-3xl text-white leading-tight mb-2 tracking-wide">
-            ALWAYS-ON OPERATIONS
-          </div>
           <p className="text-xs sm:text-sm text-sky-100/90 leading-snug">
-            Custom AI workflows engineered to automate any business process.
+            Higher conversion from faster storefronts, checkout flows, and instant AI follow-up.
           </p>
         </div>
-        <div className="bg-white/10 rounded-2xl px-3.5 py-2.5 sm:p-3.5 flex items-center justify-between gap-2 shrink-0">
-          <span className="text-xs font-semibold text-sky-100">Coverage</span>
-          <span className="font-sugo tabular-nums text-2xl sm:text-3xl font-black text-[#CEFB3D] leading-none whitespace-nowrap">
-            24/7 LIVE
-          </span>
+        <div className="grid grid-cols-4 gap-2.5 items-end h-7 sm:h-8 shrink-0" aria-hidden="true">
+          <span className="bg-white/25 rounded-full h-3" />
+          <span className="bg-white/45 rounded-full h-4.5" />
+          <span className="bg-white/70 rounded-full h-6" />
+          <span className="bg-[#CEFB3D] rounded-full h-7 sm:h-8" />
         </div>
       </div>
     ),
   },
   {
-    id: 'tasks',
-    label: 'Monthly Tasks Run',
+    id: 'inbox',
+    label: 'AI Agents & Inbox',
     render: () => (
       <div className="h-full min-h-[246px] sm:min-h-[264px] w-full rounded-3xl bg-[#CEFB3D] border border-lime-400 text-heading p-5 sm:p-6 text-left shadow-[0_18px_42px_rgba(3,105,161,0.16)] flex flex-col justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-bold text-heading/75 mb-2">Monthly Tasks Run</p>
+          <div className="flex items-center justify-between gap-2 text-xs text-heading/75 font-bold mb-2">
+            <span className="truncate">24/7 AI Automation</span>
+            <MessageSquare className="w-4 h-4 text-[#075985] shrink-0" aria-hidden="true" />
+          </div>
           <div className="font-sugo tabular-nums text-5xl sm:text-6xl font-black text-heading leading-[0.94] mb-2">
-            520K+
+            1.2s Reply
           </div>
           <p className="text-xs sm:text-sm font-semibold text-heading/85 leading-snug">
-            Automated CRM updates, follow-ups, and scheduling.
+            WhatsApp, Instagram, Messenger &amp; web chat handled automatically.
           </p>
         </div>
         <div className="h-2.5 sm:h-3 w-full rounded-full bg-[#075985]/15 overflow-hidden shrink-0">
@@ -112,14 +120,17 @@ const heroCards: HeroCardSpec[] = [
     ),
   },
   {
-    id: 'pipeline',
-    label: 'Pipeline Synced',
+    id: 'crm',
+    label: 'Custom CRMs & Booking',
     render: () => (
       <div className="h-full min-h-[246px] sm:min-h-[264px] w-full rounded-3xl bg-[#E0F2FE] border border-sky-200 text-heading p-5 sm:p-6 text-left shadow-[0_18px_42px_rgba(3,105,161,0.16)] flex flex-col justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-bold text-slate-600 mb-3">Pipeline Synced</p>
+          <div className="flex items-center justify-between gap-2 text-xs text-slate-600 font-bold mb-3">
+            <span className="truncate">Custom CRMs &amp; Systems</span>
+            <CalendarCheck className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
+          </div>
           <div className="space-y-2">
-            {['CRM Contact Saved', 'Calendar Invite Sent', 'Team Alert Triggered'].map((item) => (
+            {['Admin & Client Portals', 'Bookings & Invoices Synced', 'Automated Lead Pipelines'].map((item) => (
               <div key={item} className="flex items-center gap-2 text-xs sm:text-sm font-bold text-heading leading-tight">
                 <span className="w-5 h-5 rounded-full bg-[#0284C7] text-white flex items-center justify-center shrink-0">
                   <Check className="w-3 h-3" aria-hidden="true" />
@@ -130,9 +141,9 @@ const heroCards: HeroCardSpec[] = [
           </div>
         </div>
         <div className="flex items-baseline justify-between gap-2 border-t border-sky-200 pt-3 shrink-0">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Accuracy</span>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Uptime</span>
           <span className="font-sugo tabular-nums text-3xl sm:text-4xl font-black text-heading leading-none whitespace-nowrap">
-            100% Synced
+            24/7 Live
           </span>
         </div>
       </div>
@@ -198,25 +209,25 @@ export default function Hero() {
     <section className="relative pt-24 pb-12 sm:pt-28 sm:pb-14 lg:pt-32 lg:pb-16 overflow-hidden sky-hero text-center">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col items-center">
 
-        <h1 className="font-sugo text-[2.55rem] sm:text-7xl lg:text-[6rem] font-black uppercase text-[#FFFFFF] leading-[0.98] sm:leading-[0.93] tracking-tight mb-4 sm:mb-5 max-w-5xl mx-auto [text-wrap:balance]">
-          Building the Future with{' '}
+        <h1 className="font-sugo text-[clamp(2.25rem,6.1vw,5.25rem)] font-black uppercase text-[#FFFFFF] leading-[0.96] sm:leading-[0.92] tracking-tight mb-4 sm:mb-5 max-w-5xl mx-auto [text-wrap:balance]">
+          Best Web, App, AI &amp; Digital Agency{' '}
           <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
-            AI &amp; Strategy
+            in bangladesh
           </span>
         </h1>
 
-        <p className="text-sm sm:text-base lg:text-lg text-[#FFFFFF]/92 font-medium max-w-xl mx-auto mb-6 sm:mb-7 leading-relaxed">
-          If your team does it repeatedly, our AI automation agency can automate it. Custom AI agents, WhatsApp &amp; DM bots, CRM pipelines, and bespoke workflows running 24/7 — plus web, social &amp; branding.
+        <p className="text-sm sm:text-base lg:text-lg text-[#FFFFFF]/92 font-medium max-w-3xl mx-auto mb-6 sm:mb-7 leading-relaxed">
+          Your #1 full-service studio for custom websites, web &amp; mobile apps, e-commerce &amp; CRMs, AI automation &amp; chatbots, AI voice agents, social media marketing &amp; ads, logo design &amp; brand identity, and strategy consulting — all engineered to grow any business.
         </p>
 
         {/* Centered Dual Rounded Pill Actions */}
-        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5 sm:gap-3.5 w-full max-w-[390px] sm:max-w-[440px] mx-auto mb-7 sm:mb-9">
-          <a
-            href="#demo"
+        <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-2.5 sm:gap-3.5 w-full max-w-[400px] sm:max-w-[448px] mx-auto mb-7 sm:mb-9">
+          <Link
+            to="/projects"
             className="inline-flex items-center justify-center w-full h-[46px] sm:h-[48px] px-4 sm:px-5 rounded-full bg-[#FFFFFF] hover:bg-white text-heading text-[12.5px] sm:text-sm font-bold shadow-[0_8px_22px_rgba(30,73,99,0.16)] hover:-translate-y-0.5 transition-all whitespace-nowrap"
           >
-            See Live System
-          </a>
+            See Live Work
+          </Link>
           <Link
             to="/book"
             className="inline-flex items-center justify-center gap-1.5 sm:gap-2 w-full h-[46px] sm:h-[48px] pl-4 pr-1.5 sm:pl-5 sm:pr-2 rounded-full bg-[#CEFB3D] hover:bg-[#BEF264] text-heading text-[12.5px] sm:text-sm font-extrabold shadow-[0_8px_22px_rgba(30,73,99,0.18)] hover:-translate-y-0.5 transition-all whitespace-nowrap"
@@ -239,7 +250,7 @@ export default function Hero() {
           onTouchEnd={handleTouchEnd}
           role="region"
           aria-roledescription="carousel"
-          aria-label="Core automation capabilities showcase"
+          aria-label="Core web development, app, and AI capabilities showcase"
         >
           <div className="relative h-[276px] sm:h-[290px] md:h-[300px] flex items-center justify-center [--card-step:288px] sm:[--card-step:346px] md:[--card-step:394px]">
             {heroCards.map((card, idx) => {
@@ -307,7 +318,7 @@ export default function Hero() {
 
         {/* Rating Summary */}
         <div className="flex flex-wrap items-center justify-center gap-2 pt-1.5 text-xs sm:text-sm font-bold text-heading">
-          <span>Rated 4.9/5 across 50+ deployed AI automation systems</span>
+          <span>Trusted #1 choice · Rated 4.9/5 across 50+ websites, apps &amp; AI systems</span>
           <div className="flex items-center gap-0.5 text-amber-600" aria-label="4.9 out of 5 stars">
             {[1, 2, 3, 4, 5].map((i) => (
               <Star key={i} className="w-3.5 h-3.5 fill-current" aria-hidden="true" />

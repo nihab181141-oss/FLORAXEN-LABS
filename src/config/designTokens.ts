@@ -161,7 +161,7 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSiteSettings = {
     ctaLabel: 'Automate With Us',
     ctaHref: '/book',
     footerDescription:
-      'Floraxen Labs is an AI automation agency built to automate anything your business runs — custom AI agents, omnichannel bots, and CRM workflows, plus web development, social media, and branding.',
+      'Floraxen Labs is Bangladesh’s best website development, web & mobile app, and AI automation agency — engineering flagship websites, e-commerce stores, custom CRMs, 24/7 AI agents, social growth, and brand identity.',
     footerColumns: [
       {
         title: 'Services',
@@ -214,7 +214,7 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSiteSettings = {
     siteName: 'Floraxen Labs',
     titleTemplate: '%s | Floraxen Labs',
     defaultDescription:
-      'Floraxen Labs is an AI automation agency building custom AI agents, chatbots, CRM pipelines, and end-to-end workflow automation — alongside custom websites, social marketing, and branding.',
+      'Floraxen Labs is Bangladesh’s best website development, web & mobile app, and AI automation agency — building custom websites, e-commerce, CRMs, SaaS platforms, and 24/7 AI workflows.',
     defaultOgImage: `${CONTACT_INFO.websiteUrl}/og-image.jpg`,
     canonicalBase: CONTACT_INFO.websiteUrl,
   },

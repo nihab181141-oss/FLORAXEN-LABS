@@ -80,8 +80,8 @@ export default function ProjectsPage() {
   return (
     <>
       <Seo
-        title="Our Projects | Floraxen Labs"
-        description="Explore the digital experiences, platforms, and solutions we've built at Floraxen Labs."
+        title="Live Websites, Apps & AI Projects | Floraxen Labs"
+        description="Explore verified websites, web & mobile apps, e-commerce platforms, and AI systems built by Bangladesh's best web development agency — Floraxen Labs."
         path="/projects"
       />
 
@@ -95,14 +95,14 @@ export default function ProjectsPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
           >
-            <h1 className="font-sugo text-[2.75rem] sm:text-6xl lg:text-[4.5rem] font-black uppercase leading-[0.9] tracking-tight mb-3.5 [text-wrap:balance] text-white max-w-4xl mx-auto">
-              Our{' '}
+            <h1 className="font-sugo text-[clamp(2.35rem,5.8vw,4.5rem)] font-black uppercase leading-[0.93] tracking-tight mb-3.5 [text-wrap:balance] text-white max-w-4xl mx-auto">
+              Built By Bangladesh&apos;s Best{' '}
               <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
-                projects
+                web studio
               </span>
             </h1>
             <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto">
-              Explore the digital experiences, platforms, and solutions we&apos;ve built.
+              Explore live websites, web applications, mobile-ready platforms, and AI systems we&apos;ve crafted for real businesses.
             </p>
           </motion.div>
         </div>

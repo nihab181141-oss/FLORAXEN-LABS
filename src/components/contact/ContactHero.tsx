@@ -12,12 +12,12 @@ export default function ContactHero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
         >
-          <h1 className="font-sugo text-4xl sm:text-5xl lg:text-6xl font-black uppercase leading-[0.9] tracking-tight mb-4 [text-wrap:balance] text-white">
-            Automate Anything{' '}
-            <span className="font-kage lowercase italic text-[#CEFB3D]">with Floraxen Labs</span>
+          <h1 className="font-sugo text-[clamp(2.25rem,5.5vw,3.85rem)] font-black uppercase leading-[0.92] tracking-tight mb-4 [text-wrap:balance] text-white">
+            Work With Bangladesh&apos;s Best{' '}
+            <span className="font-kage lowercase italic text-[#CEFB3D]">digital agency</span>
           </h1>
           <p className="text-sm sm:text-base md:text-lg text-sky-50/95 leading-relaxed max-w-2xl mx-auto">
-            Have a repetitive workflow you want automated, or looking for websites, social media, and branding? Message us directly for honest guidance and clear next steps.
+            Need a custom website, web or mobile app, e-commerce store, AI automation, or brand identity? Message us directly for honest guidance and clear next steps.
           </p>
         </motion.div>
       </div>

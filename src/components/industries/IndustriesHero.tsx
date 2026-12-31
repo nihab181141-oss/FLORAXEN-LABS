@@ -18,14 +18,14 @@ export default function IndustriesHero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
         >
-          <h1 className="font-sugo text-[2.75rem] sm:text-6xl lg:text-[4.5rem] font-black uppercase leading-[0.9] tracking-tight mb-3.5 [text-wrap:balance] text-white max-w-4xl mx-auto">
-            AI Automation for{' '}
+          <h1 className="font-sugo text-[clamp(2.35rem,5.8vw,4.5rem)] font-black uppercase leading-[0.93] tracking-tight mb-3.5 [text-wrap:balance] text-white max-w-4xl mx-auto">
+            Top Websites, Apps &amp; AI For{' '}
             <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
               every industry
             </span>
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-8">
-            From healthcare clinics to real estate and e-commerce, Floraxen Labs builds custom automation tuned to convert your industry&apos;s inquiries faster.
+            From healthcare clinics and hotels to real estate and e-commerce, Floraxen Labs builds Bangladesh&apos;s best web platforms, apps, and AI systems for every sector.
           </p>
         </motion.div>
 

@@ -3,6 +3,7 @@ import Seo from '@/components/Seo';
 import Hero from '@/components/home/Hero';
 import TechMarquee from '@/components/home/TechMarquee';
 import LiveProjectsMarquee from '@/components/home/LiveProjectsMarquee';
+import WebAndAppShowcase from '@/components/home/WebAndAppShowcase';
 import WhyAutomation from '@/components/home/WhyAutomation';
 import ServicesPreview from '@/components/home/ServicesPreview';
 import VoiceAgentsShowcase from '@/components/home/VoiceAgentsShowcase';
@@ -22,10 +23,10 @@ export default function Home() {
   return (
     <>
       <Seo
-        title="Floraxen Labs | AI Automation Agency — Automate Anything"
-        description="Floraxen Labs is an AI automation agency built to automate anything your business runs — custom AI agents, WhatsApp & social bots, CRM pipelines, and end-to-end workflows, plus web, social & branding."
+        title="Best Website Development Agency in Bangladesh | Floraxen Labs"
+        description="Floraxen Labs is Bangladesh's top website development, web & mobile app, and AI automation agency — building custom websites, e-commerce, SaaS, CRMs, and 24/7 AI systems for any business."
         path="/"
-        keywords={['Floraxen Labs', 'AI automation agency', 'automate anything', 'custom AI agents', 'AI chatbots', 'WhatsApp automation', 'CRM automation', 'workflow automation', 'web development', 'social media marketing']}
+        keywords={['best website development agency in Bangladesh', 'web development Bangladesh', 'Floraxen Labs', 'custom web app development', 'mobile app development Bangladesh', 'e-commerce development', 'AI automation agency', 'custom CRM', 'AI chatbots']}
       />
 
       <Hero />
@@ -33,6 +34,7 @@ export default function Home() {
         <TechMarquee showExtendedRows />
       </section>
       <LiveProjectsMarquee />
+      <WebAndAppShowcase />
       <ServicesPreview />
       <VoiceAgentsShowcase />
       <div className="cv-auto">

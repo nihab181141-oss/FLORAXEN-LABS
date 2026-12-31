@@ -20,14 +20,14 @@ export default function PricingHero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
         >
-          <h1 className="font-sugo text-[2.75rem] sm:text-6xl lg:text-[4.5rem] font-black uppercase leading-[0.98] sm:leading-[0.94] tracking-tight mb-4 [text-wrap:balance] text-white max-w-4xl mx-auto">
-            AI Automation &amp; Agency{' '}
+          <h1 className="font-sugo text-[clamp(2.35rem,5.8vw,4.5rem)] font-black uppercase leading-[0.96] sm:leading-[0.93] tracking-tight mb-4 [text-wrap:balance] text-white max-w-4xl mx-auto">
+            Best Value Web, App &amp; AI{' '}
             <span className="font-kage lowercase italic font-extrabold text-[#CEFB3D] tracking-normal">
               pricing
             </span>
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-white/92 font-medium leading-relaxed max-w-2xl mx-auto mb-7">
-            Exclusive Early Client rates for custom AI automation, 24/7 omnichannel bots, websites, social growth, and brand identity — built so every workflow pays for itself in reclaimed hours.
+            Transparent Early Client rates for Bangladesh&apos;s best websites, web &amp; mobile apps, e-commerce stores, 24/7 AI automation, social growth, and brand identity.
           </p>
 
           <div className="flex flex-wrap justify-center items-center gap-3.5 mb-9">
